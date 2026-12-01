@@ -1,0 +1,32 @@
+/* Blender renders in the banners + 3D tilt on game cards */
+.lxSlide3d{background:radial-gradient(70% 120% at 76% 50%,#2A5BFF 0%,#1534A0 38%,#0A1640 75%,#070E2A 100%);}
+.lxSlide3d::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(36% 50% at 74% 100%,rgba(0,229,125,.30),transparent 70%),
+             linear-gradient(90deg,rgba(7,14,42,.75) 0%,rgba(7,14,42,0) 55%);}
+.lxSpin{position:absolute;z-index:2;background-repeat:no-repeat;opacity:0;transition:opacity .6s var(--ease-out);pointer-events:none;
+  filter:drop-shadow(0 30px 34px rgba(0,0,0,.55));}
+.lxSpin.is-ready{opacity:1;}
+.lxSpinDice{right:9%;top:50%;width:300px;height:300px;margin-top:-150px;}
+.lxSpinGem{right:calc(9% + 230px);top:12%;width:160px;height:160px;filter:brightness(1.45) saturate(1.25) drop-shadow(0 18px 26px rgba(20,60,255,.7));}
+.lxSlideIcon{width:230px !important;height:230px !important;object-fit:contain;}
+.lxTrophy{position:absolute;right:calc(6% + min(300px,34%) + 10px);top:50%;width:190px;transform:translateY(-50%);z-index:2;
+  filter:drop-shadow(0 26px 30px rgba(0,0,0,.5));animation:lxFloat 6s ease-in-out infinite;}
+.lbHero{position:relative;}
+.lbTrophy{position:absolute;right:calc(28px + 420px + 10px);bottom:0;width:170px;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55));}
+@media(max-width:1300px){.lxTrophy,.lbTrophy{display:none;}}
+@media(max-width:820px){
+  .lxSpinDice{width:170px;height:170px;right:10px;top:16px;margin-top:0;}
+  .lxSpinGem{width:90px;height:90px;right:150px;top:10px;}
+  .lxSlideIcon{width:140px !important;height:140px !important;}
+}
+
+/* cards tilt toward the pointer in 3D */
+.homeGamesGrid,.grid,#gamesGridHome{perspective:900px;}
+.gTile{transform-style:preserve-3d;}
+.gTile.hz4-tilt{transition:transform .08s linear, box-shadow .3s var(--ease-out);}
+.gTile .gBadge,.gTile .gPlay{transform:translateZ(30px);}
+
+/* sidebar: the renders as icons for case / leaderboard */
+.sidebar .navBtn[data-view="case"] .nIco,.sidebar .navBtn[data-view="cases"] .nIco{background:rgba(255,194,61,.14) url("3d/gift-96.webp") center/88% no-repeat !important;}
+.sidebar .navBtn[data-view="leaderboard"] .nIco{background:rgba(255,194,61,.14) url("3d/trophy-96.webp") center/92% no-repeat !important;}
+.sidebar .navBtn[data-view="case"] .nIco svg,.sidebar .navBtn[data-view="cases"] .nIco svg,.sidebar .navBtn[data-view="leaderboard"] .nIco svg{opacity:0;}

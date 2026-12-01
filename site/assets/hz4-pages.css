@@ -1,0 +1,56 @@
+/* =====================================================================
+   OTHER PAGES — leaderboard, bets, cases, daily case, slots, sports,
+   trading, admin. Same frame as the games: one header, clear tables.
+   ===================================================================== */
+#app section[id^="view-"]>.section{margin-top:14px;}
+#app section[id^="view-"]>.section>.sectionHd{padding:16px 20px;}
+#app section[id^="view-"]>.section>.sectionHd h3{font-size:20px;}
+#app section[id^="view-"]>.section>.sectionBd{padding:18px 20px 20px;}
+
+/* ---------- leaderboard ---------- */
+.lbHero{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:24px;align-items:end;
+  padding:26px 28px 0;margin:0;border-bottom:1px solid var(--hair);
+  background:radial-gradient(70% 120% at 85% 0%,rgba(245,185,65,.20),transparent 60%),radial-gradient(60% 100% at 0% 0%,rgba(76,125,255,.16),transparent 60%);}
+.lbHeroText{padding-bottom:26px;}
+.lbHero h2{font:800 34px/1.05 var(--sans);letter-spacing:-.025em;margin:0 0 8px;}
+.lbHero p{color:var(--tx2);margin:0 0 16px;max-width:46ch;}
+.lbHero p b{color:var(--gold);}
+.lbEnds{display:inline-flex;gap:8px;align-items:center;background:var(--s0);border:1px solid var(--hair);border-radius:6px;padding:8px 12px;font-size:14px;color:var(--tx2);}
+.lbEnds b{color:var(--tx);font-variant-numeric:tabular-nums;}
+.lbHero .lxPodium{align-self:end;}
+.lbWrap{display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
+.lbWrap>.lbCard{margin:0 !important;}
+.lbCard{background:var(--s2) !important;border:1px solid var(--hair) !important;border-radius:8px !important;padding:16px !important;}
+.lbLabel{font-weight:800;font-size:16px;color:var(--tx);letter-spacing:0;text-transform:none;}
+.lbSub{color:var(--tx3);font-size:13px;}
+.lbTable td:first-child{width:44px;color:var(--tx3);font-weight:700;}
+.lbTable tbody tr:nth-child(1) td:first-child{color:var(--gold);}
+@media(max-width:1000px){.lbWrap{grid-template-columns:1fr;}.lbHero{grid-template-columns:1fr;}.lbHeroText{padding-bottom:0;}}
+
+/* ---------- my bets / any data table ---------- */
+#view-bets table,#view-admin table{width:100%;border-collapse:collapse;}
+#view-bets td,#view-admin td{padding:12px 10px;}
+#view-bets th,#view-admin th{padding:0 10px 10px;text-align:left;}
+
+/* ---------- cases ---------- */
+.caseCard,.coCaseCard{background:var(--s3) !important;border:1px solid var(--hair) !important;border-radius:8px !important;
+  transition:transform .3s var(--ease-out), border-color .3s, box-shadow .3s !important;}
+.caseCard:hover,.coCaseCard:hover{transform:translateY(-4px);border-color:var(--hair2) !important;box-shadow:0 18px 30px -18px rgba(0,0,0,.9) !important;}
+.casesFilterBtn{border-radius:8px !important;}
+.caseStage,.coSpinnerWrap{background:radial-gradient(80% 90% at 50% 50%,#16233A,var(--s1)) !important;border:1px solid var(--hair) !important;border-radius:8px !important;}
+
+/* ---------- slots lobby ---------- */
+.sbCard{border-radius:9px !important;overflow:hidden;background:var(--s3) !important;border:1px solid var(--hair) !important;
+  transition:transform .3s var(--ease-out), box-shadow .3s !important;}
+.sbCard:hover{transform:translateY(-4px);box-shadow:0 20px 34px -18px rgba(0,0,0,.9) !important;}
+.sbCardPlay{background:var(--go) !important;color:var(--go-ink) !important;}
+.sbSoonCard{background:transparent !important;border:1px dashed var(--hair2) !important;border-radius:9px !important;color:var(--tx3) !important;}
+.sbPill{background:var(--s4) !important;color:var(--tx2) !important;border:0 !important;}
+.sbPillGold{background:rgba(245,185,65,.16) !important;color:var(--gold) !important;}
+
+/* ---------- admin ---------- */
+#view-admin .section{background:var(--s3) !important;}
+#view-admin .btn.red{background:rgba(242,84,91,.14) !important;}
+
+/* ---------- side wallet card at the bottom of the rail ---------- */
+.sideWallet,.sbWallet,.sideStats{background:var(--s3) !important;border:1px solid var(--hair) !important;border-radius:7px !important;}

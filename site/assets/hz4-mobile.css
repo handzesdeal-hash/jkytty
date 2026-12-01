@@ -1,0 +1,39 @@
+/* =====================================================================
+   PHONE — one-row top bar, thumb-friendly controls, no wasted chrome
+   ===================================================================== */
+@media(max-width:640px){
+  .topbar{flex-wrap:nowrap !important;gap:8px !important;padding:8px 12px !important;min-height:56px;align-items:center;}
+  .topbar .tbLeft{flex:none;}
+  .topbar .tbWallet{flex:1;justify-content:center;min-width:0;}
+  .balancePill{padding:0 10px !important;min-width:0;}
+  .balancePill #topPts{font-size:15px;}
+  .walletBtn{padding:0 12px !important;}
+  .walletBtn svg{display:none;}
+  #sessionStatsBtn{display:none !important;}
+  .profileBtn{padding:3px !important;border-radius:50% !important;}
+  .profileBtn .tbNameRow{display:none !important;}
+  .profileBtn .avatar{width:34px !important;height:34px !important;}
+
+  .mobileNav{top:56px !important;}
+  .mobileNav .navBtn{padding:9px 14px !important;font-weight:700;}
+
+  /* bigger touch targets in games */
+  .quickAmt,.betQuick button,.diceSide .btn,.bjLeft .btn{min-height:42px;}
+  #diceRollBtn,#bjBetBtn,#bjBetBtnM,#rouSpinBtn2,#minesStartBtn{min-height:54px;font-size:17px !important;}
+
+  /* lobby */
+  .lxTicker{margin-top:10px;}
+  .catRow{margin-left:-12px;margin-right:-12px;padding:0 12px;}
+  .lxPanel{padding:14px;border-radius:8px;}
+  .lxPodium{gap:6px;}
+  .lxStep .avatar{width:40px;height:40px;}
+  .lxStep.first .avatar{width:50px;height:50px;}
+  .secHead{margin-top:24px;}
+  #app section[id^="view-"]>.section>.sectionHd{padding:14px;}
+  #app section[id^="view-"]>.section>.sectionBd{padding:14px;}
+  .lbHero{padding:18px 16px 0;}
+  .lbHero h2{font-size:26px;}
+
+  /* chat bubble clears the home indicator */
+  .chatFab{bottom:calc(16px + env(safe-area-inset-bottom)) !important;}
+}

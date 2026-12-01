@@ -1,0 +1,92 @@
+/* =====================================================================
+   GAME PAGES — one frame for every game:
+   compact header · controls column on the left · stage on the right
+   ===================================================================== */
+#view-dice>.section:first-child,#view-mines>.section:first-child,#view-blackjack>.section:first-child,
+#view-roulette>.section:first-child,#view-plinko>.section:first-child,#view-slots>.section:first-child{
+  background:var(--s2);border:1px solid var(--hair);border-radius:9px;overflow:hidden;padding:0;margin-top:14px;
+  box-shadow:0 24px 50px -30px rgba(0,0,0,.9);
+}
+#view-dice>.section:first-child>.sectionHd,#view-mines>.section:first-child>.sectionHd,#view-blackjack>.section:first-child>.sectionHd,
+#view-roulette>.section:first-child>.sectionHd,#view-plinko>.section:first-child>.sectionHd,#view-slots>.section:first-child>.sectionHd{
+  padding:14px 18px;background:var(--s2);border-bottom:1px solid var(--hair);margin:0;
+}
+#view-dice>.section:first-child>.sectionHd h3,#view-mines>.section:first-child>.sectionHd h3,#view-blackjack>.section:first-child>.sectionHd h3,
+#view-roulette>.section:first-child>.sectionHd h3,#view-plinko>.section:first-child>.sectionHd h3,#view-slots>.section:first-child>.sectionHd h3{font-size:18px;}
+#view-dice>.section:first-child>.sectionBd,#view-mines>.section:first-child>.sectionBd,#view-blackjack>.section:first-child>.sectionBd,
+#view-roulette>.section:first-child>.sectionBd{padding:0;}
+
+/* shared stage look: the table is lit from the centre */
+.diceBoard,.minesWrap,.bjStage,.rouWheelPanel{
+  background:radial-gradient(80% 70% at 50% 45%,#16233A 0%,var(--s1) 70%) !important;border:0 !important;border-radius:0 !important;
+}
+/* shared controls column */
+.diceSide,.bjLeft,.rouTablePanel{background:var(--s2) !important;border:0 !important;border-radius:0 !important;}
+
+/* ---------- Dice ---------- */
+.diceWrap{display:grid !important;grid-template-columns:320px minmax(0,1fr) !important;gap:0 !important;min-height:440px;}
+.diceSide{padding:18px !important;border-right:1px solid var(--hair) !important;}
+.diceBoard{padding:24px 28px !important;}
+.diceTabs{background:var(--s0) !important;border-radius:6px !important;padding:4px !important;border:1px solid var(--hair) !important;}
+.diceTabs button,.diceTabs .tab{border-radius:7px !important;}
+.diceTabs .active,.diceTabs button.on{background:var(--s4) !important;color:var(--tx) !important;box-shadow:none !important;}
+
+/* ---------- Mines: controls become a left column ---------- */
+#view-mines>.section:first-child>.sectionBd{display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto auto;}
+#view-mines .minesControls{grid-column:1;grid-row:1 / span 2;display:flex !important;flex-direction:column !important;align-items:stretch !important;
+  gap:12px !important;padding:18px !important;background:var(--s2);border-right:1px solid var(--hair);margin:0 !important;}
+#view-mines .minesControls .minesField{width:100% !important;}
+#view-mines .minesControls .miniPill{display:flex;justify-content:space-between;width:100%;padding:10px 12px;background:var(--s0);border:1px solid var(--hair);}
+#view-mines .minesWrap{grid-column:2;padding:24px !important;margin:0 !important;min-height:440px;}
+#view-mines>.section:first-child>.sectionBd>.sub{grid-column:2;padding:0 24px 16px;}
+#minesGrid button,#minesGrid .mCell,#minesGrid>*{border-radius:6px !important;transition:transform .15s var(--ease-out), filter .15s;}
+#minesGrid>*:hover{transform:translateY(-2px);filter:brightness(1.12);}
+
+/* ---------- Blackjack ---------- */
+.bjWrap{display:grid !important;grid-template-columns:320px minmax(0,1fr) !important;gap:0 !important;}
+.bjLeft{padding:18px !important;border-right:1px solid var(--hair) !important;}
+.bjBlock{background:var(--s3) !important;border:1px solid var(--hair) !important;border-radius:7px !important;}
+.bjStage{min-height:520px;}
+
+/* ---------- Roulette ---------- */
+.rouLayout{gap:0 !important;}
+.rouTablePanel{padding:18px !important;border-left:1px solid var(--hair) !important;}
+.rouWheelPanel{padding:20px !important;}
+
+/* ---------- the one main action in every game ---------- */
+#diceRollBtn,#bjBetBtn,#bjBetBtnM,#rouSpinBtn2,#openCaseBtn2,#minesStartBtn,#tradeExecuteBtn.buy{
+  background:var(--go) !important;color:var(--go-ink) !important;border:0 !important;border-radius:6px !important;
+  font-weight:800 !important;font-size:16px !important;letter-spacing:.01em;min-height:48px;
+  box-shadow:0 1px 0 rgba(255,255,255,.28) inset, 0 12px 26px -12px rgba(34,212,126,.9) !important;
+  transition:background .15s, transform .12s var(--ease-out), box-shadow .2s !important;
+}
+#diceRollBtn:hover,#bjBetBtn:hover,#rouSpinBtn2:hover,#openCaseBtn2:hover,#minesStartBtn:hover{background:var(--go-hi) !important;}
+#diceRollBtn:active,#bjBetBtn:active,#rouSpinBtn2:active,#openCaseBtn2:active,#minesStartBtn:active{transform:translateY(1px) scale(.985);}
+#diceRollBtn:disabled,#bjBetBtn:disabled,#rouSpinBtn2:disabled,#minesStartBtn:disabled{opacity:.55;}
+/* cash out while a round is live: gold, so it can't be missed */
+#minesCashBtn:not(:disabled){background:var(--gold) !important;color:#2a1a00 !important;font-weight:800 !important;min-height:48px;border-radius:6px !important;}
+
+/* "Suggested games" under each game */
+.diceGamesSection{background:transparent !important;border:0 !important;box-shadow:none !important;margin-top:22px;}
+.diceGamesSection>.sectionHd{border:0 !important;padding:0 2px 12px !important;}
+.diceGamesSection>.sectionBd{padding:0 !important;}
+.diceGamesSection .homeGamesGrid{display:grid !important;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);grid-template-columns:none !important;overflow-x:auto;scrollbar-width:none;gap:14px;}
+
+@media(max-width:900px){
+  .diceWrap,.bjWrap{grid-template-columns:1fr !important;}
+  .diceSide,.bjLeft{border-right:0 !important;border-top:1px solid var(--hair) !important;order:2;}
+  .diceBoard,.bjStage{order:1;}
+  #view-mines>.section:first-child>.sectionBd{grid-template-columns:1fr;}
+  #view-mines .minesControls{grid-row:auto;grid-column:1;border-right:0;border-top:1px solid var(--hair);order:2;}
+  #view-mines .minesWrap,#view-mines>.section:first-child>.sectionBd>.sub{grid-column:1;}
+  .diceGamesSection .homeGamesGrid{grid-auto-columns:42%;}
+}
+
+/* fill the controls column, no box inside a box */
+.dicePanel,.diceTabs+*{background:transparent !important;border:0 !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important;}
+#view-mines .minesControls{align-self:stretch !important;height:auto !important;max-height:none !important;border-radius:0 !important;box-shadow:none !important;border-top:0 !important;border-bottom:0 !important;border-left:0 !important;}
+#view-mines>.section:first-child>.sectionBd{align-items:stretch;}
+.diceSide{align-self:stretch;}
+.rouLayout{display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) !important;align-items:stretch;}
+@media(max-width:1200px){.rouLayout{grid-template-columns:1fr !important;}}
+#view-mines>.section:first-child>.sectionBd>.row.minesControls{background:var(--s2) !important;border:0 !important;border-right:1px solid var(--hair) !important;border-radius:0 !important;align-self:stretch !important;margin:0 !important;}

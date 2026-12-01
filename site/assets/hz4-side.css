@@ -1,0 +1,56 @@
+/* =====================================================================
+   LEFT MENU — rebuilt: game thumbnails, tinted icon tiles, strict rows
+   ===================================================================== */
+.sidebar{background:linear-gradient(180deg,#0B1638 0%,#081130 100%) !important;border-right:1px solid var(--hair) !important;padding:0 10px 14px !important;}
+.sbBrand{display:flex;align-items:center;gap:10px;padding:16px 6px 14px !important;border-bottom:0 !important;}
+.sbBrand .logo{width:34px !important;height:34px !important;border-radius:7px !important;box-shadow:0 6px 16px -6px rgba(60,123,255,.8) !important;}
+.sbBrand b{font-size:17px;font-weight:900;font-stretch:120%;letter-spacing:.02em;}
+.sbBrand .accent{color:var(--go) !important;}
+
+/* casino / sports switch */
+.sbSeg{display:grid !important;grid-template-columns:1fr 1fr;gap:4px;padding:4px !important;margin:0 0 10px !important;
+  background:var(--s0) !important;border:1px solid var(--hair) !important;border-radius:8px !important;}
+.sbSeg .navBtn{justify-content:center !important;height:36px;border-radius:6px !important;font-weight:800 !important;text-transform:uppercase;font-stretch:115%;font-size:12px !important;letter-spacing:.06em;color:var(--tx2) !important;}
+.sbSeg .navBtn.active{background:var(--sel) !important;color:#fff !important;box-shadow:0 6px 16px -8px rgba(60,123,255,.9) !important;}
+
+/* group titles */
+.sidebar .sideTitle{display:flex;align-items:center;gap:8px;margin:16px 6px 6px !important;padding:0 !important;font-size:10.5px !important;font-weight:800 !important;color:var(--tx3) !important;letter-spacing:.14em !important;}
+.sidebar .sideTitle::after{content:"";flex:1;height:1px;background:var(--hair);}
+
+/* rows */
+.sidebar .navBtn{display:flex !important;align-items:center;gap:10px;height:40px;padding:0 8px 0 6px !important;margin:1px 0 !important;border-radius:7px !important;
+  font-size:14px !important;font-weight:600 !important;color:var(--tx2) !important;background:transparent !important;border:0 !important;}
+.sidebar .navBtn:hover{background:rgba(60,123,255,.10) !important;color:var(--tx) !important;}
+.sidebar .navBtn.active{background:linear-gradient(90deg,rgba(60,123,255,.30),rgba(60,123,255,.06)) !important;color:#fff !important;}
+.sidebar .navBtn .nLbl{flex:1;text-align:left;}
+.sidebar .navBtn .chip,.sidebar .navBtn .pill{min-width:22px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:5px !important;
+  background:rgba(128,160,255,.12) !important;color:var(--tx2) !important;font-size:11px !important;font-weight:700 !important;border:0 !important;}
+
+/* icon tiles: tinted per group */
+.sidebar .navBtn .nIco{width:28px;height:28px;flex:none;display:grid !important;place-items:center;border-radius:6px;
+  background:rgba(128,160,255,.12);color:#8FB0FF;transition:transform .25s var(--ease-out), background .2s;}
+.sidebar .navBtn .nIco svg{width:16px;height:16px;}
+.sidebar .navBtn:hover .nIco{transform:scale(1.06);}
+.sidebar .navBtn.active .nIco{background:var(--sel);color:#fff;box-shadow:0 6px 14px -6px rgba(60,123,255,.9);}
+.sidebar .navBtn[data-view="case"] .nIco,.sidebar .navBtn[data-view="cases"] .nIco{background:rgba(255,194,61,.16);color:var(--gold);}
+.sidebar .navBtn[data-view="sports"] .nIco,.sidebar .navBtn[data-view="trading"] .nIco{background:rgba(0,229,125,.14);color:var(--go);}
+.sidebar .navBtn[data-view="admin"] .nIco{background:rgba(242,84,91,.16);color:#FF8A90;}
+
+/* originals: the real game art as the icon */
+.sidebar .navBtn[data-view="dice"] .nIco,.sidebar .navBtn[data-view="mines"] .nIco,.sidebar .navBtn[data-view="plinko"] .nIco,
+.sidebar .navBtn[data-view="blackjack"] .nIco,.sidebar .navBtn[data-view="roulette"] .nIco,.sidebar .navBtn[data-view="slots"] .nIco{
+  background-size:cover !important;background-position:center !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+.sidebar .navBtn[data-view="dice"] .nIco{background-image:url("../games/dice/tile.jpg") !important;}
+.sidebar .navBtn[data-view="mines"] .nIco{background-image:url("../games/mines/tile.jpg") !important;}
+.sidebar .navBtn[data-view="plinko"] .nIco{background-image:url("plinko-tile.jpg") !important;}
+.sidebar .navBtn[data-view="blackjack"] .nIco{background-image:url("blackjack-tile.jpg") !important;}
+.sidebar .navBtn[data-view="roulette"] .nIco{background-image:url("roulette-tile.jpg") !important;}
+.sidebar .navBtn[data-view="slots"] .nIco{background-image:url("le-voleur-bg.jpg") !important;}
+.sidebar .navBtn[data-view="dice"] .nIco svg,.sidebar .navBtn[data-view="mines"] .nIco svg,.sidebar .navBtn[data-view="plinko"] .nIco svg,
+.sidebar .navBtn[data-view="blackjack"] .nIco svg,.sidebar .navBtn[data-view="roulette"] .nIco svg,.sidebar .navBtn[data-view="slots"] .nIco svg{opacity:0;}
+.sidebar .navBtn[data-view="dice"].active .nIco,.sidebar .navBtn[data-view="mines"].active .nIco,.sidebar .navBtn[data-view="plinko"].active .nIco,
+.sidebar .navBtn[data-view="blackjack"].active .nIco,.sidebar .navBtn[data-view="roulette"].active .nIco,.sidebar .navBtn[data-view="slots"].active .nIco{
+  box-shadow:0 0 0 2px var(--sel),0 6px 14px -6px rgba(60,123,255,.9);}
+
+/* mini wallet card at the bottom */
+.sidebar .sideWallet,.sidebar .sbWallet,.sidebar .sideStats,.sidebar .sbCardMini{background:var(--s0) !important;border:1px solid var(--hair) !important;border-radius:8px !important;}
