@@ -1,0 +1,144 @@
+/* =====================================================================
+   ROUND 8 — phone game docks designed for the phone, not squeezed onto it.
+   Roulette: one quiet dock (total line, chips, amount + Spin).
+   Blackjack: a felt table with fixed card beds (nothing jumps while dealing)
+   and a compact control deck.
+   ===================================================================== */
+
+@media(max-width:700px){
+  /* no floating chat button over game controls; the view leaves room for it */
+  .chatFab{width:46px !important;height:46px !important;right:12px !important;bottom:12px !important;}
+
+  /* ---------------- ROULETTE ---------------- */
+  #view-roulette>.section:first-child{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;}
+  #view-roulette>.section:first-child>.sectionBd{padding:0 !important;}
+  .rt3{padding:0 !important;gap:10px !important;background:transparent !important;border:0 !important;box-shadow:none !important;}
+  /* the table sits on a soft purple pool of light, so the space beside it reads as stage, not as gap */
+  .rt3Wheel,.rt3Stage{position:relative;}
+  .rt3::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100dvh - 330px);pointer-events:none;z-index:0;
+    background:radial-gradient(60% 55% at 50% 45%,rgba(139,92,246,.22),transparent 70%);}
+  .rt3{position:relative;}
+  .rt3Stage{height:calc(100dvh - 330px) !important;min-height:380px;z-index:1;filter:drop-shadow(0 24px 30px rgba(0,0,0,.6));}
+
+  /* the dock: one surface, three lines */
+  .rt3 .rouTablePanel{
+    display:grid !important;grid-template-columns:1fr auto;grid-template-areas:"total clear" "chips chips" "bet spin";
+    gap:10px 10px !important;align-items:center;padding:12px 12px 14px !important;margin:0 !important;
+    background:linear-gradient(180deg,#160E24,#0E0918) !important;border:1px solid rgba(190,160,255,.14) !important;
+    border-radius:14px !important;box-shadow:inset 0 1px 0 rgba(220,200,255,.08),0 -10px 30px -18px rgba(0,0,0,.8) !important;}
+  .rt3 .rouActions{display:contents !important;}
+  .rt3 .rouGrid,.rt3 #rouHistory{position:absolute !important;width:0 !important;height:0 !important;overflow:hidden !important;opacity:0;pointer-events:none;}
+
+  /* line 1: total bet + clear */
+  .rt3 .rouTotalBet{grid-area:total;font:600 12px/1 var(--sans);letter-spacing:.04em;color:var(--tx3);text-transform:uppercase;white-space:nowrap;}
+  .rt3 #rouTotalBet{font:700 14px/1 var(--mono,ui-monospace),monospace;color:#fff;letter-spacing:0;margin-left:4px;text-transform:none;}
+  .rt3 #rouClearBtn{grid-area:clear;min-height:0 !important;height:26px;padding:0 10px !important;border-radius:999px !important;
+    background:transparent !important;border:1px solid rgba(190,160,255,.22) !important;color:var(--tx2) !important;font:600 12px var(--sans) !important;box-shadow:none !important;}
+  .rt3 #rouClearBtn:active{background:rgba(139,92,246,.18) !important;color:#fff !important;}
+
+  /* line 2: chips, evenly spread, the chosen one lifts */
+  .rt3 .rouChipBar{grid-area:chips;display:flex !important;justify-content:space-between !important;align-items:center;gap:0 !important;
+    padding:4px 2px 2px !important;margin:0 !important;background:transparent !important;border:0 !important;box-shadow:none !important;overflow:visible !important;}
+  .rt3 .rouChipBtn{width:calc((100vw - 64px) / 7.6) !important;height:calc((100vw - 64px) / 7.6) !important;max-width:48px;max-height:48px;
+    outline:0 !important;opacity:.78;transition:transform .18s var(--ease-out),opacity .18s,filter .18s !important;}
+  .rt3 .rouChipBtn.active{opacity:1;transform:translateY(-4px) scale(1.1) !important;
+    filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 9px rgba(167,139,250,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.55)) !important;}
+  .rt3 .rouChipBtn::before,.rt3 .rouChipBtn::after{display:none !important;}
+
+  /* line 3: amount field with its quick buttons joined into one control, then Spin */
+  .rt3 .rouBetRow{grid-area:bet;display:flex !important;align-items:stretch;gap:0 !important;height:48px;padding:0 !important;min-width:0;
+    background:#07040D !important;border:1px solid rgba(190,160,255,.18) !important;border-radius:10px !important;overflow:hidden;box-shadow:none !important;}
+  .rt3 .rouBetRow label,.rt3 #rouMin{display:none !important;}
+  .rt3 #rouBetAmt{flex:1 1 auto;min-width:0;width:auto !important;height:100% !important;min-height:0 !important;border:0 !important;background:transparent !important;
+    box-shadow:none !important;padding:0 12px !important;font:700 17px var(--mono,ui-monospace),monospace !important;color:#fff !important;border-radius:0 !important;}
+  .rt3 .rouBetRow button{flex:0 0 auto;min-width:40px;height:100% !important;min-height:0 !important;padding:0 9px !important;border:0 !important;border-radius:0 !important;
+    border-left:1px solid rgba(190,160,255,.14) !important;background:transparent !important;color:var(--tx2) !important;font:700 13px var(--sans) !important;box-shadow:none !important;}
+  .rt3 .rouBetRow button:active{background:rgba(139,92,246,.2) !important;color:#fff !important;}
+  .rt3 #rouSpinBtn2{grid-area:spin;width:118px !important;height:48px !important;min-height:0 !important;margin:0 !important;border-radius:10px !important;
+    font:800 16px/1 var(--sans) !important;letter-spacing:.08em !important;}
+  .rt3 .rouActions{padding:0 !important;}
+  /* keep the dock clear of the chat button */
+  #view-roulette .rt3{padding-bottom:58px !important;}
+}
+
+/* ---------------- BLACKJACK ---------------- */
+@media(max-width:700px){
+  #view-blackjack .bjLeft,#view-blackjack .bjTopInfo,#view-blackjack .bjActionMobile .barLabel{display:none !important;}
+  #view-blackjack .sectionBd{padding:10px !important;}
+  #view-blackjack .bjWrap{gap:10px !important;}
+
+  /* the table: dark felt, fixed card beds so dealing never moves the page */
+  #view-blackjack .bjStage{min-height:0 !important;padding:0 !important;overflow:hidden !important;overflow-anchor:none;border-radius:14px !important;
+    background:radial-gradient(120% 80% at 50% 0%,#2A1650 0%,#140B26 55%,#0A0614 100%) !important;border:1px solid rgba(190,160,255,.16) !important;}
+  #view-blackjack .bjStage::after{content:"";position:absolute;left:50%;top:-40px;width:150%;height:180px;transform:translateX(-50%);border-radius:50%;
+    border:1px solid rgba(255,255,255,.06);pointer-events:none;}
+  #view-blackjack .bjDeck{display:block !important;visibility:hidden;width:40px !important;height:56px !important;top:8px !important;right:8px !important;}
+  #view-blackjack .bjArea{padding:10px 10px 12px !important;}
+  #view-blackjack .bjLane{display:block !important;min-height:0 !important;padding:0 !important;}
+  #view-blackjack .bjLane:first-child{height:142px;}
+  #view-blackjack .bjLaneTitle{position:absolute !important;left:4px !important;top:2px !important;font:700 10px var(--sans) !important;letter-spacing:.18em !important;color:var(--tx3) !important;}
+  #view-blackjack .bjScorePill{position:absolute !important;left:auto !important;right:4px !important;top:0 !important;transform:none !important;
+    padding:3px 10px !important;font:700 13px var(--mono,ui-monospace),monospace !important;border-radius:999px !important;box-shadow:none !important;
+    background:rgba(0,0,0,.45) !important;border:1px solid rgba(190,160,255,.25) !important;color:#fff !important;}
+  #view-blackjack #bjDealerCards{margin-top:26px !important;}
+  #view-blackjack #bjPlayerCards{margin-top:24px !important;min-height:0 !important;display:flex;flex-direction:column;gap:6px;}
+  #view-blackjack .bjDivider{margin:8px 0 10px !important;background:linear-gradient(90deg,transparent,rgba(190,160,255,.25),transparent) !important;}
+  #view-blackjack .bjHandRow{padding:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;min-width:0 !important;}
+  #view-blackjack .bjHandRow::before{display:none !important;}
+  #view-blackjack .bjHandMeta{justify-content:center;margin:0 auto 6px !important;width:max-content;max-width:100%;padding:3px 10px !important;border-radius:999px !important;
+    font:600 11px var(--sans) !important;color:var(--tx2) !important;background:rgba(0,0,0,.35) !important;border:1px solid rgba(190,160,255,.18) !important;}
+  #view-blackjack .bjHandRow.active .bjHandMeta{color:#fff !important;border-color:rgba(167,139,250,.6) !important;}
+  /* card beds: one card high whatever is on them */
+  #view-blackjack #bjDealerCards,#view-blackjack .bjHandCards{zoom:.66;height:150px !important;min-height:150px !important;max-height:150px;
+    display:flex !important;justify-content:center;align-items:flex-start;flex-wrap:nowrap !important;gap:0 !important;}
+  /* the game's own "stacked" mode is a desktop layout; on phones cards always fan in a row */
+  #view-blackjack #bjDealerCards.stacked,#view-blackjack .bjHandCards.stacked{width:auto !important;position:static !important;left:auto !important;transform:none !important;margin:0 !important;}
+  #view-blackjack #bjDealerCards .bjCard,#view-blackjack .bjHandCards .bjCard{position:relative !important;left:auto !important;top:auto !important;width:104px !important;flex:0 0 104px;}
+
+  /* controls: amount, side bets, Bet, then the four moves on one line */
+  #view-blackjack .bjActionMobile{display:grid !important;grid-template-columns:repeat(4,1fr) !important;gap:8px !important;margin:0 !important;padding:12px !important;
+    background:linear-gradient(180deg,#160E24,#0E0918) !important;border:1px solid rgba(190,160,255,.14) !important;border-radius:14px !important;}
+  #view-blackjack .bjBetRow{grid-column:1/-1 !important;display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;align-items:stretch !important;}
+  #view-blackjack .bjBetRow>div:first-child{grid-column:1/-1 !important;}
+  #view-blackjack .bjBetRow>div:first-child>label{display:none !important;}
+  #view-blackjack .bjBetRow>div:first-child>div{display:flex !important;flex-direction:row !important;gap:0 !important;height:48px;
+    background:#07040D;border:1px solid rgba(190,160,255,.18);border-radius:10px;overflow:hidden;}
+  #view-blackjack .bjBetRow>div:first-child>div>div{display:contents !important;}
+  #view-blackjack #bjStakeM{flex:1 1 auto;min-width:0 !important;width:auto !important;height:100%;border:0 !important;background:transparent !important;border-radius:0 !important;
+    padding:0 12px !important;font:700 17px var(--mono,ui-monospace),monospace !important;color:#fff !important;}
+  #view-blackjack #bjStakeMinM{display:none !important;}
+  #view-blackjack #bjStakeHalfM{order:2;} #view-blackjack #bjStakeDoubleM{order:3;} #view-blackjack #bjStakeMaxM{order:4;}
+  #view-blackjack .bjBetRow>div:first-child .bjBtn{flex:0 0 auto !important;min-width:44px !important;height:100%;min-height:0 !important;padding:0 10px !important;border:0 !important;
+    border-left:1px solid rgba(190,160,255,.14) !important;border-radius:0 !important;background:transparent !important;color:var(--tx2) !important;font:700 13px var(--sans) !important;box-shadow:none !important;}
+  /* side bets as two slim fields with the name inside */
+  #view-blackjack .bjBetRow>div:nth-child(2),#view-blackjack .bjBetRow>div:nth-child(3){display:flex !important;align-items:center;height:40px;padding:0 0 0 12px;
+    background:#07040D;border:1px solid rgba(190,160,255,.14);border-radius:10px;}
+  #view-blackjack .bjBetRow>div:nth-child(2) label,#view-blackjack .bjBetRow>div:nth-child(3) label{margin:0 !important;font:700 10px var(--sans) !important;letter-spacing:.14em !important;color:var(--tx3) !important;}
+  #view-blackjack .bjBetRow>div:nth-child(2) input,#view-blackjack .bjBetRow>div:nth-child(3) input{flex:1;min-width:0;width:auto !important;height:100%;border:0 !important;background:transparent !important;
+    text-align:right;padding:0 12px !important;font:600 14px var(--mono,ui-monospace),monospace !important;color:#fff !important;}
+  #view-blackjack #bjBetBtnM{grid-column:1/-1 !important;height:50px;min-height:0 !important;border-radius:10px !important;font:800 16px var(--sans) !important;letter-spacing:.06em;}
+  /* Hit / Stand / Split / Double: four keys, icon over word */
+  #view-blackjack .bjActionMobile>.bjBtn{display:flex !important;flex-direction:column-reverse;gap:2px;align-items:center;justify-content:center;
+    height:58px;min-height:0 !important;padding:6px 0 !important;border-radius:10px !important;font:700 12px var(--sans) !important;letter-spacing:.02em;}
+  #view-blackjack .bjActionMobile>.bjBtn .chip{background:transparent !important;border:0 !important;padding:0 !important;font-size:17px;line-height:1;box-shadow:none !important;}
+  #view-blackjack .bjActionMobile>.bjBtn:disabled{opacity:.38;}
+  #view-blackjack{padding-bottom:62px;}
+}
+@media(max-width:700px){
+  .rt3 .rouTotalBet{justify-self:start;margin:0 !important;text-align:left !important;}
+  .rt3 #rouClearBtn{justify-self:end;}
+  #view-roulette .rt3{padding-bottom:0 !important;}
+  /* roulette is one screen: the chat button steps aside there (chat stays one tap away on every other page) */
+  body:has(#view-roulette:not([style*="none"])) .chatFab{display:none !important;}
+}
+@media(max-width:700px){
+  #view-blackjack .bjBetRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;}
+  #view-blackjack .bjBetRow>div{min-width:0;}
+  #view-blackjack .bjBetRow>div:first-child .bjBtn{width:auto !important;}
+  #view-blackjack #bjBetBtnM{width:100% !important;min-width:0 !important;}
+  #view-blackjack .bjActionMobile>.bjBtn{width:100% !important;min-width:0 !important;}
+  #view-blackjack #bjPlayerCards{align-items:center;width:100% !important;}
+  #view-blackjack .bjHandRow{width:100% !important;flex:0 0 auto !important;max-width:100% !important;}
+  #view-blackjack .bjLane:last-child .bjLaneTitle{top:4px !important;}
+  #view-blackjack #bjPlayerCards{margin-top:28px !important;}
+}

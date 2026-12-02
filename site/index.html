@@ -4400,19 +4400,21 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
   button,.tile,.navBtn{-webkit-user-select:none;user-select:none;}
 }
 </style>
-<link rel="stylesheet" href="./assets/hz4.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-lobby.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-games.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-pages.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-mobile.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-3d.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-side.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-art.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-fix.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-fit.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-3d2.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-purple.css?v=48"/>
-<link rel="stylesheet" href="./assets/hz4-r7.css?v=48"/>
+<link rel="stylesheet" href="./assets/hz4.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-lobby.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-games.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-pages.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-mobile.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-3d.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-side.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-art.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-fix.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-fit.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-3d2.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-purple.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-r7.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-r8.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4-phone.css?v=49"/>
 </head>
 <body>
 
@@ -11412,7 +11414,8 @@ async function bjDealAnim(cardEl, toContainer){
   
   const alreadyStacked = toContainer.classList.contains("stacked");
   const childIndex = toContainer.children.length; // zero-based index for new card
-  const willStack = alreadyStacked || childIndex >= 2;
+  const bjPhone = matchMedia("(max-width:900px)").matches; // phones fan cards with CSS instead of stacking
+  const willStack = !bjPhone && (alreadyStacked || childIndex >= 2);
   const stackOverlap = 36;
   const stackTopDefault = toContainer.id === "bjDealerCards" ? 64 : 0;
   const cardWidth = 104;
@@ -11465,6 +11468,7 @@ async function bjDealAnim(cardEl, toContainer){
   float.style.top = "0px";
   float.style.zIndex="500"; // ensure incoming card flies above existing stack
   float.style.pointerEvents="none";
+  float.style.transformOrigin="0 0";
   document.body.appendChild(float);
 
   // after append, measure floating card size
@@ -11481,7 +11485,7 @@ async function bjDealAnim(cardEl, toContainer){
 
   await float.animate([
     { transform:`translate(0px,0px) rotate(${Math.random()*6-3}deg) scale(.96)`, opacity:1 },
-    { transform:`translate(${xEnd - startX}px, ${yEnd - startY}px) rotate(${Math.random()*6-3}deg) scale(1)` , opacity:1 }
+    { transform:`translate(${xEnd - startX}px, ${yEnd - startY}px) rotate(${Math.random()*6-3}deg) scale(${fw ? (tr.width||fw)/fw : 1})` , opacity:1 }
   ], {
     duration: 380,
     easing: "cubic-bezier(.12,.8,.18,1)"
@@ -17871,11 +17875,12 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
   }
 }
 </script>
-<script src="./assets/hz4.js?v=48" defer></script>
-<script src="./assets/hz4-lobby.js?v=48" defer></script>
-<script src="./assets/hz4-roulette.js?v=48" defer></script>
-<script src="./assets/hz4-info.js?v=48" defer></script>
-<script src="./assets/hz4-motion.js?v=48" defer></script>
+<script src="./assets/hz4.js?v=49" defer></script>
+<script src="./assets/hz4-lobby.js?v=49" defer></script>
+<script src="./assets/hz4-roulette.js?v=49" defer></script>
+<script src="./assets/hz4-info.js?v=49" defer></script>
+<script src="./assets/hz4-motion.js?v=49" defer></script>
+<script src="./assets/hz4-phone.js?v=49" defer></script>
 </body>
 </html>
 
