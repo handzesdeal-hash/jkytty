@@ -95,3 +95,49 @@
   .rt3::before{height:calc(100dvh - 62px - 160px - 92px - 24px) !important;}
   #view-roulette .rt3{margin-top:8px;}
 }
+
+/* ---- banners v2 on phones: short card, words left, 3D right, nothing cropped ---- */
+@media(max-width:700px){
+  .lxSlides{height:206px !important;counter-reset:hzs;}
+  .lxSlide{counter-increment:hzs;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.18);}
+  /* light: dark on the left for the words, a floor glow under the art, a little dust */
+  .lxSlide::after,.lxSlideVoleur::before,.lxSlide3d::after{content:"" !important;position:absolute;inset:0;z-index:1;pointer-events:none;background:
+      radial-gradient(1.5px 1.5px at 62% 22%,rgba(255,255,255,.9),transparent 60%),
+      radial-gradient(1px 1px at 88% 14%,rgba(255,255,255,.8),transparent 60%),
+      radial-gradient(1.5px 1.5px at 94% 64%,rgba(255,255,255,.7),transparent 60%),
+      radial-gradient(1px 1px at 57% 78%,rgba(255,255,255,.6),transparent 60%),
+      radial-gradient(1px 1px at 72% 50%,rgba(255,255,255,.5),transparent 60%),
+      radial-gradient(40% 18% at 76% 88%,rgba(0,0,0,.55),transparent 70%),
+      linear-gradient(90deg,rgba(6,3,12,.88) 0%,rgba(6,3,12,.62) 40%,rgba(6,3,12,0) 66%) !important;}
+  .lxSlideVoleur::after{display:none !important;}
+  .lxSlideBody{position:absolute !important;left:16px !important;right:auto !important;width:58% !important;top:50% !important;bottom:auto !important;
+    transform:translateY(-50%) !important;z-index:3 !important;}
+  .lxSlideBody::before{content:counter(hzs,decimal-leading-zero) " / 06";display:block;margin-bottom:6px;font:700 10px var(--mono,ui-monospace),monospace;letter-spacing:.12em;color:rgba(255,255,255,.55);}
+  .lxTag{margin-bottom:6px !important;font-size:9.5px !important;padding:3px 7px !important;}
+  .lxSlideTitle{font-size:21px !important;line-height:1.02 !important;margin:0 0 6px !important;}
+  .lxSlideSub{font-size:12px !important;line-height:1.35 !important;margin:0 0 10px !important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:rgba(255,255,255,.78) !important;}
+  .lxCta{padding:8px 13px !important;font-size:12px !important;}
+  /* autoplay progress under the button */
+  .lxSlideBody::after{content:"";display:block;height:2px;margin-top:12px;width:100%;border-radius:2px;background:rgba(255,255,255,.12);}
+  .lxSlide.is-on .lxSlideBody::after{background:linear-gradient(90deg,#fff 0 50%,rgba(255,255,255,.12) 50% 100%) 100% 0/200% 100% no-repeat;animation:hzProg var(--lxDur,6.5s) linear both;}
+  @keyframes hzProg{from{background-position:100% 0}to{background-position:0 0}}
+
+  /* the 3D art: right half, centred, gently bobbing */
+  .lxSpinDice{width:156px !important;height:156px !important;left:auto !important;right:-8px !important;top:50% !important;margin:-78px 0 0 0 !important;z-index:2;}
+  .lxSpinGem{width:62px !important;height:62px !important;left:auto !important;right:118px !important;top:12px !important;margin:0 !important;z-index:2;}
+  .lxSlideArt,.lxSlideIcon,.lxTrophy,.lxArtBomb,.lxArtPlinko{left:auto !important;top:50% !important;margin:0 !important;z-index:2;display:block !important;
+    transform:translateY(-50%) !important;animation:hzBob 4.5s ease-in-out infinite !important;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6)) !important;}
+  .lxSlideArt{width:128px !important;height:auto !important;right:10px !important;}
+  .lxSlideIcon{width:138px !important;height:auto !important;right:4px !important;}
+  .lxTrophy{width:128px !important;height:auto !important;right:8px !important;}
+  .lxArtBomb{width:136px !important;right:4px !important;}
+  .lxArtPlinko{height:176px !important;width:auto !important;right:0 !important;animation:none !important;}
+  .lxArtGem{width:50px !important;left:auto !important;right:118px !important;top:auto !important;bottom:26px !important;margin:0 !important;transform:none !important;z-index:3;
+    animation:hzBob2 3.6s ease-in-out infinite !important;}
+  @keyframes hzBob{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 7px))}}
+  @keyframes hzBob2{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){
+  .lxSlideArt,.lxSlideIcon,.lxTrophy,.lxArtBomb,.lxArtGem{animation:none !important;}
+  .lxSlide.is-on .lxSlideBody::after{animation:none;}
+}
