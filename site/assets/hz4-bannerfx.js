@@ -34,33 +34,35 @@
     ctx.fill(); ctx.restore();
   }
 
+  const BOOM = new Image(); BOOM.decoding = "async"; BOOM.src = "./assets/3d/boom.webp?v=55";   // loaded once, used by every explosion
   /* ---------- per-banner effects ---------- */
   const FX = {};
 
   FX.mines = (S) => {
-    const T = 4.4, bomb = S.slide.querySelector(".lxArtBomb"), gem = S.slide.querySelector(".lxArtGem");
-    let P = [], boomDone = -1;
+    const T = 3.4, F = 1.3, bomb = S.slide.querySelector(".lxArtBomb"), gem = S.slide.querySelector(".lxArtGem");
+    let P = [], boomDone = -1, boomAt = -9;
+    const sheet = BOOM; const SC = 8, SR = 6, SN = 48, SDUR = 2.3;   // Blender fire + smoke simulation, 48 frames
     return (t, dt, ctx) => {
       const lt = t % T, cyc = Math.floor(t / T), A = S.art;
       const fuse = [A.x + A.w * 0.64, A.y + A.h * 0.075], c = [A.x + A.w * 0.5, A.y + A.h * 0.6];
       // bomb + gem driven from here so everything stays in sync
       if (bomb) {
-        if (lt < 2.3) { const k = lt / 2.3; bomb.style.rotate = (Math.sin(lt * (18 + 30 * k)) * 7 * k * k).toFixed(2) + "deg"; bomb.style.scale = (1 + 0.1 * k * k * k).toFixed(3); bomb.style.opacity = "1"; }
-        else if (lt < 3.85) { bomb.style.scale = "0"; bomb.style.opacity = "0"; }
-        else { const k = Math.min(1, (lt - 3.85) / 0.4); const s = k < 0.7 ? k / 0.7 * 1.12 : 1.12 - (k - 0.7) / 0.3 * 0.12; bomb.style.scale = s.toFixed(3); bomb.style.opacity = "1"; bomb.style.rotate = "0deg"; }
+        if (lt < F) { const k = lt / F; bomb.style.rotate = (Math.sin(lt * (18 + 30 * k)) * 7 * k * k).toFixed(2) + "deg"; bomb.style.scale = (1 + 0.1 * k * k * k).toFixed(3); bomb.style.opacity = "1"; }
+        else if (lt < 2.85) { bomb.style.scale = "0"; bomb.style.opacity = "0"; }
+        else { const k = Math.min(1, (lt - 2.85) / 0.4); const s = k < 0.7 ? k / 0.7 * 1.12 : 1.12 - (k - 0.7) / 0.3 * 0.12; bomb.style.scale = s.toFixed(3); bomb.style.opacity = "1"; bomb.style.rotate = "0deg"; }
       }
       if (gem) {
-        if (lt > 2.55 && lt < 3.75) { const k = (lt - 2.55) / 0.25; const s = k < 1 ? k * 1.35 : Math.max(1, 1.35 - (k - 1) * 0.6); gem.style.scale = s.toFixed(3); gem.style.opacity = lt > 3.5 ? ((3.75 - lt) / 0.25).toFixed(2) : "1"; gem.style.translate = `0 ${(-Math.min(1, k) * 22).toFixed(1)}px`; }
+        if (lt > 1.55 && lt < 2.8) { const k = (lt - 1.55) / 0.25; const s = k < 1 ? k * 1.35 : Math.max(1, 1.35 - (k - 1) * 0.6); gem.style.scale = s.toFixed(3); gem.style.opacity = lt > 2.55 ? ((2.8 - lt) / 0.25).toFixed(2) : "1"; gem.style.translate = `0 ${(-Math.min(1, k) * 22).toFixed(1)}px`; }
         else { gem.style.opacity = "0"; gem.style.scale = "0.3"; }
       }
       // fuse sparks
-      if (lt < 2.3) for (let i = 0; i < 3; i++) P.push({ k: "spark", x: fuse[0], y: fuse[1], vx: rnd(-90, 90), vy: rnd(-140, 10), life: 0, max: rnd(0.25, 0.55) });
+      if (lt < F) for (let i = 0; i < 3; i++) P.push({ k: "spark", x: fuse[0], y: fuse[1], vx: rnd(-90, 90), vy: rnd(-140, 10), life: 0, max: rnd(0.25, 0.55) });
       // the blast
-      if (lt >= 2.3 && boomDone !== cyc) {
-        boomDone = cyc; S.shake = 0.4;
+      if (lt >= F && boomDone !== cyc) {
+        boomDone = cyc; S.shake = 0.4; boomAt = t;
         P.push({ k: "flash", life: 0, max: 0.22 }, { k: "glow", life: 0, max: 0.9 }, { k: "ring", life: 0.02, max: 0.5 }, { k: "ring", life: -0.06, max: 0.7, thin: 1 });
-        for (let i = 0; i < 90; i++) { const a = R() * TAU, s = rnd(30, 260) * (R() < 0.3 ? 0.4 : 1); P.push({ k: "fire", x: c[0] + rnd(-8, 8), y: c[1] + rnd(-8, 8), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.75 - 40, life: -rnd(0, 0.08), max: rnd(0.5, 1.15), r0: rnd(5, 12), r1: rnd(22, 48), j: R() * 10 }); }
-        for (let i = 0; i < 34; i++) { const a = R() * TAU, s = rnd(10, 90); P.push({ k: "smoke", x: c[0] + rnd(-16, 16), y: c[1] + rnd(-12, 12), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - rnd(25, 55), life: -rnd(0.02, 0.25), max: rnd(1.5, 2.3), r0: rnd(12, 20), r1: rnd(55, 95) }); }
+        for (let i = 0; i < (sheet.complete && sheet.naturalWidth ? 34 : 90); i++) { const a = R() * TAU, s = rnd(30, 260) * (R() < 0.3 ? 0.4 : 1); P.push({ k: "fire", x: c[0] + rnd(-8, 8), y: c[1] + rnd(-8, 8), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.75 - 40, life: -rnd(0, 0.08), max: rnd(0.5, 1.15), r0: rnd(5, 12), r1: rnd(22, 48), j: R() * 10 }); }
+        for (let i = 0; i < (sheet.complete && sheet.naturalWidth ? 12 : 34); i++) { const a = R() * TAU, s = rnd(10, 90); P.push({ k: "smoke", x: c[0] + rnd(-16, 16), y: c[1] + rnd(-12, 12), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - rnd(25, 55), life: -rnd(0.02, 0.25), max: rnd(1.5, 2.3), r0: rnd(12, 20), r1: rnd(55, 95) }); }
         for (let i = 0; i < 70; i++) { const a = R() * TAU, s = rnd(160, 520); P.push({ k: "ember", x: c[0], y: c[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, life: 0, max: rnd(0.4, 1.1) }); }
         for (let i = 0; i < 12; i++) { const a = R() * TAU, s = rnd(120, 300); P.push({ k: "debris", x: c[0], y: c[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, rot: R() * TAU, vr: rnd(-12, 12), sz: rnd(4, 9), life: 0, max: rnd(0.8, 1.3) }); }
       }
@@ -69,11 +71,22 @@
       ctx.globalCompositeOperation = "source-over";
       for (const p of P) {
         if (p.life < 0) continue; const a = p.life / p.max;
-        if (p.k === "smoke") { p.vx *= 0.97; p.vy = p.vy * 0.97 - 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const r = p.r0 + (p.r1 - p.r0) * Math.sqrt(a); blob(ctx, p.x, p.y, r, "52,45,62", "28,24,36", 0.72 * Math.sin(Math.PI * Math.min(1, a * 1.25))); }
+        if (p.k === "smoke") { p.vx *= 0.97; p.vy = p.vy * 0.97 - 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const r = p.r0 + (p.r1 - p.r0) * Math.sqrt(a); blob(ctx, p.x, p.y, r, "52,45,62", "28,24,36", (sheet.complete && sheet.naturalWidth ? 0.22 : 0.72) * Math.sin(Math.PI * Math.min(1, a * 1.25))); }
         if (p.k === "debris") { p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = 1 - a * a; ctx.fillStyle = "#17121f";
           ctx.beginPath(); ctx.moveTo(-p.sz, -p.sz * 0.6); ctx.lineTo(p.sz, -p.sz * 0.3); ctx.lineTo(p.sz * 0.6, p.sz * 0.7); ctx.lineTo(-p.sz * 0.7, p.sz * 0.5); ctx.closePath(); ctx.fill();
           if (a < 0.4) { ctx.strokeStyle = `rgba(255,150,60,${0.9 - a * 2})`; ctx.lineWidth = 1.2; ctx.stroke(); } ctx.restore(); }
+      }
+      // the simulated fireball and smoke from Blender
+      const bt = t - boomAt;
+      if (bt >= 0 && bt < SDUR && sheet.complete && sheet.naturalWidth) {
+        const fi = Math.min(SN - 1, Math.floor((bt / SDUR) * SN)), fw = sheet.naturalWidth / SC, fh = sheet.naturalHeight / SR;
+        const size = A.w * 1.5, dx = c[0] - size * 0.5, dy = c[1] - size * 0.6;
+        ctx.globalAlpha = bt > SDUR - 0.3 ? (SDUR - bt) / 0.3 : 1;
+        ctx.drawImage(sheet, (fi % SC) * fw, Math.floor(fi / SC) * fh, fw, fh, dx, dy, size, size);
+        ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= bt < 0.5 ? 0.12 : 0.22;
+        ctx.drawImage(sheet, (fi % SC) * fw, Math.floor(fi / SC) * fh, fw, fh, dx, dy, size, size);   // a second additive pass makes the fire glow
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
       }
       ctx.globalCompositeOperation = "lighter";
       for (const p of P) {
@@ -86,7 +99,7 @@
         if (p.k === "ring") { const r = A.w * 1.7 * Math.sqrt(a); ctx.strokeStyle = `rgba(255,${p.thin ? 255 : 235},${p.thin ? 255 : 210},${(1 - a) * (p.thin ? 0.25 : 0.45)})`; ctx.lineWidth = (p.thin ? 1.2 : 3) * (1 - a) + 0.4; ctx.beginPath(); ctx.ellipse(c[0], c[1], r, r * 0.75, 0, 0, TAU); ctx.stroke(); }
       }
       // glow on the bomb while the fuse burns
-      if (lt < 2.3) blob(ctx, fuse[0], fuse[1], 16 + Math.sin(t * 40) * 3, "255,240,200", "255,140,40", 0.9);
+      if (lt < F) blob(ctx, fuse[0], fuse[1], 16 + Math.sin(t * 40) * 3, "255,240,200", "255,140,40", 0.9);
       ctx.globalCompositeOperation = "source-over";
     };
   };
@@ -246,7 +259,7 @@
     states.forEach((S) => {
       const on = S.slide.classList.contains("is-on") && !document.hidden && S.slide.offsetParent !== null;
       if (!on) { if (S.running) { S.running = false; S.ctx.clearRect(0, 0, S.cv.width, S.cv.height); reset(S); } return; }
-      if (!S.running) { S.running = true; S.t = 0; reset(S); measure(S); }
+      if (!S.running) { S.running = true; S.t = 0; reset(S); measure(S); S.run = FX[S.key](S); }   // fresh state on every visit, so every loop plays in full
       any = true; S.t += dt;
       // re-measure now and then (layout can change), but never while the mine is blown away
       if (S.key !== "mines" && S.t % 1 < dt) measure(S);
