@@ -1,0 +1,79 @@
+/* =====================================================================
+   ROUND 7 — phone polish: wallet, blackjack cards, banners, one-screen roulette
+   ===================================================================== */
+
+/* ---------- top bar wallet: no box around the pill + button ---------- */
+.tbWallet{background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;overflow:visible !important;flex:0 0 auto !important;margin:0 auto !important;}
+.balancePill{background:#120B1E !important;border:1px solid rgba(190,160,255,.22) !important;border-right:0 !important;border-radius:10px 0 0 10px !important;height:42px;display:flex;align-items:center;}
+.walletBtn,#walletBtn{height:42px;border-radius:0 10px 10px 0 !important;border:0 !important;}
+@media(max-width:640px){
+  .topbar{justify-content:space-between !important;}
+  .tbWallet{flex:0 1 auto !important;}
+  .balancePill{padding:0 12px !important;height:40px;}
+  .walletBtn,#walletBtn{height:40px;padding:0 14px !important;}
+}
+
+/* ---------- blackjack on phones: smaller cards, lanes sized to them ---------- */
+@media(max-width:900px){
+  #bjDealerCards,.bjHandCards{zoom:.66;}
+  .bjLaneInner,#bjDealerCards,#bjPlayerCards{min-height:0 !important;}
+  .bjHandCards{min-height:150px !important;}
+  .bjLane{padding-bottom:8px !important;}
+  .bjHandRow{padding:8px !important;}
+  /* cards fan like a real hand so any count fits the width */
+  #bjDealerCards,.bjHandCards{flex-wrap:nowrap !important;gap:0 !important;}
+  #bjDealerCards>.bjCard+.bjCard,.bjHandCards>.bjCard+.bjCard{margin-left:-34px !important;}
+  #bjDealerCards:has(>:nth-child(7))>.bjCard+.bjCard,.bjHandCards:has(>:nth-child(7))>.bjCard+.bjCard{margin-left:-52px !important;}
+  #bjDealerCards>.bjCard,.bjHandCards>.bjCard{box-shadow:-6px 0 14px -6px rgba(0,0,0,.7);}
+}
+
+/* ---------- banners on phones: picture on top, text below ---------- */
+@media(max-width:820px){
+  .lxHero{height:auto !important;aspect-ratio:auto;min-height:0;}
+  .lxSlides{position:relative !important;height:420px;}
+  .lxSlide{display:flex;flex-direction:column;}
+  .lxSlideBody{position:absolute !important;left:18px !important;right:18px !important;bottom:44px !important;top:auto !important;transform:none !important;max-width:none !important;}
+  .lxSlideTitle{font-size:28px !important;line-height:1.02 !important;margin-bottom:8px !important;}
+  .lxSlideSub{font-size:14px !important;margin-bottom:14px !important;max-width:none !important;}
+  .lxTag{margin-bottom:10px !important;}
+  .lxCta{padding:11px 18px !important;font-size:14px !important;}
+  /* the 3D art lives in the top half */
+  .lxSpinDice{width:190px !important;height:190px !important;left:50% !important;right:auto !important;top:16px !important;margin:0 0 0 -60px !important;}
+  .lxSpinGem{width:100px !important;height:100px !important;left:50% !important;right:auto !important;top:22px !important;margin-left:-150px !important;}
+  .lxSlideArt,.lxSlideIcon,.lxTrophy{width:170px !important;height:auto !important;left:50% !important;right:auto !important;top:18px !important;transform:translateX(-50%) !important;display:block !important;animation:none;}
+  .lxArtBomb{width:150px !important;left:50% !important;right:auto !important;top:22px !important;transform:translateX(-62%) !important;}
+  .lxArtGem{width:90px !important;left:50% !important;right:auto !important;top:30px !important;margin-left:40px;}
+  .lxArtPlinko{height:210px !important;left:50% !important;right:auto !important;top:14px !important;transform:translateX(-50%) !important;}
+  .lxRaceMini{display:none !important;}
+  .lxSlideVoleur::before,.lxSlide3d::after{background:linear-gradient(0deg,rgba(6,3,12,.95) 0%,rgba(6,3,12,.65) 42%,rgba(6,3,12,0) 70%) !important;}
+  .lxSlide::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(6,3,12,.9) 0%,rgba(6,3,12,.4) 45%,transparent 65%);}
+  .lxSlideBody{z-index:3 !important;}
+  .lxDots{left:18px !important;bottom:20px !important;}
+}
+
+/* ---------- roulette on phones: the whole game on one screen ---------- */
+@media(max-width:700px){
+  #view-roulette>.section:first-child>.sectionHd{display:none !important;}
+  #view-roulette>.section:first-child{margin-top:6px !important;}
+  .rt3{padding:6px !important;gap:6px !important;}
+  /* the table takes what is left after the top bar, menu row and the bet dock */
+  .rt3Stage{height:calc(100dvh - 372px) !important;min-height:380px;width:auto !important;max-width:100%;margin:0 auto;}
+  .rt3 .rouTablePanel{padding:8px !important;gap:6px !important;}
+  .rt3 .rouChipBar{gap:6px !important;padding:0 !important;justify-content:space-between !important;}
+  .rt3 .rouChipBtn{width:40px !important;height:40px !important;}
+  .rt3 .rouBetRow{padding:4px !important;}
+  .rt3 .rouBetRow label{display:none;}
+  .rt3 .rouBetRow input{height:38px;min-height:38px;}
+  .rt3 .rouBetRow button{min-height:38px;padding:0 8px;}
+  .rt3 .rouActions{padding:4px !important;grid-template-columns:auto auto 1fr !important;}
+  .rt3 #rouSpinBtn2{grid-column:auto !important;min-height:44px !important;font-size:15px !important;}
+  .rt3 #rouHistory{display:none !important;}
+  .rt3 .rouActions{padding-right:58px !important;}  /* keeps Spin clear of the chat button */
+}
+
+/* ---------- motion: a sheen that follows the phone's tilt ---------- */
+.hz4-sheen{position:relative;}
+.hz4-sheen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;mix-blend-mode:screen;
+  background:radial-gradient(42% 32% at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.28),rgba(200,170,255,.10) 40%,transparent 70%);
+  transition:background-position .1s linear;}
+.hz4-tilt3d{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .12s linear;transform-style:preserve-3d;}
