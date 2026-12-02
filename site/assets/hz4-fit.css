@@ -1,0 +1,47 @@
+/* =====================================================================
+   FIT — popups scroll, bet controls fit the phone, chat button out of the way
+   ===================================================================== */
+
+/* every popup scrolls when it is taller than the screen (profile, stats, deposit …) */
+.overlay{overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.overlay.show{align-items:flex-start !important;padding:max(12px,env(safe-area-inset-top)) 12px 24px !important;}
+@media(min-height:760px) and (min-width:900px){.overlay.show{align-items:center !important;}}
+.overlay .modal,.overlay .sbSheet{max-height:none !important;overflow:visible !important;margin:auto 0;}
+.overlay .modalBd{overflow:visible !important;}
+.modalHd{position:sticky;top:0;z-index:2;background:inherit;}
+
+/* the page can always scroll past the floating chat button */
+@media(max-width:900px){
+  .main{padding-bottom:96px !important;}
+  .chatFab{width:48px !important;height:48px !important;right:12px !important;bottom:calc(12px + env(safe-area-inset-bottom)) !important;border-radius:12px !important;opacity:.92;}
+}
+
+/* ---------- BLACKJACK phone controls: one clean column that fits ---------- */
+@media(max-width:900px){
+  .bjActionMobile{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;margin-top:12px !important;}
+  .bjActionMobile .barLabel{grid-column:1/-1;}
+  .bjActionMobile .bjBetRow{grid-column:1/-1 !important;display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;align-items:end;}
+  .bjActionMobile .bjBetRow>div:first-child{grid-column:1/-1;}
+  .bjActionMobile .bjBetRow>div:first-child>div{display:grid !important;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px !important;}
+  .bjActionMobile .bjBetRow>div:first-child>div>input{grid-column:1/-1;}
+  .bjActionMobile .bjBetRow>div:first-child>div>div{display:contents !important;}
+  .bjActionMobile .bjBetRow>div:first-child .bjBtn{min-width:0 !important;}
+  .bjActionMobile .bjBetRow input{width:100% !important;min-width:0 !important;}
+  #bjBetBtnM{grid-column:1/-1 !important;width:100% !important;min-height:52px;}
+  .bjActionMobile>.bjBtn{width:100%;min-width:0;min-height:48px;}
+  .bjActionMobile label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px;}
+}
+
+/* ---------- every game: nothing wider than the screen on phones ---------- */
+@media(max-width:640px){
+  #app section[id^="view-"] input,#app section[id^="view-"] select{max-width:100%;}
+  #app section[id^="view-"] .row,#app section[id^="view-"] .betRow{flex-wrap:wrap !important;}
+  .rouBetRow{display:grid !important;grid-template-columns:auto 1fr repeat(4,auto);gap:6px;align-items:center;}
+  .rouBetRow input{min-width:0;width:100%;}
+  .rouActions{display:grid !important;grid-template-columns:auto 1fr;gap:8px;align-items:center;}
+  .rouActions #rouSpinBtn2{grid-column:1/-1;width:100%;}
+  .rouChipBar{justify-content:flex-start !important;padding-bottom:4px;}
+  .rouGrid{max-width:100%;overflow-x:auto;}
+  #view-plinko .sectionBd,#view-plinko .section{overflow-x:hidden;}
+  .sbStage,.lvStage{max-width:100%;}
+}

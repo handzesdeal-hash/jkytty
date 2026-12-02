@@ -8,10 +8,10 @@
 
 :root{
   --s0:#050A1E; --s1:#09122F; --s2:#0D1940; --s3:#12224F; --s4:#192D63; --s5:#223A78;
-  --hair:rgba(128,160,255,.13); --hair2:rgba(128,160,255,.22);
+  --hair:rgba(190,160,255,.13); --hair2:rgba(190,160,255,.22);
   --tx:#F4F7FF; --tx2:#AAB8DE; --tx3:#7486B4;
   --go:#00E57D; --go-hi:#3BF59B; --go-d:#00B562; --go-ink:#00170A;
-  --sel:#3C7BFF; --sel-hi:#5E93FF;
+  --sel:#8B5CF6; --sel-hi:#A78BFA;
   --gold:#FFC23D;
   --bad:#F2545B;
 
@@ -24,7 +24,7 @@
   --red:var(--bad); --green:var(--go); --amber:var(--gold);
   --grad-purple:linear-gradient(180deg,var(--go-hi),var(--go));
   --grad-green:linear-gradient(180deg,var(--go-hi),var(--go));
-  --glass:rgba(128,160,255,.05); --glassLine:var(--hair2);
+  --glass:rgba(190,160,255,.05); --glassLine:var(--hair2);
   --shadow:0 16px 40px -16px rgba(0,0,0,.7);
   --shadow2:0 8px 24px -12px rgba(0,0,0,.6);
   --r:10px;
@@ -38,7 +38,7 @@
 /* ---------- canvas + browser surfaces ---------- */
 html{scrollbar-color:var(--s4) var(--s1);}
 body{font-family:var(--sans);color:var(--tx);background:var(--s1);font-feature-settings:"tnum" 1;}
-::selection{background:rgba(76,125,255,.38);color:#fff;}
+::selection{background:rgba(139,92,246,.38);color:#fff;}
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-thumb{background:var(--s4);border-radius:9px;border:2px solid var(--s1)}
 ::-webkit-scrollbar-thumb:hover{background:var(--s5)}
@@ -69,7 +69,7 @@ h1,h2,h3,.title,.hTitle,.secHead h3,.sectionHd h3,.gamesBlockHd h3,.chatHd h3,.a
 .hz4-down #topPts{color:var(--tx2);}
 .profileBtn{background:var(--s3);border:1px solid var(--hair);border-radius:6px;}
 .profileBtn:hover{background:var(--s4);}
-.levelBar{background:rgba(128,160,255,.10);border-radius:99px;overflow:hidden;}
+.levelBar{background:rgba(190,160,255,.10);border-radius:99px;overflow:hidden;}
 .levelFill{background:var(--gold);border-radius:99px;box-shadow:none;transition:width .9s var(--ease-out);}
 .chatIconBtn{background:var(--s3);border:1px solid var(--hair);color:var(--tx2);border-radius:6px;}
 .chatIconBtn:hover{background:var(--s4);color:var(--tx);}
@@ -93,13 +93,13 @@ table{background:transparent;border:0;}
 th{color:var(--tx3);font-weight:700;font-size:11px;letter-spacing:.08em;}
 td{border-color:var(--hair) !important;font-variant-numeric:tabular-nums;}
 tbody tr{transition:background .12s;}
-tbody tr:hover{background:rgba(128,160,255,.035);}
+tbody tr:hover{background:rgba(190,160,255,.035);}
 
 /* ---------- lobby banners ---------- */
 .heroCard{border-radius:8px;border:1px solid var(--hair);overflow:hidden;position:relative;box-shadow:none;
   transition:transform .35s var(--ease-out), border-color .35s;}
 .heroCard:hover{transform:translateY(-2px);border-color:var(--hair2);}
-.heroA{background:linear-gradient(105deg,#1D3B8F 0%,#2752D6 60%,#3C6BFF 100%) !important;}
+.heroA{background:linear-gradient(105deg,#4C1D95 0%,#7C3AED 60%,#A78BFA 100%) !important;}
 .heroB{background:linear-gradient(105deg,#6E4307 0%,#B87A15 60%,#E8AE38 100%) !important;}
 .heroC{background:linear-gradient(105deg,#0B5034 0%,#118A53 60%,#1DBE71 100%) !important;}
 .heroCard::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.10),transparent 55%);}
@@ -143,8 +143,8 @@ tbody tr:hover{background:rgba(128,160,255,.035);}
 .chip.ok{background:rgba(34,212,126,.14);color:#9FF0C6;}
 input,select,textarea,.diceInput{background:var(--s0) !important;border:1px solid var(--hair2) !important;color:var(--tx) !important;
   border-radius:8px !important;font-family:var(--sans) !important;font-variant-numeric:tabular-nums;transition:border-color .15s, box-shadow .15s;}
-input:hover,select:hover{border-color:rgba(128,160,255,.24) !important;}
-input:focus,select:focus,textarea:focus{border-color:var(--sel) !important;box-shadow:0 0 0 3px rgba(76,125,255,.22) !important;outline:none;}
+input:hover,select:hover{border-color:rgba(190,160,255,.24) !important;}
+input:focus,select:focus,textarea:focus{border-color:var(--sel) !important;box-shadow:0 0 0 3px rgba(139,92,246,.22) !important;outline:none;}
 input::placeholder,textarea::placeholder{color:var(--tx3) !important;}
 input[type=range]{accent-color:var(--go);background:transparent !important;border:0 !important;}
 input[type=checkbox],input[type=radio]{accent-color:var(--go);}
@@ -153,7 +153,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--go);}
 .chatPanel{background:var(--s2);border-left:1px solid var(--hair);}
 .chatHd{border-bottom:1px solid var(--hair);}
 .cMsg{border-radius:8px;animation:hz4-msgIn .35s var(--ease-out) both;}
-.cMsg:hover{background:rgba(128,160,255,.04);}
+.cMsg:hover{background:rgba(190,160,255,.04);}
 .chatInputRow{border-top:1px solid var(--hair);}
 
 /* ---------- overlays, toasts ---------- */

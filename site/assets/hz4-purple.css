@@ -1,0 +1,56 @@
+/* =====================================================================
+   THEME — purple, black and white. Loaded last; only tokens and the few
+   places that hard-coded the previous navy.
+   ===================================================================== */
+:root{
+  --s0:#040208; --s1:#08050D; --s2:#0F0A17; --s3:#160F22; --s4:#20162F; --s5:#2B1E40;
+  --hair:rgba(190,160,255,.10); --hair2:rgba(190,160,255,.18);
+  --tx:#FFFFFF; --tx2:#BCB1CF; --tx3:#82779A;
+  --sel:#8B5CF6; --sel-hi:#A78BFA;
+  /* the one action: purple with white text */
+  --go:#8B5CF6; --go-hi:#9F75FF; --go-d:#6D28D9; --go-ink:#FFFFFF;
+  --purple:#8B5CF6; --purple2:#A78BFA;
+  --grad-purple:linear-gradient(180deg,#A07BFF,#7C3AED);
+  --grad-green:linear-gradient(180deg,#A07BFF,#7C3AED);
+  --green:#B9F5D0;
+}
+body{background:radial-gradient(1200px 620px at 65% -220px,rgba(139,92,246,.22),transparent 70%),radial-gradient(900px 500px at 0% 110%,rgba(139,92,246,.10),transparent 70%),var(--s1) !important;}
+.lxPanel,.lxMe,.section,.lbCard{background:linear-gradient(180deg,#1A1128 0%,#120C1D 100%) !important;box-shadow:inset 0 1px 0 rgba(200,175,255,.10),0 18px 40px -26px rgba(0,0,0,.95) !important;}
+.sidebar{background:linear-gradient(180deg,#0E0918 0%,#07040D 100%) !important;}
+.topbar{background:#0C0814 !important;}
+.walletBtn,#walletBtn{background:linear-gradient(180deg,#A07BFF,#7C3AED) !important;color:#fff !important;box-shadow:0 8px 22px -8px rgba(139,92,246,.9) !important;}
+.sbBrand .accent{color:var(--sel-hi) !important;}
+
+/* main action buttons: purple glass with a white label */
+.btn.purple,.btn.primary,.spBuyBet,.sbPlayBtn,.sbBonusGo,#btnSignIn,#btnSignUp,#depSubmitBtn,
+#diceRollBtn,#bjBetBtn,#bjBetBtnM,#rouSpinBtn2,#openCaseBtn2,#minesStartBtn,.lxCta,.gPlay span{
+  background:linear-gradient(180deg,#A07BFF 0%,#7C3AED 100%) !important;color:#fff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 28px -12px rgba(139,92,246,.95) !important;}
+.gPlay svg{fill:#fff !important;}
+.btn.purple:hover,#diceRollBtn:hover,#bjBetBtn:hover,#rouSpinBtn2:hover,#minesStartBtn:hover,.lxSlide:hover .lxCta{background:linear-gradient(180deg,#B293FF 0%,#8B4BF5 100%) !important;}
+.lxFilter.active,.catPill.active{background:#fff !important;color:#0A0610 !important;}
+
+/* wins stay readable as white with a purple glow instead of green */
+.lxWins td.p,.lxWin .p,.hz4-win b{color:#fff !important;text-shadow:0 0 14px rgba(167,139,250,.55);}
+.hz4-up .balancePill{background:rgba(139,92,246,.18) !important;box-shadow:inset 0 0 0 1px rgba(167,139,250,.7) !important;}
+.hz4-up #topPts{color:#fff !important;}
+.gBadge.live::before,.lxLive i,.roleBadge .dot{background:#C4B5FD !important;box-shadow:0 0 0 3px rgba(196,181,253,.18) !important;}
+.lxLive{color:#C4B5FD !important;}
+.chatFab{background:linear-gradient(180deg,#A07BFF,#7C3AED) !important;}
+
+/* banners in the purple family */
+.lxSlide3d{background:radial-gradient(70% 120% at 76% 50%,#8B3DFF 0%,#4A1D9E 38%,#1C0B3A 75%,#0B0618 100%) !important;}
+.lxSlideRace{background:radial-gradient(90% 120% at 82% 50%,#C084FC 0%,#7E22CE 40%,#3B0764 78%,#1A0533 100%) !important;}
+.lxSlideCase{background:radial-gradient(90% 120% at 82% 50%,#E9D5FF 0%,#9333EA 35%,#4C1D95 75%,#1E0B3B 100%) !important;}
+.lbHero{background:radial-gradient(70% 120% at 85% 0%,rgba(192,132,252,.25),transparent 60%),radial-gradient(60% 100% at 0% 0%,rgba(139,92,246,.18),transparent 60%) !important;}
+
+/* folded info: a quiet "Details ›" that opens the text */
+.hz4-folded{display:none !important;}
+.hz4-folded.hz4-open{display:block !important;animation:hz4-unfold .3s var(--ease-out);}
+@keyframes hz4-unfold{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.hz4-fold{display:inline-flex;align-items:center;gap:4px;margin:4px 0;padding:4px 10px 4px 12px;min-height:0 !important;border-radius:999px;
+  background:rgba(139,92,246,.14);border:1px solid rgba(167,139,250,.28);color:#D8CCFF;font:600 12px var(--sans);cursor:pointer;
+  transition:background .15s, color .15s;}
+.hz4-fold:hover{background:rgba(139,92,246,.26);color:#fff;}
+.hz4-fold svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease-out);}
+.hz4-fold[aria-expanded="true"] svg{transform:rotate(90deg);}
