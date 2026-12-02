@@ -4400,21 +4400,22 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
   button,.tile,.navBtn{-webkit-user-select:none;user-select:none;}
 }
 </style>
-<link rel="stylesheet" href="./assets/hz4.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-lobby.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-games.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-pages.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-mobile.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-3d.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-side.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-art.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-fix.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-fit.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-3d2.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-purple.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-r7.css?v=49"/>
-<link rel="stylesheet" href="./assets/hz4-r8.css?v=49"/>
+<link rel="stylesheet" href="./assets/hz4.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-lobby.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-games.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-pages.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-mobile.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-3d.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-side.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-art.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-fix.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-fit.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-3d2.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-purple.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-r7.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-r8.css?v=50"/>
 <link rel="stylesheet" href="./assets/hz4-phone.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-r9.css?v=50"/>
 </head>
 <body>
 
@@ -13022,11 +13023,14 @@ try{
     // 9) Ball (drawn on top of everything)
     if(ball.active && rouImgs.ball.complete && rouImgs.ball.naturalWidth){
       // v4: rendered ivory ball with a soft contact shadow
+      if(ball.phase==="rest"){ ball.angle=rouAngle+ball.rel; ball.radius=0.70*R; }
       const bx=cx+Math.cos(ball.angle)*ball.radius, by=cy+Math.sin(ball.angle)*ball.radius;
-      const ballR=Math.max(5,R*0.036);
-      rouCtx.save(); rouCtx.fillStyle="rgba(0,0,0,.45)"; rouCtx.filter="blur(2px)";
-      rouCtx.beginPath(); rouCtx.ellipse(bx+ballR*0.35,by+ballR*0.45,ballR*1.05,ballR*0.8,0,0,2*Math.PI); rouCtx.fill(); rouCtx.restore();
-      rouCtx.drawImage(rouImgs.ball,bx-ballR,by-ballR,ballR*2,ballR*2);
+      const lift=Math.max(0,ball.z||0);
+      const ballR=Math.max(5,R*0.036)*(1+lift*0.55);
+      rouCtx.save(); rouCtx.fillStyle="rgba(0,0,0,"+(0.45-Math.min(0.25,lift*0.3))+")"; rouCtx.filter="blur("+(2+lift*6)+"px)";
+      const so=ballR*(0.35+lift*1.6);
+      rouCtx.beginPath(); rouCtx.ellipse(bx+so,by+so*1.2,ballR*1.05,ballR*0.8,0,0,2*Math.PI); rouCtx.fill(); rouCtx.restore();
+      rouCtx.drawImage(rouImgs.ball,bx-ballR,by-ballR-lift*R*0.02,ballR*2,ballR*2);
     } else if(ball.active){
       const bx=cx+Math.cos(ball.angle)*ball.radius;
       const by=cy+Math.sin(ball.angle)*ball.radius;
@@ -13181,9 +13185,27 @@ try{
     if(!rouBets[key]) rouBets[key]={amount:0,label,type,numbers};
     rouBets[key].amount=Math.round((rouBets[key].amount+amt)*100)/100;
     rouBetStack.push({key,amt});
-    rouRenderChipOn(cellEl,rouBets[key].amount);
+    if(cellEl) rouRenderChipOn(cellEl,rouBets[key].amount);
     rouUpdateTotal();
+    rouAnnounce();
   }
+  function rouAnnounce(){ try{ window.dispatchEvent(new CustomEvent("rou:bets")); }catch(_){ } }
+  function rouUndo(){
+    if(rouSpinning || !rouBetStack.length) return;
+    const last=rouBetStack.pop(); const b=rouBets[last.key]; if(!b) return;
+    b.amount=Math.round((b.amount-last.amt)*100)/100;
+    if(b.amount<=0.0001) delete rouBets[last.key];
+    rouRebuildChips(); rouUpdateTotal(); rouAnnounce();
+  }
+  // the 3D table places every kind of bet through this (inside bets have no cell of their own)
+  window.__rou={
+    place:(key,label,type,numbers)=>{ let cell=null; document.querySelectorAll(".rouCell,.rouBottomCell").forEach(c=>{ if(c._rouKey===key) cell=c; }); rouPlaceBet(key,label,type,numbers,cell); },
+    undo:rouUndo,
+    bets:()=>JSON.parse(JSON.stringify(rouBets)),  // a copy: the page can show bets but never change them
+    spinning:()=>rouSpinning,
+    history:()=>rouHistoryArr.slice()
+  };
+  if(location.hostname==="127.0.0.1") window.__rouTestBall=(cb)=>rouStartBall(cb); // local preview only: watch the ball without a wager
   function rouRenderChipOn(cellEl,amount){
     let chip=cellEl.querySelector(".rouBetChip");
     if(!chip){chip=document.createElement("div");chip.className="rouBetChip";cellEl.appendChild(chip);}
@@ -13209,130 +13231,101 @@ try{
     rouBets={};rouBetStack=[];
     document.querySelectorAll(".rouBetChip").forEach(c=>c.remove());
     rouUpdateTotal();
+    rouAnnounce();
   };
 
-  // --- BALL PHYSICS — V5: realistic rolling + divider bounces ---
-  function rouStartBall(resultNum,onSettle){
-    const wrap=rouCanvas.parentElement;
-    const size=Math.min(wrap.clientWidth,wrap.clientHeight);
-    rouCalcGeometry(size);
-    const{trackR,settleR,pocketOuterR,pocketInnerR}=wg;
+  // --- BALL PHYSICS — V6: the ball is simulated, and where it comes to rest IS the result ---
+  // Units: radius as a fraction of the wheel radius, angles in radians (canvas: 0 = 3 o'clock,
+  // clockwise positive). The rotor turns clockwise, the ball is launched anticlockwise on the track,
+  // loses speed, drops off the track, can hit the 8 diamond deflectors, then rattles across the
+  // rotating frets (bouncing up and over them) until it rests in a pocket. Nothing is pre-chosen.
+  const RB={track:0.885,pocketOut:0.80,pocketIn:0.60,settle:0.70};
+  const DEFLECT=Array.from({length:8},(_,k)=>k*Math.PI/4+Math.PI/8);
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const wrap2pi=(x)=>((x%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  const pocketAt=(theta)=>Math.floor(wrap2pi(theta-rouAngle+Math.PI/2)/SLICE)%37;
+  const pocketCenter=(idx)=>rouAngle+idx*SLICE+SLICE/2-Math.PI/2;
 
-    ball.active=true;
-    ball.phase="rim";
-    ball.angle=Math.random()*2*Math.PI;
-    ball.radius=trackR;
-    ball.settled=false;
-
-    // Ball spins OPPOSITE to wheel, faster
-    const initAngVel=-0.18-Math.random()*0.07;
-
-    const idx=ROU_ORDER.indexOf(resultNum);
-
-    // Generate bounce plan: each bounce hits a divider and kicks the ball
-    const numBounces=6+Math.floor(Math.random()*5); // 6-10 bounces
-    const bounceKicks=[];
-    for(let i=0;i<numBounces;i++){
-      // Each kick: small angular push (simulates hitting a divider)
-      bounceKicks.push({
-        angKick:(Math.random()-0.5)*SLICE*2.5, // angular deflection
-        radKick:0.3+Math.random()*0.5 // how high it bounces radially (0-1)
-      });
-    }
-
-    const totalDuration=5500+Math.random()*1500;
-    const rimDuration=totalDuration*0.48;
-    const dropDuration=totalDuration*0.10;
-    const bounceDuration=totalDuration*0.42;
-    const startTime=performance.now();
-    let lastTime=startTime;
-    let curAngVel=initAngVel;
-
-    function animBall(now){
-      const elapsed=now-startTime;
-      const dt=Math.min(32,now-lastTime)/16;
-      lastTime=now;
-
-      if(ball.phase==="rim"){
-        // Ball rolling on outer wooden track, decelerating smoothly
-        const rimT=Math.min(1,elapsed/rimDuration);
-        // Smooth deceleration curve
-        const speedMult=Math.pow(1-rimT,2.2);
-        curAngVel=initAngVel*speedMult;
-        ball.angle+=curAngVel*dt;
-        // Slight inward drift as ball loses speed
-        ball.radius=trackR-(rimT*rimT)*(trackR-pocketOuterR)*0.25;
-        if(rimT>=1){
-          ball.phase="drop";
-          curAngVel=initAngVel*0.08; // residual spin when dropping
-        }
-      } else if(ball.phase==="drop"){
-        // Ball falls from track into pocket ring
-        const dropElapsed=elapsed-rimDuration;
-        const dropT=Math.min(1,dropElapsed/dropDuration);
-        const eased=dropT*dropT;
-        ball.radius=trackR-(trackR-pocketOuterR+5)*eased;
-        ball.angle+=curAngVel*dt*(1-dropT*0.6);
-        if(dropT>=1){
-          ball.phase="bounce";
-        }
-      } else if(ball.phase==="bounce"){
-        // Ball bounces off pocket dividers, losing energy each time
-        const bounceElapsed=elapsed-rimDuration-dropDuration;
-        const bounceT=Math.min(1,bounceElapsed/bounceDuration);
-
-        // Target pocket angle (follows wheel rotation)
-        const targetA=rouAngle+idx*SLICE+SLICE/2-Math.PI/2;
-
-        // Which bounce segment are we in?
-        const seg=bounceT*numBounces;
-        const bounceIdx=Math.min(numBounces-1,Math.floor(seg));
-        const segT=seg-bounceIdx; // 0-1 within current bounce
-
-        // Decaying energy
-        const energy=Math.pow(1-bounceT,1.6);
-
-        // Angular: move toward target but get kicked at each divider
-        let kickOffset=0;
-        for(let i=0;i<=bounceIdx;i++){
-          const fade=Math.max(0,1-(bounceT*1.8));
-          kickOffset+=bounceKicks[i].angKick*fade;
-        }
-        const aimA=targetA+kickOffset*energy;
-        // Smoothly chase the target — faster as we settle
-        const chaseSpeed=0.015+bounceT*0.12;
-        ball.angle+=(aimA-ball.angle)*chaseSpeed*dt;
-
-        // Radial: bounce off dividers (pocket walls)
-        // Sharp bounce shape: quick up, slower down
-        const kick=bounceKicks[bounceIdx];
-        const bounceAmp=(pocketOuterR-pocketInnerR)*0.45*kick.radKick*energy;
-        // Triangle-ish bounce: sharp peak at segT=0.3
-        let radOffset;
-        if(segT<0.3){
-          radOffset=bounceAmp*(segT/0.3); // fast rise
-        } else {
-          radOffset=bounceAmp*(1-(segT-0.3)/0.7); // slower fall
-        }
-        ball.radius=settleR+radOffset;
-
-        // Clamp
-        ball.radius=Math.max(pocketInnerR+3,Math.min(pocketOuterR-2,ball.radius));
-
-        if(bounceT>=1){
-          ball.phase="settled";
-          ball.radius=settleR;
-          ball.angle=rouAngle+idx*SLICE+SLICE/2-Math.PI/2;
-          ball.settled=true;
-          onSettle();
-          return;
-        }
+  function rouStartBall(onSettle){
+    const st={t:0,r:RB.track,vr:0,th:Math.random()*2*Math.PI,w:-rnd(13.5,16.5),z:0,vz:0,
+              wWheel:rnd(2.1,2.7),phase:"track",fall:rnd(4.2,5.2),inRing:0,hitDef:-1,done:false};
+    ball.active=true; ball.settled=false; ball.phase="track"; ball.z=0;
+    let last=performance.now();
+    const DT=1/240;
+    function step(){
+      st.t+=DT;
+      // the rotor slows down by itself, never quite stopping (idle speed)
+      const wW=Math.max(0.18, st.wWheel*Math.exp(-st.t/7));
+      rouAngle+=wW*DT;
+      // airborne: keeps its own speed, falls back under gravity
+      if(st.z>0 || st.vz>0){
+        st.vz-=9.5*DT; st.z+=st.vz*DT;
+        if(st.z<=0){ st.z=0; st.vz=st.vz<-0.9? -st.vz*0.28 : 0; }
+        st.w*=Math.exp(-0.25*DT);
       }
-
-      rouDrawWheel();
-      if(ball.phase!=="settled") requestAnimationFrame(animBall);
+      if(st.phase==="track"){
+        const sp=Math.abs(st.w);
+        st.w+=Math.sign(st.w)*-(0.8+0.02*sp*sp)*DT;
+        if(Math.abs(st.w)<st.fall){ st.phase="fall"; st.vr=-0.05; }
+      } else if(st.phase==="fall"){
+        st.w+=Math.sign(st.w)*-(0.8+0.02*st.w*st.w)*DT;
+        st.vr-=1.3*DT; st.r+=st.vr*DT;
+        // diamonds on the bowl: a hit sends it bouncing and steals speed
+        if(st.r<0.875 && st.r>0.81 && st.z===0){
+          for(let k=0;k<8;k++){
+            const d=wrap2pi(st.th-DEFLECT[k]); if((d<0.06||d>2*Math.PI-0.06) && st.hitDef!==k && Math.random()<0.65){
+              st.hitDef=k; st.w*=rnd(0.45,0.85); st.vz=rnd(0.7,1.4); st.vr+=rnd(-0.25,0.05);
+              if(Math.random()<0.25) st.w*=-0.3;          // a hard knock can turn it round
+            }
+          }
+        }
+        if(st.r<=RB.pocketOut){ st.phase="ring"; st.r=RB.pocketOut; st.vr=Math.min(st.vr,-0.2); }
+      } else if(st.phase==="ring"){
+        st.inRing+=DT;
+        // radial: rolls down the pocket floor toward the middle of the pockets
+        if(st.z===0){ st.vr+=(-14*(st.r-RB.settle)-6*st.vr)*DT; }
+        st.r+=st.vr*DT; st.r=Math.max(RB.pocketIn+0.03,Math.min(RB.pocketOut+0.02,st.r));
+        if(st.z===0){
+          // relative to the rotor
+          let rel=st.w-wW;
+          const before=pocketAt(st.th);
+          const thNext=st.th+st.w*DT;
+          const after=pocketAt(thNext);
+          if(before!==after){
+            const sp=Math.abs(rel);
+            if(sp>2.4){                   // smacks a fret: bounces back and jumps
+              rel=-rel*rnd(0.22,0.48)+rnd(-0.6,0.6); st.vz=Math.min(2.0,0.22*sp)*rnd(0.55,1); st.vr+=rnd(-0.2,0.25);
+            } else if(sp>0.35){ rel=-rel*0.3; }   // rattles against the wall
+            else { rel=0; }
+            st.w=rel+wW;
+          } else {
+            // rolling inside a pocket: friction plus a gentle pull to the pocket floor's centre
+            const c=pocketCenter(before); let off=wrap2pi(st.th-c); if(off>Math.PI) off-=2*Math.PI;
+            rel+=(-5.0*off-3.0*rel)*DT*(st.inRing>0.6?1:0.15);
+            rel*=Math.exp(-0.9*DT);
+            st.w=rel+wW;
+            if(st.inRing>1.2 && Math.abs(rel)<0.06 && Math.abs(off)<0.025 && Math.abs(st.vr)<0.02){ st.phase="rest"; st.idx=before; }
+          }
+        }
+        if(st.t>16 && st.phase!=="rest"){ st.z=0; st.vz=0; st.phase="rest"; st.idx=pocketAt(st.th); }   // safety net
+      }
+      st.th+=st.w*DT;
     }
-    requestAnimationFrame(animBall);
+    function frame(now){
+      let ms=Math.min(64,now-last); last=now;
+      let n=Math.round(ms/1000/DT);
+      while(n-->0 && st.phase!=="rest") step();
+      ball.angle=st.th; ball.radius=st.r*wg.R; ball.z=st.z;
+      if(st.phase==="rest"){
+        ball.phase="rest"; ball.settled=true; ball.idx=st.idx; ball.rel=wrap2pi(pocketCenter(st.idx)-rouAngle); ball.radius=RB.settle*wg.R; ball.z=0;
+        rouDrawWheel();
+        onSettle(ROU_ORDER[st.idx]);
+        return;
+      }
+      rouDrawWheel();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
   }
 
   // --- SPIN ---
@@ -13350,36 +13343,10 @@ try{
     rouSpinning=true;
     rouIdleRunning=false;
     $("rouSpinBtn2").classList.add("spinning");
-
-    const resultNum=Math.floor(Math.random()*37);
-    const resultColor=rouColor(resultNum);
-
-    // Calculate wheel angle — wheel stops at RANDOM position
-    // Ball lands in the winning pocket wherever it ends up on the wheel
-    const fullSpins=4+Math.floor(Math.random()*3);
-    const randomStop=Math.random()*2*Math.PI; // any random angle
-    const targetAngle=rouAngle+fullSpins*2*Math.PI+randomStop;
-
-    const startAngle=rouAngle;
-    const totalRotation=targetAngle-startAngle;
-    const duration=5000+Math.random()*1500;
-    const startTime=performance.now();
-
-    function easeOutCubic(t){return 1-Math.pow(1-t,3);}
-
-    // Start ball alongside wheel
-    rouStartBall(resultNum,function onBallSettle(){
-      rouResolveBets(resultNum,resultColor,totalBet);
+    try{ window.dispatchEvent(new CustomEvent("rou:spin")); }catch(_){ }
+    rouStartBall(function onBallSettle(resultNum){
+      rouResolveBets(resultNum,rouColor(resultNum),totalBet);
     });
-
-    function animWheel(now){
-      const elapsed=now-startTime;
-      const t=Math.min(1,elapsed/duration);
-      rouAngle=startAngle+totalRotation*easeOutCubic(t);
-      if(ball.phase==="settled"||!ball.active) rouDrawWheel();
-      if(t<1) requestAnimationFrame(animWheel);
-    }
-    requestAnimationFrame(animWheel);
   };
 
   async function rouResolveBets(resultNum,resultColor,totalBet){
@@ -13392,6 +13359,7 @@ try{
     }
     if(totalPayout>0) totalPayout=Math.round(totalPayout*(1-ROU_HOUSE_EDGE)*100)/100;
 
+    try{ window.dispatchEvent(new CustomEvent("rou:result",{detail:{num:resultNum,color:resultColor,payout:totalPayout,bet:totalBet}})); }catch(_){ }
     try{
       await addWagerAndPayout(totalBet,totalPayout);
       if(totalPayout>0) toast("Roulette WIN! "+resultNum+" "+resultColor+" \u2014 +"+to2(totalPayout-totalBet)+" pts");
@@ -13407,14 +13375,13 @@ try{
     rouRenderHistory();
 
     setTimeout(()=>{
-      ball.active=false;
-      ball.phase="idle";
       rouBets={};rouBetStack=[];
       document.querySelectorAll(".rouBetChip").forEach(c=>c.remove());
       rouUpdateTotal();
       rouSpinning=false;
       rouIdleRunning=true;
       $("rouSpinBtn2").classList.remove("spinning");
+      rouAnnounce();
     },2500);
   }
 
@@ -17875,12 +17842,12 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
   }
 }
 </script>
-<script src="./assets/hz4.js?v=49" defer></script>
-<script src="./assets/hz4-lobby.js?v=49" defer></script>
-<script src="./assets/hz4-roulette.js?v=49" defer></script>
-<script src="./assets/hz4-info.js?v=49" defer></script>
-<script src="./assets/hz4-motion.js?v=49" defer></script>
-<script src="./assets/hz4-phone.js?v=49" defer></script>
+<script src="./assets/hz4.js?v=50" defer></script>
+<script src="./assets/hz4-lobby.js?v=50" defer></script>
+<script src="./assets/hz4-roulette.js?v=50" defer></script>
+<script src="./assets/hz4-info.js?v=50" defer></script>
+<script src="./assets/hz4-motion.js?v=50" defer></script>
+<script src="./assets/hz4-phone.js?v=50" defer></script>
 </body>
 </html>
 
