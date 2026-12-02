@@ -13247,7 +13247,7 @@ try{
   const pocketCenter=(idx)=>rouAngle+idx*SLICE+SLICE/2-Math.PI/2;
 
   function rouStartBall(onSettle){
-    const st={t:0,r:RB.track,vr:0,th:Math.random()*2*Math.PI,w:-rnd(13.5,16.5),z:0,vz:0,
+    const st={t:0,r:RB.track,vr:0,th:Math.random()*2*Math.PI,w:-rnd(17,21),z:0,vz:0,
               wWheel:rnd(2.1,2.7),phase:"track",fall:rnd(4.2,5.2),inRing:0,hitDef:-1,done:false};
     ball.active=true; ball.settled=false; ball.phase="track"; ball.z=0;
     let last=performance.now();
@@ -13259,17 +13259,17 @@ try{
       rouAngle+=wW*DT;
       // airborne: keeps its own speed, falls back under gravity
       if(st.z>0 || st.vz>0){
-        st.vz-=9.5*DT; st.z+=st.vz*DT;
-        if(st.z<=0){ st.z=0; st.vz=st.vz<-0.9? -st.vz*0.28 : 0; }
+        st.vz-=13*DT; st.z+=st.vz*DT;
+        if(st.z<=0){ st.z=0; st.vz=st.vz<-0.8? -st.vz*0.34 : 0; }
         st.w*=Math.exp(-0.25*DT);
       }
       if(st.phase==="track"){
         const sp=Math.abs(st.w);
-        st.w+=Math.sign(st.w)*-(0.8+0.02*sp*sp)*DT;
+        st.w+=Math.sign(st.w)*-(1.6+0.018*sp*sp)*DT;
         if(Math.abs(st.w)<st.fall){ st.phase="fall"; st.vr=-0.05; }
       } else if(st.phase==="fall"){
-        st.w+=Math.sign(st.w)*-(0.8+0.02*st.w*st.w)*DT;
-        st.vr-=1.3*DT; st.r+=st.vr*DT;
+        st.w+=Math.sign(st.w)*-(1.6+0.018*st.w*st.w)*DT;
+        st.vr-=2.4*DT; st.r+=st.vr*DT;
         // diamonds on the bowl: a hit sends it bouncing and steals speed
         if(st.r<0.875 && st.r>0.81 && st.z===0){
           for(let k=0;k<8;k++){
@@ -13294,17 +13294,18 @@ try{
           if(before!==after){
             const sp=Math.abs(rel);
             if(sp>2.4){                   // smacks a fret: bounces back and jumps
-              rel=-rel*rnd(0.22,0.48)+rnd(-0.6,0.6); st.vz=Math.min(2.0,0.22*sp)*rnd(0.55,1); st.vr+=rnd(-0.2,0.25);
+              rel=-rel*rnd(0.25,0.5)+rnd(-0.8,0.8); st.vz=Math.min(2.6,0.32*sp)*rnd(0.6,1); st.vr+=rnd(-0.2,0.25);
             } else if(sp>0.35){ rel=-rel*0.3; }   // rattles against the wall
             else { rel=0; }
             st.w=rel+wW;
           } else {
             // rolling inside a pocket: friction plus a gentle pull to the pocket floor's centre
             const c=pocketCenter(before); let off=wrap2pi(st.th-c); if(off>Math.PI) off-=2*Math.PI;
-            rel+=(-5.0*off-3.0*rel)*DT*(st.inRing>0.6?1:0.15);
-            rel*=Math.exp(-0.9*DT);
+            // rolling friction stops it crisply (no long crawl); the pocket floor centres it
+            const fr=3.2*DT; rel=Math.abs(rel)<=fr?0:rel-Math.sign(rel)*fr;
+            rel+=(-38*off-9*rel)*DT*(st.inRing>0.35?1:0.2);
             st.w=rel+wW;
-            if(st.inRing>1.2 && Math.abs(rel)<0.06 && Math.abs(off)<0.025 && Math.abs(st.vr)<0.02){ st.phase="rest"; st.idx=before; }
+            if(st.inRing>0.9 && Math.abs(rel)<0.18 && Math.abs(off)<0.05 && Math.abs(st.vr)<0.08){ st.phase="rest"; st.idx=before; }
           }
         }
         if(st.t>16 && st.phase!=="rest"){ st.z=0; st.vz=0; st.phase="rest"; st.idx=pocketAt(st.th); }   // safety net
@@ -13312,7 +13313,7 @@ try{
       st.th+=st.w*DT;
     }
     function frame(now){
-      let ms=Math.min(64,now-last); last=now;
+      let ms=Math.min(250,now-last); last=now;
       let n=Math.round(ms/1000/DT);
       while(n-->0 && st.phase!=="rest") step();
       ball.angle=st.th; ball.radius=st.r*wg.R; ball.z=st.z;
