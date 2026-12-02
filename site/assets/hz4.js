@@ -162,7 +162,21 @@
     }).observe(el, { childList: true, characterData: true, subtree: true });
   }
 
-  function init() { watchBalance(); watchViews(); tileLight(); watchChat(); watchLevel(); }
+
+  /* ---------- horizontal rows scroll with a normal mouse wheel ---------- */
+  function wheelRows() {
+    const SEL = ".catRow,.mobileNavInner,.homeGamesGrid,.diceTabs,.rouChipBar,.tradingTabs,.casesFilters,.lxTicker";
+    document.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const row = e.target.closest && e.target.closest(SEL); if (!row) return;
+      if (row.scrollWidth <= row.clientWidth + 2) return;
+      const atStart = row.scrollLeft <= 0 && e.deltaY < 0, atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1 && e.deltaY > 0;
+      if (atStart || atEnd) return;
+      row.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
+  }
+
+  function init() { watchBalance(); watchViews(); tileLight(); watchChat(); watchLevel(); wheelRows(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   window.hz4 = { burst, rain, winBanner }; // for staff to preview effects from the console
 })();

@@ -129,7 +129,7 @@
       const cls = ["second", "first", "third"], place = [2, 1, 3];
       for (const pod of [$("#lxPodium"), $("#lbPodium")]) { if (!pod) continue;
       if (!rows.length) { pod.innerHTML = `<div class="lxRaceEmpty"><b>The ${esc(monthName)} race is wide open</b><span>Nobody has wagered yet. Your first bet puts you in 1st place.</span><button class="btn purple" type="button" onclick="location.hash='#/games'">Play now</button></div>`; continue; }
-      pod.innerHTML = order.map((p, k) => p ? `<div class="lxStep ${cls[k]}">${avatarFor(p)}<div class="nm">${esc(p.display_name)}</div><div class="wg">${fmt(p.month_wager)}</div><div class="blk">${place[k]}</div></div>` : `<div class="lxStep ${cls[k]}"></div>`).join("")
+      pod.innerHTML = order.map((p, k) => p ? `<div class="lxStep ${cls[k]}" style="--d:${[1,0,2][k] * 120}ms"><span class="lxAvaWrap">${avatarFor(p)}<img class="lxMedal" src="./assets/3d/medal-${place[k]}.webp" alt="${place[k]}"/></span><div class="nm">${esc(p.display_name)}</div><div class="wg">${fmt(p.month_wager)}</div><div class="blk">${place[k]}</div></div>` : `<div class="lxStep ${cls[k]}"></div>`).join("")
         + (rows.length > 3 ? `<ol class="lxPodiumRest">${rows.slice(3).map((p, k) => `<li><span>${k + 4}</span><span>${esc(p.display_name)}</span><b>${fmt(p.month_wager)}</b></li>`).join("")}</ol>` : "");
       }
     } catch (_) { }

@@ -1,0 +1,97 @@
+/* =====================================================================
+   STRUCTURE FIXES — alignment, scrolling, phone game layouts
+   ===================================================================== */
+
+/* no double-tap zoom on phones (pinch zoom still works) */
+html,body,button,a,input,select,.gTile,.navBtn{touch-action:manipulation;}
+
+/* banner text is visible by default; motion only moves it */
+@keyframes lxRise{from{transform:translateY(12px)}to{transform:none}}
+
+/* ---------- alignment: one control height everywhere ---------- */
+:root{--ctl:44px;}
+.btn,.quickAmt,.betQuick button,.diceTabs button,.casesFilterBtn,.chartTf,.bjBtn,.rouChipBtn~*,.tradingTab,.txTab{
+  min-height:var(--ctl);display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.1;box-sizing:border-box;}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select{min-height:var(--ctl);box-sizing:border-box;}
+.betQuick,.diceQuick,.quickRow{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;width:100%;}
+.betQuick>*,.diceQuick>*{width:100% !important;min-width:0 !important;}
+.dicePanel input,.minesField input,.minesField select,#view-plinko input,#bjStake,#bjStakeM{width:100% !important;}
+.minesField label,.dicePanel label,.bjBlock label,.diceBottomField label{display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);}
+
+/* ---------- scrolling: every row of tabs and every wide table scrolls ---------- */
+.catRow,.mobileNavInner,.diceTabs,.tradingTabs,.txTabs,.casesFilters,.chartTfRow,.rouChipBar{
+  overflow-x:auto !important;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
+.catRow::-webkit-scrollbar,.mobileNavInner::-webkit-scrollbar,.rouChipBar::-webkit-scrollbar{display:none;}
+#view-bets .sectionBd,#view-admin .sectionBd,.lbCard,.lxPanel,.txTableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+#view-bets table,#view-admin table{min-width:560px;}
+.mobileNavInner{display:flex !important;flex-wrap:nowrap !important;grid-template-columns:none !important;gap:6px !important;padding:8px !important;}
+.mobileNavInner .navBtn{flex:none !important;white-space:nowrap;}
+
+/* ---------- game header: one compact row ---------- */
+#view-dice>.section:first-child>.sectionHd,#view-mines>.section:first-child>.sectionHd,#view-blackjack>.section:first-child>.sectionHd,
+#view-roulette>.section:first-child>.sectionHd{display:flex !important;align-items:center !important;justify-content:space-between;gap:12px;}
+
+@media(max-width:900px){
+  /* the game header shrinks to a title bar */
+  #view-dice>.section:first-child>.sectionHd .sub,#view-mines>.section:first-child>.sectionHd .sub,
+  #view-blackjack>.section:first-child>.sectionHd .sub,#view-roulette>.section:first-child>.sectionHd .sub{display:none !important;}
+  #view-dice>.section:first-child>.sectionHd,#view-mines>.section:first-child>.sectionHd,
+  #view-blackjack>.section:first-child>.sectionHd,#view-roulette>.section:first-child>.sectionHd{padding:10px 14px !important;}
+  #view-dice>.section:first-child>.sectionHd>div,#view-mines>.section:first-child>.sectionHd>div{display:flex;align-items:center;gap:8px;}
+
+  /* DICE: compact board, three stats in one row, bet button right under */
+  .diceWrap{min-height:0 !important;}
+  .diceBoard{padding:16px 14px !important;}
+  .diceScaleWrap{padding:18px 4px 6px !important;}
+  .diceBottom{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;padding:10px !important;margin-top:10px !important;}
+  .diceBottomField label{font-size:10px !important;margin-bottom:4px;}
+  .diceBottom .diceInput{font-size:14px !important;padding:8px !important;min-height:40px;}
+  .diceSide{padding:14px !important;}
+  .dicePanel{min-height:0 !important;}
+
+  /* MINES: board, then the controls, then the multiplier ladder */
+  #view-mines .minesWrap{display:contents !important;}
+  #view-mines .minesBoardInner{grid-column:1;order:1;padding:14px;}
+  #view-mines .minesControls{order:2;}
+  #view-mines .minesRight{grid-column:1;order:3;margin:0 14px 14px;}
+  #view-mines>.section:first-child>.sectionBd>.sub{order:4;}
+  #minesGrid{max-width:420px;margin:0 auto;}
+  .minesLadder{max-height:220px;overflow-y:auto;}
+
+  /* BLACKJACK: shorter table so the buttons show without scrolling far */
+  .bjStage{min-height:0 !important;padding-bottom:10px;}
+  .bjLane{min-height:120px !important;}
+  .bjDeck{transform:scale(.7);transform-origin:top right;}
+
+  /* ROULETTE: wheel smaller, table straight after */
+  .rouWheelPanel{padding:12px !important;}
+  .rouWheelWrap{width:240px !important;height:240px !important;margin:0 auto;}
+  .rouTablePanel{padding:12px !important;border-left:0 !important;border-top:1px solid var(--hair) !important;}
+  .rouGrid{font-size:12px;}
+
+  /* the one action stays big */
+  #diceRollBtn,#minesStartBtn,#rouSpinBtn2,#bjBetBtnM{min-height:52px;}
+}
+
+/* sticky bet bar on phones: Bet/Spin stays reachable at the bottom while the board is in view */
+@media(max-width:640px){
+  #view-dice #diceRollBtn,#view-mines #minesStartBtn{position:sticky;bottom:12px;z-index:5;box-shadow:0 14px 30px -10px rgba(0,0,0,.85),0 12px 26px -12px rgba(0,229,125,.8) !important;}
+}
+@media(max-width:900px){
+  .diceBoard{min-height:0 !important;}
+  .diceScaleWrap{flex:none !important;min-height:150px !important;justify-content:center;}
+  .bjLaneInner,#bjDealerCards,#bjPlayerCards{min-height:118px !important;}
+  .bjLane{min-height:0 !important;}
+  .bjArea{padding-bottom:6px !important;}
+}
+@media(max-width:900px){
+  .bjLane{height:auto !important;flex:none !important;}
+  #bjDealerCards,#bjPlayerCards,.bjLaneInner{height:auto !important;flex:none !important;}
+  .bjHandRow{min-height:0 !important;height:auto !important;}
+  .bjArea{height:auto !important;min-height:0 !important;}
+  .diceSide input{width:100% !important;}
+}
+@media(max-width:900px){
+  .bjHandCards{min-height:118px !important;}
+  .bjDivider{margin:6px 0 !important;}
+}

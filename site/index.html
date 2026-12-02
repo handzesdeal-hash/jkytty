@@ -4400,14 +4400,15 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
   button,.tile,.navBtn{-webkit-user-select:none;user-select:none;}
 }
 </style>
-<link rel="stylesheet" href="./assets/hz4.css"/>
-<link rel="stylesheet" href="./assets/hz4-lobby.css"/>
-<link rel="stylesheet" href="./assets/hz4-games.css"/>
-<link rel="stylesheet" href="./assets/hz4-pages.css"/>
-<link rel="stylesheet" href="./assets/hz4-mobile.css"/>
-<link rel="stylesheet" href="./assets/hz4-3d.css"/>
-<link rel="stylesheet" href="./assets/hz4-side.css"/>
-<link rel="stylesheet" href="./assets/hz4-art.css"/>
+<link rel="stylesheet" href="./assets/hz4.css?v=43"/>
+<link rel="stylesheet" href="./assets/hz4-lobby.css?v=43"/>
+<link rel="stylesheet" href="./assets/hz4-games.css?v=43"/>
+<link rel="stylesheet" href="./assets/hz4-pages.css?v=43"/>
+<link rel="stylesheet" href="./assets/hz4-mobile.css?v=43"/>
+<link rel="stylesheet" href="./assets/hz4-3d.css?v=43"/>
+<link rel="stylesheet" href="./assets/hz4-side.css?v=43"/>
+<link rel="stylesheet" href="./assets/hz4-art.css?v=43"/>
+<link rel="stylesheet" href="./assets/hz4-fix.css?v=43"/>
 </head>
 <body>
 
@@ -12722,6 +12723,10 @@ try{
   if(!rouCanvas){console.warn("rouWheelCanvas not found");}
   const rouCtx=rouCanvas?rouCanvas.getContext("2d"):null;
 
+  const rouImgs={bowl:new Image(), rotor:new Image()};
+  rouImgs.bowl.src="./assets/3d/rou-bowl.webp"; rouImgs.rotor.src="./assets/3d/rou-rotor.webp";
+  rouImgs.bowl.onload=rouImgs.rotor.onload=()=>{ try{ rouDrawWheel(); }catch(_){ } };
+
   // Wheel geometry cache — V4: wide ball track, wooden look
   let wg={R:0,outerRimR:0,trackR:0,pocketOuterR:0,pocketInnerR:0,coneR:0,settleR:0,cx:0,cy:0};
 
@@ -12752,6 +12757,16 @@ try{
     rouCalcGeometry(size);
     const{cx,cy,R,outerRimR,trackR,pocketOuterR,pocketInnerR,coneR}=wg;
 
+    // v4: realistic wheel rendered in Blender (assets/3d/rou-*.webp). The rotor image is laid
+    // out exactly like the pockets below (ROU_ORDER clockwise from 12 o'clock), so rotating
+    // it by rouAngle keeps every number where the game logic expects it.
+    const rouImgOk = rouImgs.bowl.complete && rouImgs.bowl.naturalWidth && rouImgs.rotor.complete && rouImgs.rotor.naturalWidth;
+    if(rouImgOk){
+      rouCtx.drawImage(rouImgs.bowl, cx-R, cy-R, R*2, R*2);
+      rouCtx.save(); rouCtx.translate(cx,cy); rouCtx.rotate(rouAngle);
+      rouCtx.drawImage(rouImgs.rotor, -R, -R, R*2, R*2);
+      rouCtx.restore();
+    } else {
     // 1) Thick shiny gold outer rim
     rouCtx.beginPath();
     rouCtx.arc(cx,cy,R,0,2*Math.PI);
@@ -12972,6 +12987,8 @@ try{
     rouCtx.strokeStyle="rgba(0,0,0,.3)";
     rouCtx.lineWidth=1;
     rouCtx.stroke();
+
+    }
 
     // 9) Ball (drawn on top of everything)
     if(ball.active){
@@ -17822,8 +17839,8 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
   }
 }
 </script>
-<script src="./assets/hz4.js" defer></script>
-<script src="./assets/hz4-lobby.js" defer></script>
+<script src="./assets/hz4.js?v=43" defer></script>
+<script src="./assets/hz4-lobby.js?v=43" defer></script>
 </body>
 </html>
 

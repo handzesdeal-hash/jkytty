@@ -30,3 +30,28 @@
 .sidebar .navBtn[data-view="case"] .nIco,.sidebar .navBtn[data-view="cases"] .nIco{background:rgba(255,194,61,.14) url("3d/gift-96.webp") center/88% no-repeat !important;}
 .sidebar .navBtn[data-view="leaderboard"] .nIco{background:rgba(255,194,61,.14) url("3d/trophy-96.webp") center/92% no-repeat !important;}
 .sidebar .navBtn[data-view="case"] .nIco svg,.sidebar .navBtn[data-view="cases"] .nIco svg,.sidebar .navBtn[data-view="leaderboard"] .nIco svg{opacity:0;}
+
+/* medals on the podium, the podium rises in place */
+.lxAvaWrap{position:relative;display:inline-block;}
+.lxMedal{position:absolute;right:-16px;bottom:-6px;width:34px;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));
+  transform-origin:50% 0;animation:lxSwing 3.2s ease-in-out infinite;}
+.lxStep.first .lxMedal{width:42px;right:-20px;}
+@keyframes lxSwing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.lxStep .blk{transform-origin:50% 100%;animation:lxRiseUp .8s var(--ease-out) both;animation-delay:var(--d,0ms);}
+.lxStep .lxAvaWrap,.lxStep .nm,.lxStep .wg{animation:lxDrop .7s var(--ease-out) both;animation-delay:calc(var(--d,0ms) + 250ms);}
+@keyframes lxRiseUp{from{transform:scaleY(.15)}to{transform:none}}
+@keyframes lxDrop{from{transform:translateY(-10px)}to{transform:none}}
+
+/* game cards arrive one after another when a view opens */
+.hz4-enter .gTile{animation:lxCardIn .55s var(--ease-out) both;}
+.hz4-enter .gTile:nth-child(2){animation-delay:.04s}.hz4-enter .gTile:nth-child(3){animation-delay:.08s}
+.hz4-enter .gTile:nth-child(4){animation-delay:.12s}.hz4-enter .gTile:nth-child(5){animation-delay:.16s}
+.hz4-enter .gTile:nth-child(6){animation-delay:.2s}.hz4-enter .gTile:nth-child(n+7){animation-delay:.24s}
+@keyframes lxCardIn{from{transform:translateY(16px) scale(.97)}to{transform:none}}
+
+/* light sweeps across the main buttons on hover */
+#diceRollBtn,#minesStartBtn,#rouSpinBtn2,#bjBetBtn,#bjBetBtnM,#openCaseBtn2,.lxCta,.btn.purple{position:relative;overflow:hidden;}
+#diceRollBtn::after,#minesStartBtn::after,#rouSpinBtn2::after,#bjBetBtn::after,#bjBetBtnM::after,#openCaseBtn2::after,.lxCta::before,.btn.purple::after{
+  content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);transition:left .6s var(--ease-out);}
+#diceRollBtn:hover::after,#minesStartBtn:hover::after,#rouSpinBtn2:hover::after,#bjBetBtn:hover::after,#openCaseBtn2:hover::after,.lxSlide:hover .lxCta::before,.btn.purple:hover::after{left:130%;}
