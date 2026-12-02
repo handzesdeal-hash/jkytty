@@ -141,3 +141,47 @@
   .lxSlideArt,.lxSlideIcon,.lxTrophy,.lxArtBomb,.lxArtGem{animation:none !important;}
   .lxSlide.is-on .lxSlideBody::after{animation:none;}
 }
+
+/* ---- banners v3 on phones: full width, no peeking, facts row, big outlined word, light sweep ---- */
+.hzBigWord,.hzFacts,.hzBeam{display:none;}
+@media(max-width:700px){
+  .lxSlides{height:236px !important;}
+  .lxSlide{width:100% !important;opacity:0;visibility:hidden;transform:translateX(24px);}
+  .lxSlide.is-on{opacity:1;visibility:visible;transform:none;}
+  .lxSlide.is-on+.lxSlide{opacity:0 !important;visibility:hidden !important;transform:translateX(24px) !important;}
+  /* big outlined word behind the 3D art */
+  .hzBigWord{display:block;position:absolute;right:-6px;bottom:-14px;z-index:1;pointer-events:none;font:900 74px/1 var(--sans);letter-spacing:-.04em;
+    color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.13);white-space:nowrap;}
+  .lxSlide.is-on .hzBigWord{animation:hzWord 7s var(--ease-out) both;}
+  @keyframes hzWord{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+  /* a slow light sweep over the card */
+  .hzBeam{display:block;position:absolute;top:-30%;bottom:-30%;width:38%;left:-50%;z-index:2;pointer-events:none;transform:rotate(18deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);}
+  .lxSlide.is-on .hzBeam{animation:hzSweep 3.6s ease-in-out .6s 1 both;}
+  @keyframes hzSweep{from{left:-50%}to{left:120%}}
+  /* text block */
+  .lxSlideBody{width:60% !important;top:16px !important;bottom:auto !important;transform:none !important;}
+  .lxSlideBody::before{display:inline-block !important;margin:0 8px 8px 0 !important;vertical-align:middle;}
+  .lxTag{display:inline-block !important;vertical-align:middle;margin:0 0 8px !important;}
+  .lxSlideTitle{font-size:22px !important;margin-bottom:6px !important;}
+  .lxSlideSub{-webkit-line-clamp:1 !important;margin-bottom:8px !important;}
+  .hzFacts{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px;}
+  .hzFacts span{padding:3px 7px;border-radius:6px;font:700 10px/1.2 var(--sans);letter-spacing:.02em;color:#fff;
+    background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .hzFacts span:first-child{background:rgba(255,255,255,.92);color:#170B2E;}
+  .lxSlideBody::after{display:none !important;}
+  /* 3D art: a little larger now there is room */
+  .lxSpinDice{width:176px !important;height:176px !important;margin-top:-88px !important;right:-6px !important;}
+  .lxSpinGem{right:132px !important;top:14px !important;}
+  .lxArtBomb{width:150px !important;}
+  .lxArtGem{right:132px !important;}
+  .lxSlideArt,.lxTrophy{width:140px !important;}
+  .lxSlideIcon{width:150px !important;}
+  .lxArtPlinko{height:196px !important;}
+  /* segmented progress bar along the bottom of the card */
+  .lxDots{display:flex !important;position:absolute !important;left:16px !important;right:16px !important;bottom:12px !important;gap:5px !important;z-index:4 !important;}
+  .lxDot{flex:1 1 0;width:auto !important;height:3px !important;background:rgba(255,255,255,.22) !important;}
+  .lxDot i{background:#fff !important;}
+  .lxDot.is-on~.lxDot i{width:0 !important;}
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){.lxSlide.is-on .hzBigWord,.lxSlide.is-on .hzBeam{animation:none;}}

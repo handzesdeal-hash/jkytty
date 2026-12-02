@@ -108,8 +108,30 @@
     main.appendChild(f);
   }
 
+  /* ---------- banners: a big outlined word behind the art and a row of quick facts ---------- */
+  function bannerExtras() {
+    const now = new Date(), end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const days = Math.max(0, Math.ceil((end - now) / 864e5));
+    const INFO = {
+      games: ["ORIGINALS", ["5 games", "Instant results", "Made in-house"]],
+      slots: ["VOLEUR", ["6×5 grid", "Cascades", "Up to 10 000×"]],
+      mines: ["MINES", ["Pick your bombs", "Cash out any time"]],
+      plinko: ["PLINKO", ["Every slot pays", "Pick your risk"]],
+      case: ["DAILY", ["Free every day", "Wager 10 a month"]],
+      leaderboard: ["RACE", ["Prize on the 1st", `Ends in ${days}d`]],
+    };
+    document.querySelectorAll("#lxHero .lxSlide").forEach((sl) => {
+      if (sl.querySelector(".hzBigWord")) return;
+      const inf = INFO[sl.dataset.nav]; if (!inf) return;
+      const w = document.createElement("div"); w.className = "hzBigWord"; w.setAttribute("aria-hidden", "true"); w.textContent = inf[0]; sl.prepend(w);
+      const f = document.createElement("div"); f.className = "hzFacts"; f.innerHTML = inf[1].map((t) => `<span>${t}</span>`).join("");
+      const sub = sl.querySelector(".lxSlideSub"); if (sub) sub.after(f);
+      const beam = document.createElement("i"); beam.className = "hzBeam"; beam.setAttribute("aria-hidden", "true"); sl.appendChild(beam);
+    });
+  }
+
   function init() {
-    bottomBar(); rows(); footer();
+    bottomBar(); rows(); footer(); bannerExtras();
     const tryTabs = setInterval(() => { if ($("#lxWinsBody")) { winTabs(); clearInterval(tryTabs); } }, 500);
     addEventListener("hashchange", () => { closeMenu(); mark(); });
     new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ["class"] });
