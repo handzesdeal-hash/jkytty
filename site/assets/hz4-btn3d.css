@@ -1,73 +1,81 @@
 /* =====================================================================
-   BUTTONS — chocolate plates (rendered in Blender).
-   Each skin (assets/3d/choc-<colour>-<up|down>.webp) is one thick block with a
-   straight chamfer all round and a flat satin top, like a segment of a chocolate
-   bar, in the site colours. Cut into a 9-slice so it fits any button.
+   BUTTONS — one clean system (design-taste: one pair, one radius, one press).
+   Primary: the one filled purple action in a view. Secondary: a quiet tonal
+   surface, no border. Selected: white. Gold only for opening a case,
+   green / red only for Hit / Stand. Compact: 40px (phones 44px tap height),
+   8px radius, 600-weight 14px label. Hover steps a shade, press sinks 1px.
    ===================================================================== */
-:root{ --bt:8px; --bs:10px; --bb:17px; }
+:root{
+  --b-h:40px; --b-r:8px;
+  --b-primary:#8B5CF6; --b-primary-hi:#9B72FA; --b-primary-lo:#7C4BEB;
+  --b-tone:rgba(255,255,255,.07); --b-tone-hi:rgba(255,255,255,.12); --b-tone-lo:rgba(255,255,255,.05);
+}
 
-/* every button */
+/* ----- base: tonal secondary ----- */
 :is(#app,.overlay,#hzMenu,#hzTiltPill) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn){
-  border-style:solid !important;border-color:transparent !important;
-  border-width:var(--bt) var(--bs) var(--bb) var(--bs) !important;
-  border-image-source:url("3d/choc-dark-up.webp?v=67") !important;
-  border-image-slice:32 40 67 40 fill !important;
-  border-image-width:var(--bt) var(--bs) var(--bb) var(--bs) !important;
-  border-image-repeat:stretch !important;
-  border-radius:0 !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  -webkit-backdrop-filter:none !important;backdrop-filter:none !important;
-  filter:drop-shadow(0 5px 6px rgba(0,0,0,.5)) !important;
-  color:#fff;font-weight:800;white-space:nowrap;
-  text-shadow:0 1px 1px rgba(0,0,0,.35) !important;
-  transform:none;
-  transition:transform .08s ease,filter .12s ease !important;
+  border:0 !important;border-image:none !important;border-radius:var(--b-r) !important;
+  background:var(--b-tone) !important;color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05) !important;
+  filter:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+  font-weight:600;letter-spacing:.005em;text-shadow:none !important;white-space:nowrap;
+  transform:none;transition:background-color .15s ease,transform .08s ease !important;
   -webkit-tap-highlight-color:transparent;
 }
+@media (hover:hover){
+  :is(#app,.overlay,#hzMenu,#hzTiltPill) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):hover{background:var(--b-tone-hi) !important;}
+}
 :is(#app,.overlay,#hzMenu,#hzTiltPill) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):active{
-  border-image-source:url("3d/choc-dark-down.webp?v=67") !important;border-image-slice:32 40 60 40 fill !important;
-  transform:translateY(2px) !important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)) !important;}
-:is(#app,.overlay) button:disabled{filter:saturate(.35) brightness(.8) !important;transform:none !important;opacity:.75;}
+  transform:translateY(1px) scale(.985) !important;background:var(--b-tone-lo) !important;}
+:is(#app,.overlay) button:disabled{opacity:.42;transform:none !important;cursor:not-allowed;}
 
-/* colours (same :not chain so they always win over the base) */
+/* ----- primary: the filled purple action ----- */
 :is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.btn.purple,.btn.primary,.spBuyBet,.sbPlayBtn,#btnSignIn,#btnSignUp,#depSubmitBtn,#diceRollBtn,#bjBetBtn,#bjBetBtnM,#rouSpinBtn2,#minesStartBtn,.lxCta,#walletBtn){
-  border-image-source:url("3d/choc-purple-up.webp?v=67") !important;text-shadow:0 1px 1px rgba(50,10,120,.55) !important;}
-:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.btn.purple,.btn.primary,.spBuyBet,.sbPlayBtn,#btnSignIn,#btnSignUp,#depSubmitBtn,#diceRollBtn,#bjBetBtn,#bjBetBtnM,#rouSpinBtn2,#minesStartBtn,.lxCta,#walletBtn):active{
-  border-image-source:url("3d/choc-purple-down.webp?v=67") !important;}
-:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.bjBtn.green,#bjHitBtn,#bjHitBtnM){border-image-source:url("3d/choc-green-up.webp?v=67") !important;}
-:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.bjBtn.green,#bjHitBtn,#bjHitBtnM):active{border-image-source:url("3d/choc-green-down.webp?v=67") !important;}
-:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.bjBtn.red,#bjStandBtn,#bjStandBtnM){border-image-source:url("3d/choc-red-up.webp?v=67") !important;}
-:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.bjBtn.red,#bjStandBtn,#bjStandBtnM):active{border-image-source:url("3d/choc-red-down.webp?v=67") !important;}
+  background:var(--b-primary) !important;font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 18px -8px rgba(139,92,246,.75) !important;}
+@media (hover:hover){
+  :is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.btn.purple,.btn.primary,.spBuyBet,.sbPlayBtn,#btnSignIn,#btnSignUp,#depSubmitBtn,#diceRollBtn,#bjBetBtn,#bjBetBtnM,#rouSpinBtn2,#minesStartBtn,.lxCta,#walletBtn):hover{background:var(--b-primary-hi) !important;}
+}
+:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.btn.purple,.btn.primary,.spBuyBet,.sbPlayBtn,#btnSignIn,#btnSignUp,#depSubmitBtn,#diceRollBtn,#bjBetBtn,#bjBetBtnM,#rouSpinBtn2,#minesStartBtn,.lxCta,#walletBtn):active{background:var(--b-primary-lo) !important;}
+
+/* ----- game actions and the one gold ----- */
+:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.bjBtn.green,#bjHitBtn,#bjHitBtnM){background:#12B76A !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22) !important;}
+:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.bjBtn.red,#bjStandBtn,#bjStandBtnM){background:#E5344F !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2) !important;}
 :is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(#openCaseBtn2,#openCaseBtn,.sbBonusGo,.caseOpenBtn){
-  border-image-source:url("3d/choc-gold-up.webp?v=67") !important;color:#3a2200 !important;text-shadow:0 1px 0 rgba(255,245,200,.6) !important;}
-:is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(#openCaseBtn2,#openCaseBtn,.sbBonusGo,.caseOpenBtn):active{border-image-source:url("3d/choc-gold-down.webp?v=67") !important;}
+  background:#FFC23D !important;color:#1f1300 !important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px -8px rgba(255,194,61,.7) !important;}
+
+/* ----- selected tab / filter: white ----- */
 :is(#app,.overlay,#hzMenu) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.catPill.active,.lxFilter.active,.diceTab.active,.tradingTab.active,.txTab.active,.stTab.active,.chartTypeBtn.active,.hzMenuGrid button.on,.casesFilterBtn.active,.sbSeg .active){
-  border-image-source:url("3d/choc-white-up.webp?v=67") !important;color:#1a0f2e !important;text-shadow:none !important;}
-:is(#app,.overlay,#hzMenu) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.catPill.active,.lxFilter.active,.diceTab.active,.hzMenuGrid button.on):active{border-image-source:url("3d/choc-white-down.webp?v=67") !important;}
+  background:#fff !important;color:#0E0918 !important;box-shadow:none !important;}
 
-/* Mines: chocolate squares; a gem turns its square purple, a bomb red */
-#app #minesGrid .minesTile{--bt:10px;--bs:11px;--bb:18px;padding:0 !important;}
-#app #minesGrid .minesTile:is(.gemHit,.bombHit,:disabled){border-image-slice:32 40 60 40 fill !important;transform:translateY(2px);opacity:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) !important;
-  border-image-source:url("3d/choc-dark-down.webp?v=67") !important;}
-#app #minesGrid .minesTile.gemHit{border-image-source:url("3d/choc-purple-down.webp?v=67") !important;}
-#app #minesGrid .minesTile.bombHit{border-image-source:url("3d/choc-red-down.webp?v=67") !important;}
+/* ----- sizes: compact, but 44px to tap on phones ----- */
+#app :is(.lxFilter,.catPill,.diceTab,.tradingTab,.txTab,.stTab,.chartTypeBtn,.casesFilterBtn){min-height:36px !important;height:36px;padding:0 14px !important;font-size:13px !important;}
+#app :is(.hz4-fold,.secLink){min-height:28px !important;height:28px;padding:0 10px !important;font-size:12px !important;}
+#app :is(.lxArrow,.statsFab,.sbIconBtn,.chatIconBtn,.closeBtn){width:36px;min-width:36px;height:36px;min-height:36px !important;padding:0 !important;display:inline-grid;place-items:center;}
+#hzTiltPill .hzTiltYes{min-height:40px;font-size:13px !important;}
+#hzTiltPill .hzTiltNo{width:40px;min-height:40px;}
 
-/* smaller controls: a thinner plate */
-:is(#app,.overlay) :is(.hz4-fold,.secLink,.lxArrow,.closeBtn,.sbIconBtn,.chatIconBtn,.statsFab,#rouClearBtn,#rouUndoBtn,.diceTinyBtn,.chartIndicatorBtn){--bt:6px;--bs:7px;--bb:12px;}
-#app button:is(.lxFilter,.catPill,.diceTab,.tradingTab,.txTab,.stTab,.chartTypeBtn,.casesFilterBtn){--bt:6px;--bs:8px;--bb:13px;}
-#app .hz4-fold{padding:0 8px !important;}
+/* ----- Mines: flat tiles with a soft underside; picked tiles light up ----- */
+#app #minesGrid .minesTile{padding:0 !important;border-radius:10px !important;background:#2A1F42 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -3px 0 rgba(0,0,0,.28) !important;}
+@media (hover:hover){ #app #minesGrid .minesTile:hover{background:#352853 !important;} }
+#app #minesGrid .minesTile:is(.gemHit,.bombHit,:disabled){opacity:1;transform:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.35) !important;background:#1B1430 !important;}
+#app #minesGrid .minesTile.gemHit{background:radial-gradient(circle at 50% 45%,rgba(139,92,246,.55),#1B1430 72%) !important;}
+#app #minesGrid .minesTile.bombHit{background:radial-gradient(circle at 50% 45%,rgba(229,52,79,.55),#1B1430 72%) !important;}
 
-/* flat where buttons are joined into one control */
+/* ----- joined controls stay flat ----- */
 #app :is(.rt3 .rouBetRow button,#view-blackjack .bjBetRow>div:first-child .bjBtn,.emojiGrid button,.chatInputRow button){
-  border-image:none !important;filter:none !important;background:transparent !important;border-width:0 0 0 1px !important;border-color:rgba(190,160,255,.14) !important;}
-#app .hzTabs button{border-image:none !important;filter:none !important;border:0 !important;background:transparent !important;}
+  background:transparent !important;box-shadow:none !important;border-radius:0 !important;border-left:1px solid rgba(190,160,255,.14) !important;}
+#app .hzTabs button{background:transparent !important;box-shadow:none !important;}
 #app .hzTabs button.on{background:#fff !important;border-radius:7px !important;color:#0A0610 !important;}
-#hzBar button{border-image:none !important;filter:none !important;border:0 !important;background:none !important;}
+#hzBar button{background:none !important;box-shadow:none !important;border:0 !important;}
 
 @media(max-width:700px){
   #view-home .secHead h3{font-size:15px !important;white-space:nowrap;} #view-home .secHead{gap:6px;}
-  #app .rt3 #rouSpinBtn2{height:52px !important;}
-  #app #view-blackjack .bjActionMobile>.bjBtn{height:62px !important;}
+  #app .rt3 #rouSpinBtn2{height:48px !important;}
+  #app #view-blackjack .bjActionMobile>.bjBtn{height:56px !important;}
+  #app #view-blackjack #bjBetBtnM{height:48px !important;}
 }
 @media(prefers-reduced-motion:reduce){ #app button{transition:none !important;} }
+/* the banner call-to-action is a span, styled as the same primary */
+#app .lxCta{background:var(--b-primary) !important;border:0 !important;border-radius:var(--b-r) !important;transform:none !important;text-shadow:none !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 18px -8px rgba(139,92,246,.75) !important;}
