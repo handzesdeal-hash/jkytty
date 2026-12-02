@@ -12,6 +12,9 @@
     gift: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10.5 3 8 3.6 7.6 8 12 8zm0 0s1.5-5 4-4.4S16.4 8 12 8z"/>',
   };
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+  const IC3 = { menu: "menu", games: "games", chat: "chat", race: "leaderboard", gift: "case" };   // Blender-rendered 3D icons
+  const HAS3 = new Set(["home", "games", "leaderboard", "bets", "case", "cases", "trading", "admin", "sports", "dice", "mines", "plinko", "blackjack", "roulette", "slots"]);
+  const img3 = (n) => `<img class="hzIc" src="./assets/3d/ic-${n}.webp?v=56" alt="" aria-hidden="true">`;
   const view = () => (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home");
   const nav = (v) => { const b = document.querySelector(`.mobileNav .navBtn[data-view="${v}"]`); if (b) b.click(); else location.hash = "#/" + v; };
 
@@ -21,7 +24,7 @@
     const bar = document.createElement("nav");
     bar.id = "hzBar"; bar.setAttribute("aria-label", "Main");
     const items = [["menu", "Menu", "menu"], ["games", "Games", "games"], ["chat", "Chat", "chat"], ["race", "Race", "leaderboard"], ["gift", "Rewards", "case"]];
-    bar.innerHTML = items.map(([ic, label, v]) => `<button type="button" data-hz="${v}">${svg(ic)}<span>${label}</span></button>`).join("");
+    bar.innerHTML = items.map(([ic, label, v]) => `<button type="button" data-hz="${v}">${IC3[ic] ? img3(IC3[ic]) : svg(ic)}<span>${label}</span></button>`).join("");
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       const v = b.dataset.hz;
@@ -52,7 +55,7 @@
   function fillMenu() {
     const grid = $("#hzMenu .hzMenuGrid");
     const btns = [...document.querySelectorAll(".mobileNav .navBtn[data-view]")].filter((b) => getComputedStyle(b).display !== "none");
-    grid.innerHTML = btns.map((b) => `<button type="button" data-v="${b.dataset.view}" class="${b.dataset.view === view() ? "on" : ""}">${b.textContent.trim()}</button>`).join("");
+    grid.innerHTML = btns.map((b) => `<button type="button" data-v="${b.dataset.view}" class="${b.dataset.view === view() ? "on" : ""}">${HAS3.has(b.dataset.view) ? img3(b.dataset.view) : ""}<span>${b.textContent.trim()}</span></button>`).join("");
     grid.querySelectorAll("button").forEach((x) => x.addEventListener("click", () => { closeMenu(); nav(x.dataset.v); }));
   }
   function toggleMenu() { buildMenu(); if (document.body.classList.contains("hzMenuOpen")) closeMenu(); else { fillMenu(); document.body.classList.add("hzMenuOpen"); mark(); } }

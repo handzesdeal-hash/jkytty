@@ -1,0 +1,126 @@
+/* =====================================================================
+   EVERYTHING 3D — one depth system for the whole site
+   Light comes from above: every raised thing has a lit top edge, a darker
+   underside and a solid "thickness" below it, and sinks when pressed.
+   ===================================================================== */
+:root{
+  --d-top:inset 0 1px 0 rgba(255,255,255,.22);
+  --d-face:inset 0 14px 18px -14px rgba(255,255,255,.16), inset 0 -3px 0 rgba(0,0,0,.32);
+  --d-edge:0 4px 0 #0a0612;
+  --d-drop:0 10px 18px -8px rgba(0,0,0,.85);
+  --d-edge-p:0 4px 0 #3b1688;
+}
+
+/* ---------- raised buttons ---------- */
+.btn:not(.minesTile):not(.rouChipBtn),.bjBtn,.diceTab,.diceTinyBtn,.catPill,.lxFilter,.tradingTab,.txTab,.stTab,.chartTypeBtn,.chartIndicatorBtn,
+.closeBtn,.sbIconBtn,.chatIconBtn,.lxArrow,.secLink,.hzTabs button,.hz4-fold,.statsFab,.tradeBuySellBtn,.lvDeckBtn,.navBtn,
+.rt3 .rouBetRow button,#rouClearBtn,#rouUndoBtn,.hzMenuGrid button,#hzFoot button.hz3d{
+  box-shadow:var(--d-top),var(--d-face),var(--d-edge),var(--d-drop) !important;
+  transform:translateY(-2px);
+  transition:transform .09s ease,box-shadow .09s ease,background .15s !important;
+}
+.btn:not(.minesTile):not(.rouChipBtn):active,.bjBtn:active,.diceTab:active,.diceTinyBtn:active,.catPill:active,.lxFilter:active,.tradingTab:active,.txTab:active,
+.stTab:active,.chartTypeBtn:active,.closeBtn:active,.sbIconBtn:active,.chatIconBtn:active,.lxArrow:active,.secLink:active,.hzTabs button:active,.hz4-fold:active,
+.statsFab:active,.navBtn:active,.rt3 .rouBetRow button:active,#rouClearBtn:active,#rouUndoBtn:active,.hzMenuGrid button:active{
+  transform:translateY(2px) !important;box-shadow:var(--d-top),inset 0 -1px 0 rgba(0,0,0,.3),0 0 0 #0a0612,0 3px 6px -3px rgba(0,0,0,.8) !important;}
+.btn:disabled,.bjBtn:disabled{transform:none !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 #0a0612 !important;}
+/* the joined amount bar keeps its buttons flush */
+.rt3 .rouBetRow button{transform:none !important;box-shadow:inset 1px 0 0 rgba(190,160,255,.14),inset 0 1px 0 rgba(255,255,255,.08) !important;}
+.rt3 .rouBetRow button:active{box-shadow:inset 0 3px 6px rgba(0,0,0,.6) !important;}
+.hzTabs button{transform:none;box-shadow:none !important;}
+.hzTabs button.on{box-shadow:var(--d-top),inset 0 -2px 0 rgba(0,0,0,.15),0 3px 0 #b7a6d6 !important;transform:translateY(-1px);}
+
+/* the main purple action: thick violet slab */
+.btn.purple,.btn.primary,.spBuyBet,.sbPlayBtn,.sbBonusGo,#btnSignIn,#btnSignUp,#depSubmitBtn,#diceRollBtn,#bjBetBtn,#bjBetBtnM,#rouSpinBtn2,#openCaseBtn2,
+#minesStartBtn,.lxCta,.walletBtn,#walletBtn{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 16px 18px -14px rgba(255,255,255,.35),inset 0 -3px 0 rgba(40,10,90,.45),
+    var(--d-edge-p),0 14px 26px -10px rgba(139,92,246,.85) !important;
+  transform:translateY(-3px);text-shadow:0 1px 0 rgba(40,10,90,.6);}
+.btn.purple:active,#diceRollBtn:active,#bjBetBtn:active,#bjBetBtnM:active,#rouSpinBtn2:active,#minesStartBtn:active,#openCaseBtn2:active,.lxCta:active,.walletBtn:active,#walletBtn:active{
+  transform:translateY(1px) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(40,10,90,.4),0 0 0 #3b1688,0 6px 12px -6px rgba(139,92,246,.8) !important;}
+.bjBtn.green{box-shadow:var(--d-top),var(--d-face),0 4px 0 #064e2b,var(--d-drop) !important;}
+.bjBtn.red{box-shadow:var(--d-top),var(--d-face),0 4px 0 #5c1020,var(--d-drop) !important;}
+.catPill.active,.lxFilter.active{box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.14),0 4px 0 #9d8fbf,var(--d-drop) !important;}
+
+/* ---------- panels: thick slabs with a lit rim ---------- */
+.section,.lxPanel,.lbCard,.lxMe,.modal,.sideCard,.gspCard,.rt3 .rouTablePanel,#view-blackjack .bjActionMobile,.lbHero{
+  border:1px solid rgba(190,160,255,.16) !important;
+  box-shadow:inset 0 1px 0 rgba(225,205,255,.16),inset 0 -3px 0 rgba(0,0,0,.35),0 6px 0 #06030b,0 26px 44px -20px #000 !important;}
+.gTile{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 0 #06030b,0 16px 26px -12px #000 !important;border-radius:12px;}
+.gTile:active{transform:translateY(3px) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #06030b,0 8px 14px -8px #000 !important;}
+.topbar{box-shadow:inset 0 -1px 0 rgba(190,160,255,.12),0 4px 0 #05020a,0 14px 24px -14px #000 !important;}
+.sidebar{box-shadow:inset -1px 0 0 rgba(190,160,255,.10),4px 0 0 #05020a,14px 0 30px -18px #000 !important;}
+
+/* ---------- inputs: carved into the surface ---------- */
+#app input[type="number"],#app input[type="text"],#app input[type="email"],#app input[type="password"],#app select,#app textarea,.modal input,.modal select,.modal textarea,.chatInputRow input{
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.07),0 1px 0 rgba(255,255,255,.05) !important;}
+.rt3 .rouBetRow,#view-blackjack .bjBetRow>div:first-child>div,#view-blackjack .bjBetRow>div:nth-child(2),#view-blackjack .bjBetRow>div:nth-child(3){
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.07),0 1px 0 rgba(255,255,255,.06) !important;}
+
+/* ---------- wallet + balance: one raised slab ---------- */
+.balancePill{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.4),0 4px 0 #05020a,0 10px 18px -8px #000 !important;transform:translateY(-2px);}
+.walletBtn,#walletBtn{transform:translateY(-2px);}
+
+/* ---------- profile pictures: a coin-like bezel ---------- */
+.avatar,.ppAvatar,.lxStep .avatar,.chatAvatar{
+  box-shadow:0 0 0 2px #0b0612,0 0 0 4px #A78BFA,0 0 0 5px #2a1a48,0 6px 0 #05020a,0 10px 16px -4px rgba(0,0,0,.8),
+    inset 0 -5px 9px rgba(0,0,0,.5),inset 0 4px 7px rgba(255,255,255,.28) !important;}
+.lxStep.first .avatar{box-shadow:0 0 0 2px #0b0612,0 0 0 4px #FFD45A,0 0 0 5px #5a3d06,0 6px 0 #05020a,0 12px 18px -4px rgba(0,0,0,.8),
+    inset 0 -5px 9px rgba(0,0,0,.5),inset 0 4px 7px rgba(255,255,255,.3) !important;}
+.profileBtn{border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.35),0 4px 0 #05020a,0 10px 16px -8px #000 !important;}
+
+/* ---------- headings: a little extrusion ---------- */
+.sectionHd h3,.lxPanelHd h3,.secHead h3,.lbHero h2,.lxSlideTitle,.modalHd h4{
+  text-shadow:0 1px 0 #9b7bff,0 2px 0 #6d3fe0,0 3px 0 #4c22b0,0 4px 0 #2d1170,0 8px 14px rgba(0,0,0,.6) !important;}
+
+/* ---------- 3D icons (rendered in Blender) ---------- */
+.navBtn .nIco{background:center/contain no-repeat;}
+.navBtn[data-view="home"] .nIco{background-image:url("3d/ic-home.webp?v=56");}
+.navBtn[data-view="games"] .nIco{background-image:url("3d/ic-games.webp?v=56");}
+.navBtn[data-view="leaderboard"] .nIco{background-image:url("3d/ic-leaderboard.webp?v=56");}
+.navBtn[data-view="bets"] .nIco{background-image:url("3d/ic-bets.webp?v=56");}
+.navBtn[data-view="case"] .nIco{background-image:url("3d/ic-case.webp?v=56");}
+.navBtn[data-view="cases"] .nIco{background-image:url("3d/ic-cases.webp?v=56");}
+.navBtn[data-view="trading"] .nIco{background-image:url("3d/ic-trading.webp?v=56");}
+.navBtn[data-view="admin"] .nIco{background-image:url("3d/ic-admin.webp?v=56");}
+.navBtn[data-view="sports"] .nIco{background-image:url("3d/ic-sports.webp?v=56");}
+.navBtn[data-view="home"] .nIco svg,.navBtn[data-view="games"] .nIco svg,.navBtn[data-view="leaderboard"] .nIco svg,.navBtn[data-view="bets"] .nIco svg,
+.navBtn[data-view="case"] .nIco svg,.navBtn[data-view="cases"] .nIco svg,.navBtn[data-view="trading"] .nIco svg,.navBtn[data-view="admin"] .nIco svg,
+.navBtn[data-view="sports"] .nIco svg{opacity:0 !important;}
+.navBtn .nIco{filter:drop-shadow(0 3px 2px rgba(0,0,0,.6));}
+.navBtn.active{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(40,10,90,.4),0 4px 0 #3b1688,0 10px 18px -8px rgba(139,92,246,.7) !important;}
+.hzIc{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6));transition:transform .2s var(--ease-out);}
+#hzBar button:active .hzIc{transform:scale(.86) translateY(2px);}
+#hzBar button.on .hzIc{transform:translateY(-2px) scale(1.08);}
+.hzMenuGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px !important;font-size:12px !important;}
+.hzMenuGrid .hzIc{width:30px;height:30px;}
+
+/* ---------- games ---------- */
+/* Mines: every tile is a raised block; picked tiles sink in */
+#minesGrid .minesTile{background:linear-gradient(180deg,#2c2142 0%,#1d1530 100%) !important;border:1px solid rgba(190,160,255,.12) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.35),0 5px 0 #0b0714,0 10px 14px -6px #000 !important;transform:translateY(-3px);
+  transition:transform .1s ease,box-shadow .1s ease,background .2s !important;}
+#minesGrid .minesTile:hover{background:linear-gradient(180deg,#3a2b58 0%,#251a3c 100%) !important;}
+#minesGrid .minesTile:active{transform:translateY(2px) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #0b0714,0 4px 6px -4px #000 !important;}
+#minesGrid .minesTile.gemHit,#minesGrid .minesTile.bombHit,#minesGrid .minesTile:disabled{transform:translateY(2px);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 #0b0714 !important;}
+#minesGrid .minesTile.gemHit{background:radial-gradient(circle at 50% 40%,rgba(139,92,246,.45),#160f24 70%) !important;}
+#minesGrid .minesTile.bombHit{background:radial-gradient(circle at 50% 40%,rgba(255,80,60,.45),#1e0c10 70%) !important;}
+#minesGrid .minesTile img,#minesGrid .minesTile svg{filter:drop-shadow(0 5px 4px rgba(0,0,0,.6));}
+/* Blackjack: the felt is a recessed tray in a raised table */
+#view-blackjack .bjStage{box-shadow:inset 0 6px 16px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.06),0 0 0 3px #1a1028,0 0 0 4px rgba(190,160,255,.18),0 7px 0 #06030b,0 22px 34px -16px #000 !important;}
+.bjCard{filter:drop-shadow(0 6px 6px rgba(0,0,0,.55));}
+/* Dice: the roll bar and result sit in a tray */
+.diceWrap .diceTrack,.diceSlider,.diceBar{box-shadow:inset 0 3px 8px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06) !important;}
+/* Roulette: the dock and table already raised; chips cast deeper shadows */
+.rouChipBtn{filter:drop-shadow(0 4px 0 rgba(0,0,0,.35)) drop-shadow(0 8px 8px rgba(0,0,0,.55));}
+.rt3Stage{filter:drop-shadow(0 8px 0 #06030b) drop-shadow(0 26px 30px rgba(0,0,0,.7)) !important;}
+/* Slots / cases / trading cards */
+.sbCard,.lvBonusCard,.createCoinCard,.statCell,.changeCell{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.3),0 5px 0 #06030b,0 14px 22px -12px #000 !important;}
+
+@media(prefers-reduced-motion:reduce){
+  .btn,.bjBtn,.navBtn,.catPill,#minesGrid .minesTile{transition:none !important;}
+}
+.hz4-fold{width:max-content !important;align-self:flex-start;}
+.navBtn:is([data-view="home"],[data-view="games"],[data-view="leaderboard"],[data-view="bets"],[data-view="case"],[data-view="cases"],[data-view="trading"],[data-view="admin"],[data-view="sports"]) .nIco{
+  background-size:contain !important;background-repeat:no-repeat !important;background-position:center !important;background-color:transparent !important;border:0 !important;box-shadow:none !important;}
