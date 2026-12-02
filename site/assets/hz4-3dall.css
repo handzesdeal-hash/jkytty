@@ -124,3 +124,38 @@
 .hz4-fold{width:max-content !important;align-self:flex-start;}
 .navBtn:is([data-view="home"],[data-view="games"],[data-view="leaderboard"],[data-view="bets"],[data-view="case"],[data-view="cases"],[data-view="trading"],[data-view="admin"],[data-view="sports"]) .nIco{
   background-size:contain !important;background-repeat:no-repeat !important;background-position:center !important;background-color:transparent !important;border:0 !important;box-shadow:none !important;}
+
+/* ---------- 3D icons used everywhere ---------- */
+.hzIcT{width:1.45em;height:1.45em;vertical-align:-.36em;margin-right:.4em;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6));display:inline-block;}
+.sectionHd h3.hzHasIc,.secHead h3.hzHasIc{display:inline-flex;align-items:center;gap:0;}
+.secHead h3.hzHasIc::before{display:none !important;}
+.lxFilter.hzHasIc .hzIcT{width:20px;height:20px;margin-right:6px;vertical-align:-5px;}
+.lxPanelHd>.hzIcT{width:26px;height:26px;margin:0 8px 0 0;flex:0 0 auto;}
+.lxPanelHd{display:flex;align-items:center;}
+#walletBtn.hzHasIc>svg{display:none !important;}
+#walletBtn .hzIc{width:24px;height:24px;filter:drop-shadow(0 2px 1px rgba(30,8,70,.7));}
+@media(min-width:701px){ #walletBtn .hzIc{width:20px;height:20px;margin-right:6px;} }
+#hzFoot h4 .hzIcT{width:18px;height:18px;vertical-align:-4px;margin-right:6px;}
+.hzIcT{transition:transform .25s var(--ease-out);}
+.sectionHd h3:hover .hzIcT,.lxFilter:hover .hzIcT{transform:rotate(-8deg) scale(1.12);}
+
+/* tilt-shine pill (iPhone asks only when you tap it) */
+#hzTiltPill{display:flex;align-items:center;gap:6px;margin:10px 0 0;}
+#hzTiltPill .hzTiltYes{flex:1;min-height:38px;border-radius:10px;border:1px solid rgba(190,160,255,.22);background:linear-gradient(180deg,#2a1b48,#1a1030);color:#fff;font:700 13px var(--sans);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 0 #0a0612,0 10px 16px -8px #000;}
+#hzTiltPill .hzTiltNo{width:38px;min-height:38px;border-radius:10px;border:1px solid rgba(190,160,255,.16);background:#140d22;color:var(--tx3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 #0a0612;}
+@media(min-width:701px){ #hzTiltPill{display:none;} }
+
+/* more satisfying presses: a quick springy squash on every raised button */
+@keyframes hzPress{0%{scale:1}40%{scale:.96}100%{scale:1}}
+.btn:not(.minesTile):active,.bjBtn:active,.catPill:active,.navBtn:active,.hzMenuGrid button:active{animation:hzPress .22s ease-out;}
+.lxPanelHd>.hzIcT+h3,.lxPanelHd>.hzIcT+.hzTabs{margin-right:auto !important;}
+.hzCase3d{width:72%;max-width:120px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 12px 12px rgba(0,0,0,.6));transition:transform .3s var(--ease-out);}
+.caseCard:hover .hzCase3d,.caseCard:active .hzCase3d{transform:translateY(-6px) rotate(-4deg) scale(1.05);}
+.caseEmoji.hz3dDone{font-size:0 !important;display:block;width:100%;}
+/* tables never push the page sideways on phones */
+@media(max-width:700px){ #view-bets .sectionBd,#view-leaderboard .lbCard,#view-trading .sectionBd{overflow-x:auto;-webkit-overflow-scrolling:touch;} }
+.sidebar .navBtn[data-view="case"] .nIco{background:url("3d/ic-case.webp?v=56") center/contain no-repeat transparent !important;}
+.sidebar .navBtn[data-view="cases"] .nIco{background:url("3d/ic-cases.webp?v=56") center/contain no-repeat transparent !important;}
+.sidebar .navBtn[data-view="case"] .nIco>*,.sidebar .navBtn[data-view="cases"] .nIco>*{opacity:0 !important;}

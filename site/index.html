@@ -4417,7 +4417,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-phone.css?v=51"/>
 <link rel="stylesheet" href="./assets/hz4-r9.css?v=50"/>
 <link rel="stylesheet" href="./assets/hz4-bannerfx.css?v=55"/>
-<link rel="stylesheet" href="./assets/hz4-3dall.css?v=57"/>
+<link rel="stylesheet" href="./assets/hz4-3dall.css?v=59"/>
 </head>
 <body>
 
@@ -9149,7 +9149,7 @@ async function normalizeMonthForMe(){
   const cur=monthKey();
   const currentKey = String(meProfile.month_key || "").trim() || cur;
   if(currentKey !== cur){
-    await supabase.from("profiles").update({ month_key:cur, month_wager:0 }).eq("id", meProfile.id);
+    try{ await withTimeout(supabase.from("profiles").update({ month_key:cur, month_wager:0 }).eq("id", meProfile.id), 8000); }catch(_){ }
     meProfile.month_key=cur; meProfile.month_wager=0;
   }
 }
@@ -16792,6 +16792,7 @@ async function recoverAfterTabSwitch(reason="focus"){
   const now = Date.now();
   // a file dialog is open (or just closed) — its blur/focus isn't a real tab switch
   if(now < suppressTabRecoverUntil) return;
+  if(now < (window.__hzSuppressRecoverUntil || 0)) return;   // our own system pop-up (motion permission) was on screen
   if(now - tabRecoverLastAt < 800) return;
   if(tabRecoverInFlight){
     tabRecoverQueued = true;
@@ -16804,7 +16805,7 @@ async function recoverAfterTabSwitch(reason="focus"){
   // guard swallows every button press inside #app, so if anything below ever
   // hangs the app becomes completely unclickable until a reload. This guarantees
   // the flag is released no matter what.
-  const recoverWatchdog = setTimeout(()=>{ tabRecoverInFlight = false; }, 12000);
+  const recoverWatchdog = setTimeout(()=>{ tabRecoverInFlight = false; }, 7000);
   try{
     const viewBefore = getActiveView();
     let liveSession = null;
@@ -16844,20 +16845,22 @@ async function recoverAfterTabSwitch(reason="focus"){
     startLivePresence();
     if(isAdmin && viewBefore === "admin") startAdminPlayersRealtime();
 
-    await ensureProfileReady();
-    if(!meProfile) await ensureProfile();
+    try{ await withTimeout(ensureProfileReady(), 6000); }catch(_){ }
+    if(!meProfile){ try{ await withTimeout(ensureProfile(), 6000); }catch(_){ } }
     if(!meProfile) {
       console.warn("tab recover: profile still missing", reason);
       return;
     }
 
-    await touchPresence();
+    try{ await withTimeout(touchPresence(), 4000); }catch(_){ }
     sendOnlineSignal(true);
     startPresenceHeartbeat();
 
     updateMeUI();
-    await loadEvents();
-    await loadMyBets();
+    // the player can already play again; the lists below refresh in the background
+    tabRecoverInFlight = false;
+    try{ await withTimeout(loadEvents(), 6000); }catch(_){ }
+    try{ await withTimeout(loadMyBets(), 6000); }catch(_){ }
     refreshCaseUI();
 
     if(viewBefore === "leaderboard") await refreshLeaderboard();
@@ -16876,7 +16879,7 @@ async function recoverAfterTabSwitch(reason="focus"){
       }catch(_){ }
     }
 
-    if(viewBefore !== "home") setView(viewBefore);
+    if(viewBefore !== "home" && getActiveView() !== viewBefore) setView(viewBefore);   // never re-enter the view you are playing in
   } catch(err){
     console.error("tab recover failed", reason, err);
   } finally {
@@ -16966,6 +16969,14 @@ window.addEventListener("visibilitychange", ()=>{
   }
 
   if(document.visibilityState === "visible"){
+    // A short trip away (home screen, a pop-up) only pings presence and refreshes the
+    // token quietly; the heavy reconnect below is for long absences or a missing session.
+    const away = Date.now() - (tabHiddenAt || 0);
+    if(away < 90000 && session && meProfile){
+      try{ touchPresence(); sendOnlineSignal(true); }catch(_){ }
+      try{ withTimeout(supabase.auth.getSession(), 8000).then((r)=>{ const s2 = r?.data?.session; if(s2) session = s2; }).catch(()=>{}); }catch(_){ }
+      return;
+    }
     // Never hard-reload here. This used to call forceAppReload() after only 500ms
     // away, so any tab switch threw away in-memory game state: an open Mines round
     // could no longer be cashed out, and the next game refused bets. Recovering
@@ -16978,11 +16989,12 @@ window.addEventListener("visibilitychange", ()=>{
 });
 
 window.addEventListener("focus", ()=>{
-  recoverAfterTabSwitch("focus");
+  // focus also fires when a system pop-up closes; only reconnect when something is actually missing
+  if(!session || !meProfile) recoverAfterTabSwitch("focus");
 });
 
-window.addEventListener("pageshow", ()=>{
-  recoverAfterTabSwitch("pageshow");
+window.addEventListener("pageshow", (e)=>{
+  if(e.persisted) recoverAfterTabSwitch("pageshow");
 });
 
 window.addEventListener("online", ()=>{
@@ -17849,8 +17861,9 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-lobby.js?v=50" defer></script>
 <script src="./assets/hz4-roulette.js?v=50" defer></script>
 <script src="./assets/hz4-info.js?v=50" defer></script>
-<script src="./assets/hz4-motion.js?v=50" defer></script>
+<script src="./assets/hz4-motion.js?v=58" defer></script>
 <script src="./assets/hz4-phone.js?v=56" defer></script>
+<script src="./assets/hz4-3dplus.js?v=59" defer></script>
 <script src="./assets/hz4-bannerfx.js?v=55" defer></script>
 </body>
 </html>

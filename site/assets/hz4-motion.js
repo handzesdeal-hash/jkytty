@@ -33,9 +33,26 @@
   function enableGyro() {
     const D = window.DeviceOrientationEvent;
     if (!D) return;
-    if (typeof D.requestPermission === "function") {        // iPhone asks once, on a tap
-      D.requestPermission().then((s) => { if (s === "granted") addEventListener("deviceorientation", onOrient); }).catch(() => {});
+    if (typeof D.requestPermission === "function") {
+      window.__hzSuppressRecoverUntil = Date.now() + 10000;   // the system dialog is not a tab switch
+      D.requestPermission().then((s) => {
+        window.__hzSuppressRecoverUntil = Date.now() + 1500;
+        try { localStorage.setItem("hz_tilt", s === "granted" ? "on" : "no"); } catch (_) {}
+        if (s === "granted") addEventListener("deviceorientation", onOrient);
+      }).catch(() => { window.__hzSuppressRecoverUntil = 0; });
     } else addEventListener("deviceorientation", onOrient);
+  }
+  function offerTilt() {
+    const place = () => {
+      const hero = document.getElementById("lxHero"); if (!hero || document.getElementById("hzTiltPill")) return !!hero;
+      const b = document.createElement("div"); b.id = "hzTiltPill";
+      b.innerHTML = `<button type="button" class="hzTiltYes">✦ Turn on tilt shine</button><button type="button" class="hzTiltNo" aria-label="No thanks">✕</button>`;
+      hero.after(b);
+      b.querySelector(".hzTiltYes").addEventListener("click", () => { enableGyro(); b.remove(); });
+      b.querySelector(".hzTiltNo").addEventListener("click", () => { try { localStorage.setItem("hz_tilt", "no"); } catch (_) {} b.remove(); });
+      return true;
+    };
+    if (!place()) { const t = setInterval(() => { if (place()) clearInterval(t); }, 800); }
   }
   // desktop: the pointer plays the light
   document.addEventListener("pointermove", (e) => {
@@ -49,8 +66,11 @@
     decorate();
     new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true });
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
-      const once = () => { enableGyro(); removeEventListener("touchend", once); };
-      addEventListener("touchend", once, { passive: true });
+      // iPhone: never pop the system question by surprise (it used to fire on the first tap, often a bet).
+      // A small pill on the home page asks once; the answer is remembered.
+      let pref = null; try { pref = localStorage.getItem("hz_tilt"); } catch (_) {}
+      if (pref === "on") { /* permission is per visit on iOS; ask again only from the pill */ }
+      if (pref !== "no") offerTilt();
     } else enableGyro();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
