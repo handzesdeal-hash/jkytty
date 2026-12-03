@@ -120,9 +120,13 @@
     }, 1200);
     const rnd = (a, b) => a + Math.random() * (b - a);
     const pickCount = () => { const r = Math.random(); return r < .3 ? 1 : r < .7 ? 2 : 3; };
+    // gaps like real random events: mostly short, sometimes a longer pause, never on a fixed beat;
+    // fireworks and shooting stars each run on their own clock, so stars also cross a quiet sky
+    const gap = (min, mean, max) => Math.min(max, min - Math.log(1 - Math.random()) * mean);
+    const starCount = () => { const r = Math.random(); return r < .5 ? 1 : r < .82 ? 2 : 3; };
     const rockets = [], bursts = [], stars = [];
     if (location.search.includes("fwdebug")) window.__hzFw = { rockets, bursts, stars };
-    let nextFw = 1.6, nextStar = 1.0, t = 0, last = 0, raf = 0;
+    let nextFw = 1.4, nextStar = rnd(.4, 1.6), t = 0, last = 0, raf = 0;
     function show() {
       const ready = FW.filter((x) => x.img); if (!ready.length) return;
       const n = pickCount(), used = []; let at = t;
@@ -137,7 +141,7 @@
       }
     }
     function starGroup() {
-      const n = pickCount(), dir = Math.random() < .65 ? -1 : 1, ang = rnd(.32, .58);
+      const n = starCount(), dir = Math.random() < .65 ? -1 : 1, ang = rnd(.32, .58);
       const vx = dir * Math.cos(ang), vy = Math.sin(ang);
       const bx = (dir < 0 ? rnd(.4, 1.0) : rnd(0, .6)) * W, by = rnd(.03, .4) * H;
       let delay = 0;
@@ -153,8 +157,8 @@
       if (!root.offsetParent || document.hidden || !size()) { last = 0; return; }
       const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; t += dt;
       g.clearRect(0, 0, W, H);
-      if ((nextFw -= dt) <= 0) { show(); nextFw = rnd(2.6, 4.8); }
-      if (met && (nextStar -= dt) <= 0) { starGroup(); nextStar = rnd(2.4, 5); }
+      if ((nextFw -= dt) <= 0) { if (rockets.length + bursts.length < 5) show(); nextFw = gap(.9, 2.3, 7); }
+      if (met && (nextStar -= dt) <= 0) { starGroup(); nextStar = gap(.35, 1.25, 5); }
       g.globalCompositeOperation = "lighter";
       // shooting stars: the Blender streak, turned to its direction, fading in and out as it crosses
       for (let i = stars.length - 1; i >= 0; i--) {
