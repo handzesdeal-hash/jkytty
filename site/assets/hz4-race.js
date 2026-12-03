@@ -102,15 +102,17 @@
   }
   // Sky show: Blender-rendered firework bursts (sprite sheets) on the left, and shooting stars across the sky.
   // Both come 1, 2 or 3 at a time at random spots. One small canvas, paused when the page is hidden.
-  const FW = [{ n: "peony", f: 36 }, { n: "chrys", f: 40 }, { n: "willow", f: 48, big: 1.25 }, { n: "ring", f: 34 }];
-  const FW_CELL = 256, FW_COLS = 8;
+  const FW = [{ n: "peony", f: 40 }, { n: "chrys", f: 44 }, { n: "willow", f: 48, big: 1.15 }, { n: "ring", f: 36 }, { n: "palm", f: 44 }];
+  const FW_CELL = 320, FW_COLS = 8;
   function fireworks(cv, root) {
     if (!cv) return;
     const g = cv.getContext("2d"); let W = 0, H = 0; const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return false;
       if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); } return true; };
     // sheets load after the page is up, so they never slow the first paint
-    setTimeout(() => FW.forEach((t) => { const im = new Image(); im.decoding = "async"; im.onload = () => { t.img = im; }; im.src = `./assets/3d/fw-${t.n}.webp?v=1`; }), 1500);
+    // 3 of the 5 kinds per visit: keeps the download and phone memory small, and every visit looks a bit different
+    const pick = FW.slice().sort(() => Math.random() - .5).slice(0, 3);
+    setTimeout(() => pick.forEach((t) => { const im = new Image(); im.decoding = "async"; im.onload = () => { t.img = im; }; im.src = `./assets/3d/fw-${t.n}.webp?v=2`; }), 1500);
     const rnd = (a, b) => a + Math.random() * (b - a);
     // how many go off together: 1, 2 or 3, with doubles and triples as common as singles
     const pickCount = () => { const r = Math.random(); return r < .3 ? 1 : r < .7 ? 2 : 3; };
@@ -122,10 +124,10 @@
       const n = pickCount(), used = [];
       for (let i = 0; i < n; i++) {
         let x, tries = 0;
-        do { x = rnd(.06, .5) * W; tries++; } while (used.some((u) => Math.abs(u - x) < W * .14) && tries < 8);
+        do { x = rnd(.05, .42) * W; tries++; } while (used.some((u) => Math.abs(u - x) < W * .13) && tries < 8);
         used.push(x);
         const type = ready[(Math.random() * ready.length) | 0], ty = rnd(.2, .5) * H;
-        rockets.push({ x, y: H + 6, x0: x, ty, at: t + i * rnd(0, .12), dur: rnd(.8, 1.0), type, D: rnd(230, 320) * (type.big || 1), wob: rnd(-8, 8) });
+        rockets.push({ x, y: H + 6, x0: x, ty, at: t + i * rnd(0, .12), dur: rnd(.8, 1.0), type, D: rnd(165, 230) * (type.big || 1), wob: rnd(-8, 8) });
       }
     }
     function starGroup() {
@@ -173,10 +175,9 @@
         const b = bursts[i], f = Math.floor((t - b.t0) * 24);
         if (f >= b.type.f) { bursts.splice(i, 1); continue; }
         const sx = (f % FW_COLS) * FW_CELL, sy = Math.floor(f / FW_COLS) * FW_CELL;
-        // drawn twice with additive light so the sparks glow as brightly as real ones against the sky
         // (the first frames are the white-hot pop: kept soft so it reads as a flash, not a blob)
-        const reps = f < 5 ? 1 : 2; g.globalAlpha = f < 5 ? .22 + f * .14 : 1;
-        for (let k = 0; k < reps; k++) g.drawImage(b.type.img, sx, sy, FW_CELL, FW_CELL, b.x - b.D / 2, b.y - b.D / 2, b.D, b.D);
+        g.globalAlpha = f < 5 ? .3 + f * .14 : 1;
+        g.drawImage(b.type.img, sx, sy, FW_CELL, FW_CELL, b.x - b.D / 2, b.y - b.D / 2, b.D, b.D);
         g.globalAlpha = 1;
       }
       g.globalCompositeOperation = "source-over";
