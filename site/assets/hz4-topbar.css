@@ -58,3 +58,8 @@
   #app .topbar #profileBtn:active{transform:scale(.94);}
 }
 
+
+/* balance icon: a 3D dollar bill (Blender) instead of the gem, top bar only */
+#app .topbar .balancePill #gemTop{width:44px !important;height:28px !important;flex:0 0 44px !important;
+  background:url("3d/cash.webp") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));}
+#app .topbar .balancePill #gemTop>*{display:none !important;}
