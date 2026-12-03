@@ -4425,6 +4425,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-replay.css?v=1"/>
 <link rel="stylesheet" href="./assets/hz4-slots.css?v=11"/>
 <link rel="stylesheet" href="./assets/hz4-slotbar.css?v=7"/>
+<link rel="stylesheet" href="./assets/hz4-topbar.css?v=1">
 </head>
 <body>
 
@@ -7139,7 +7140,7 @@ const gemYellowMines = gemDiamondMines;
 
 // Custom red glowing bomb (no emoji)
 const bombRed = () => `<svg class="minesBombSvg bombPulseSvg" viewBox="0 0 64 64"><defs><radialGradient id="bombCore" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="rgba(255,255,255,.55)"/><stop offset="0.25" stop-color="rgba(251,113,133,.95)"/><stop offset="1" stop-color="rgba(239,68,68,.95)"/></radialGradient><radialGradient id="bombShadow" cx="35%" cy="35%" r="75%"><stop offset="0" stop-color="rgba(0,0,0,.0)"/><stop offset="1" stop-color="rgba(0,0,0,.65)"/></radialGradient></defs><path d="M44 14c7-6 12-4 14-2" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="11" r="3.5" fill="rgba(255,255,255,.9)"/><circle cx="58.5" cy="9.5" r="2.2" fill="rgba(239,68,68,.95)"/><path d="M32 12c8 0 14 4 14 9v4H18v-4c0-5 6-9 14-9z" fill="rgba(0,0,0,.55)" stroke="rgba(255,255,255,.18)" stroke-width="2" /><circle cx="32" cy="38" r="20" fill="url(#bombCore)" stroke="rgba(0,0,0,.65)" stroke-width="2"/><circle cx="32" cy="38" r="20" fill="url(#bombShadow)" opacity=".55"/><path d="M22 28c3-5 8-8 14-8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-linecap="round" opacity=".55"/></svg>`;
-const gemBlue = () => `<svg class="iconSvg glow" viewBox="0 0 24 24" style="filter:url(#fGlow)"><path fill="url(#gBlue)" d="M12 2 4.2 9.2 12 22l7.8-12.8z"/><path fill="rgba(255,255,255,.35)" d="M12 2 9 9.2h6z"/></svg>`;
+const gemBlue = () => `<img class="iconSvg hzGemImg" src="./assets/3d/gem-blue.webp" alt="" aria-hidden="true" draggable="false">`;
 const poop = () => `<svg class="iconPoop" viewBox="0 0 24 24"><path fill="#8b5e34" d="M10 3c0 1-1 2-2 2 0 0 1 1 1 2 0 0-2 1-2 3 0 0 2 0 2 2H7c-2 0-3 2-3 4s2 5 8 5 8-2 8-5-1-4-3-4h-2c0-2 2-2 2-2 0-2-2-3-2-3 0-1 1-2 1-2-1 0-2-1-2-2-1 1-1 2-2 2s-1-1-2-2z"/></svg>`;
 
 const AVA = {
@@ -17882,6 +17883,7 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-replay.js?v=1" defer></script>
 <script src="./assets/hz4-slots.js?v=8" defer></script>
 <script src="./assets/hz4-slotbar.js?v=3" defer></script>
+<script src="./assets/hz4-topbar.js?v=1" defer></script>
 <script src="./assets/hz4-bannerfx.js?v=55" defer></script>
 </body>
 </html>

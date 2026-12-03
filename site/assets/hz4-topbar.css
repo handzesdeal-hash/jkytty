@@ -1,0 +1,59 @@
+/* =====================================================================
+   TOP BAR — logo (taps home), one balance capsule with the 3D gem and a
+   purple wallet key, and the profile picture inside a level ring.
+   Loaded last so it wins over the older layers.
+   ===================================================================== */
+
+.hzGemImg{object-fit:contain;filter:drop-shadow(0 2px 4px rgba(20,60,200,.45));}
+
+@media (max-width: 860px){
+  #app .topbar{height:64px !important;min-height:64px !important;padding:0 14px !important;display:flex !important;align-items:center !important;justify-content:space-between !important;
+    background:linear-gradient(180deg,#160D29 0%,#0F0920 100%) !important;border:0 !important;
+    box-shadow:0 1px 0 rgba(200,175,255,.10),0 10px 24px -14px rgba(0,0,0,.9) !important;}
+  /* a thin purple light along the bottom edge */
+  #app .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(167,139,250,.55) 50%,transparent);}
+
+  /* logo: bigger, clean edge, taps back home */
+  #app .topbar .tbLeft{flex:0 0 auto !important;width:auto !important;}
+  #app .topbar .tbLeft .mark2{display:block !important;width:42px !important;height:42px !important;border-radius:12px !important;cursor:pointer;
+    background:url("hz-logo-192.png") center/cover no-repeat !important;
+    border:1px solid rgba(200,175,255,.28) !important;
+    box-shadow:0 0 0 3px rgba(139,92,246,.10),0 6px 16px -6px rgba(139,92,246,.7) !important;
+    transition:transform .15s ease;-webkit-tap-highlight-color:transparent;}
+  #app .topbar .tbLeft .mark2:active{transform:scale(.93);}
+
+  /* balance capsule: gem, amount, wallet key — one piece */
+  #app .topbar .tbWallet{flex:0 1 auto !important;display:flex !important;align-items:center !important;gap:0 !important;height:44px !important;
+    padding:0 4px 0 10px !important;border-radius:14px !important;
+    background:linear-gradient(180deg,#0A0613,#120A20) !important;
+    border:1px solid rgba(200,175,255,.20) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 14px -8px #000 !important;overflow:visible !important;}
+  #app .topbar .balancePill{display:flex !important;align-items:center !important;gap:7px !important;height:auto !important;padding:0 10px 0 0 !important;margin:0 !important;
+    background:transparent !important;border:0 !important;box-shadow:none !important;transform:none !important;min-width:0;}
+  #app .topbar .balancePill #gemTop{order:-1;display:inline-flex;width:28px;height:28px;flex:0 0 28px;}
+  #app .topbar .balancePill #gemTop .iconSvg{width:28px !important;height:28px !important;margin:0 !important;vertical-align:0 !important;}
+  #app .topbar .balancePill #topPts{font:800 16px/1 var(--sans) !important;color:#fff !important;letter-spacing:.01em;font-variant-numeric:tabular-nums;
+    max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #app .topbar #walletBtn{all:unset;box-sizing:border-box;display:grid !important;place-items:center;width:36px !important;height:36px !important;border-radius:10px !important;cursor:pointer;
+    font-size:0 !important;color:#fff !important;
+    background:linear-gradient(180deg,#9B6BFF,#6D28D9) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 10px -4px rgba(124,58,237,.9) !important;
+    transition:transform .12s ease,filter .12s ease;}
+  #app .topbar #walletBtn:active{transform:scale(.92);filter:brightness(1.1);}
+  #app .topbar #walletBtn .hzIc{display:none !important;}
+  #app .topbar #walletBtn svg{display:block !important;width:19px !important;height:19px !important;color:#fff !important;stroke:#fff !important;}
+  /* when the balance goes up, a soft green flash on the capsule (no layout jump) */
+  .hz4-up #app .topbar .tbWallet,#app.hz4-up .topbar .tbWallet{border-color:rgba(34,212,126,.6) !important;}
+
+  /* profile picture inside a level ring */
+  #app .topbar #profileBtn{all:unset;box-sizing:border-box;position:relative;display:grid !important;place-items:center;width:46px !important;height:46px !important;
+    border-radius:50% !important;cursor:pointer;padding:0 !important;
+    background:conic-gradient(#B79CFF var(--hzLvl,0%),rgba(167,139,250,.22) 0) !important;
+    box-shadow:0 6px 16px -8px rgba(139,92,246,.8) !important;-webkit-tap-highlight-color:transparent;}
+  #app .topbar #profileBtn::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#0F0920;}
+  #app .topbar #profileBtn .avatar{position:relative;width:36px !important;height:36px !important;border-radius:50% !important;margin:0 !important;
+    background-size:cover !important;background-position:center !important;border:0 !important;box-shadow:none !important;}
+  #app .topbar #profileBtn>div:not(.avatar){display:none !important;}
+  #app .topbar #profileBtn:active{transform:scale(.94);}
+}
