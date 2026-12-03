@@ -4421,6 +4421,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-btn3d.css?v=76"/>
 <link rel="stylesheet" href="./assets/hz4-feat.css?v=70"/>
 <link rel="stylesheet" href="./assets/hz4-clean.css?v=72"/>
+<link rel="stylesheet" href="./assets/hz4-profile.css?v=2"/>
 </head>
 <body>
 
@@ -6802,87 +6803,64 @@ select 'bets + monthly prize fixed' as status,
 
 <!-- Profile modal -->
 <div class="overlay" id="profileOverlay">
-  <div class="modal" style="width:min(760px,100%);">
+  <div class="modal hzProf" style="width:min(520px,100%);">
     <div class="modalHd">
-      <div><h4>Profile</h4><p class="muted">Edit username + picture</p></div>
-      <button class="closeBtn" id="closeProfile">✕</button>
+      <div><h4>Your profile</h4></div>
+      <button class="closeBtn" id="closeProfile" aria-label="Close">✕</button>
     </div>
     <div class="modalBd">
-      <div class="row" style="gap:10px;align-items:flex-end;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div class="avatar" id="pAvatar" style="width:44px;height:44px;border-radius:50%;"></div>
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            <label>Username</label>
-            <div class="pNameRow">
-              <input id="pUserEdit" placeholder="Username"/>
-              <span id="pVipBadge"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="miniPill"><span class="muted">Balance</span><span class="mono" id="pBal">0.00</span><span id="gemProf"></span></div>
-        <div class="miniPill"><span class="muted">Rank</span><span class="mono" id="pLevel">—</span></div>
-      </div>
-
-      <div class="pLvlCard">
-        <div class="pLvlTop">
-          <span class="pLvlNext" id="pLvlNext">—</span>
-          <span class="pLvlXp" id="pLvlXp" style="margin:0;">—</span>
-        </div>
-        <div class="pLvlBar"><i id="pLvlFill"></i></div>
-      </div>
-
-      <div style="margin-top:12px;">
-        <label>Profile picture</label>
-        <div class="avaUploadRow">
-          <button class="btn purple" id="pAvaUploadBtn">📷 Upload photo</button>
-          <input type="file" id="pAvaFile" accept="image/*" style="display:none;"/>
-          <span class="muted" style="font-size:11.5px;">or pick a color:</span>
-          <button class="btn" data-ava="p1">Indigo</button>
-          <button class="btn" data-ava="p2">Red</button>
-          <button class="btn" data-ava="p3">Blue</button>
-          <button class="btn" data-ava="p4">Green</button>
-          <button class="btn" data-ava="p5">Gold</button>
-        </div>
-        <div class="row" style="justify-content:space-between;align-items:center;margin-top:14px;">
-          <div class="privToggle" id="privToggle">
-            <span class="tk"></span>
-            <span class="lbl" id="privLbl">Public profile — others can see your stats</span>
-          </div>
-          <button class="btn purple" id="pSaveBtn">Save profile</button>
-        </div>
-      </div>
-
-      <div class="section" style="margin-top:12px;">
-        <div class="sectionHd"><div><h3>💸 Tip a player</h3><div class="sub">Send points to a friend by username.</div></div></div>
-        <div class="sectionBd">
-          <div class="row" style="gap:10px;align-items:flex-end;">
-            <div style="flex:1;min-width:160px;">
-              <label>Username</label>
-              <input id="pTipName" placeholder="Player name"/>
-            </div>
-            <div style="width:140px;">
-              <label>Amount</label>
-              <input id="pTipAmt" type="number" min="0.01" step="0.01" placeholder="0.00"/>
-            </div>
-            <button class="btn purple" id="pTipSendBtn">Send tip</button>
+      <!-- who you are -->
+      <div class="pfHero">
+        <button type="button" class="pfAvaBtn hzNoSkin" id="pAvaUploadBtn" aria-label="Change profile photo">
+          <div class="avatar" id="pAvatar"></div><span class="pfCam" aria-hidden="true">📷</span>
+        </button>
+        <input type="file" id="pAvaFile" accept="image/*" style="display:none;"/>
+        <div class="pfWho">
+          <div class="pNameRow"><input id="pUserEdit" placeholder="Username" aria-label="Username"/><span id="pVipBadge"></span></div>
+          <div class="pLvlCard">
+            <div class="pLvlTop"><span class="pLvlNext" id="pLvlNext">—</span><span class="pLvlXp" id="pLvlXp">—</span></div>
+            <div class="pLvlBar"><i id="pLvlFill"></i></div>
           </div>
         </div>
       </div>
 
-      <div class="section" style="margin-top:12px;">
-        <div class="sectionHd"><div><h3>Stats</h3><div class="sub">Calculated from your wagers.</div></div></div>
-        <div class="sectionBd">
-          <div class="row" style="gap:10px;">
-            <div class="miniPill"><span class="muted">Wager (this month)</span><span class="mono" id="pMonthW">0.00</span><span id="gemMW"></span></div>
-            <div class="miniPill"><span class="muted">Wager (lifetime)</span><span class="mono" id="pLifeW">0.00</span><span id="gemLW"></span></div>
-            <div class="miniPill"><span class="muted">Bets</span><span class="mono" id="pBets">0</span></div>
+      <!-- numbers -->
+      <div class="pfStats">
+        <div class="pfStat"><span>Balance</span><b><span class="mono" id="pBal">0.00</span><span id="gemProf"></span></b></div>
+        <div class="pfStat"><span>Rank</span><b class="mono" id="pLevel">—</b></div>
+        <div class="pfStat"><span>This month</span><b><span class="mono" id="pMonthW">0.00</span><span id="gemMW"></span></b></div>
+        <div class="pfStat"><span>All time</span><b><span class="mono" id="pLifeW">0.00</span><span id="gemLW"></span></b></div>
+        <div class="pfStat"><span>Bets</span><b class="mono" id="pBets">0</b></div>
+      </div>
+
+      <!-- two short tabs instead of one long page -->
+      <div class="pfTabs" role="tablist">
+        <button type="button" class="hzNoSkin on" data-pf="edit" role="tab">Edit profile</button>
+        <button type="button" class="hzNoSkin" data-pf="tip" role="tab">Tip a player</button>
+      </div>
+      <div class="pfPane on" data-pane="edit">
+        <div class="pfRow"><span class="pfLbl">Picture colour</span>
+          <div class="pfDots">
+            <button class="hzNoSkin pfDot" data-ava="p1" aria-label="Indigo" style="--c:#6366F1"></button>
+            <button class="hzNoSkin pfDot" data-ava="p2" aria-label="Red" style="--c:#EF4444"></button>
+            <button class="hzNoSkin pfDot" data-ava="p3" aria-label="Blue" style="--c:#3B82F6"></button>
+            <button class="hzNoSkin pfDot" data-ava="p4" aria-label="Green" style="--c:#22C55E"></button>
+            <button class="hzNoSkin pfDot" data-ava="p5" aria-label="Gold" style="--c:#FDB927"></button>
           </div>
         </div>
+        <div class="pfRow">
+          <div class="privToggle" id="privToggle"><span class="tk"></span><span class="lbl" id="privLbl">Public profile — others can see your stats</span></div>
+        </div>
+        <button class="btn purple pfMain" id="pSaveBtn">Save profile</button>
       </div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px;">
-        <button class="btn" id="pCloseBtn">Close</button>
+      <div class="pfPane" data-pane="tip">
+        <div class="pfTip">
+          <input id="pTipName" placeholder="Player name" aria-label="Player name"/>
+          <input id="pTipAmt" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount"/>
+        </div>
+        <button class="btn purple pfMain" id="pTipSendBtn">Send tip</button>
       </div>
+      <button class="btn" id="pCloseBtn" hidden>Close</button>
     </div>
   </div>
 </div>
@@ -17891,6 +17869,7 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-phone.js?v=70" defer></script>
 <script src="./assets/hz4-3dplus.js?v=59" defer></script>
 <script src="./assets/hz4-feat.js?v=72" defer></script>
+<script src="./assets/hz4-profile.js?v=1" defer></script>
 <script src="./assets/hz4-bannerfx.js?v=55" defer></script>
 </body>
 </html>

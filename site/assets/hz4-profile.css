@@ -1,0 +1,54 @@
+/* PROFILE — one screen, no scrolling: who you are, five numbers, two short tabs. */
+#profileOverlay .hzProf{max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:linear-gradient(180deg,#1A1130,#100A1E) !important;}
+#profileOverlay .hzProf .modalHd{padding:14px 16px 6px !important;border:0 !important;}
+#profileOverlay .hzProf .modalHd h4{font:800 17px var(--sans) !important;margin:0;}
+#profileOverlay .hzProf .modalBd{padding:6px 16px 16px !important;display:flex;flex-direction:column;gap:12px;overflow:visible !important;}
+
+/* hero: photo + name + level */
+.pfHero{display:flex;align-items:center;gap:14px;}
+.pfAvaBtn{all:unset;position:relative;cursor:pointer;flex:0 0 64px;width:64px;height:64px;border-radius:50%;}
+.pfAvaBtn .avatar{width:64px !important;height:64px !important;border-radius:50% !important;box-shadow:0 0 0 2px #FDB927,0 0 0 5px rgba(253,185,39,.14) !important;}
+.pfCam{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;
+  background:#2A1C47;border:2px solid #100A1E;}
+.pfWho{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+.pfWho .pNameRow{display:flex;align-items:center;gap:8px;margin:0 !important;}
+#profileOverlay #pUserEdit{flex:1;min-width:0;height:36px !important;padding:0 10px !important;border-radius:9px !important;font:800 16px var(--sans) !important;color:#fff !important;
+  background:rgba(255,255,255,.04) !important;border:1px solid rgba(200,175,255,.14) !important;}
+.pfWho #pVipBadge:empty{display:none;}
+.pfWho .pLvlCard{all:unset;display:block;}
+.pfWho .pLvlTop{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;font:600 11px var(--sans);color:#b9a8e6;}
+.pfWho .pLvlNext{font-size:11px !important;color:#FFD45A !important;font-weight:700 !important;}
+.pfWho .pLvlXp{font-family:var(--mono,ui-monospace),monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pfWho .pLvlBar{height:6px !important;border-radius:6px;background:rgba(255,255,255,.08) !important;overflow:hidden;}
+.pfWho .pLvlBar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8B5CF6,#FDB927) !important;}
+
+/* numbers: balance big across the top, the rest in a row */
+.pfStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.pfStat{padding:9px 8px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(200,175,255,.09);min-width:0;}
+.pfStat>span{display:block;font:700 9.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#9d8dc8;margin-bottom:4px;white-space:nowrap;}
+.pfStat>b{display:flex;align-items:center;gap:4px;font:800 14px var(--mono,ui-monospace),monospace;color:#fff;white-space:nowrap;overflow:hidden;}
+.pfStat>b img,.pfStat>b svg{width:13px;height:13px;flex:0 0 13px;}
+.pfStat:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+  background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(139,92,246,.06));border-color:rgba(167,139,250,.25);}
+.pfStat:first-child>span{margin:0;font-size:11px;color:#c9b8ff;}
+.pfStat:first-child>b{font-size:22px;color:#FFD45A;}
+.pfStat:first-child>b img,.pfStat:first-child>b svg{width:18px;height:18px;flex-basis:18px;}
+
+/* tabs */
+.pfTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:11px;background:rgba(0,0,0,.3);border:1px solid rgba(200,175,255,.08);}
+.pfTabs button{all:unset;box-sizing:border-box;text-align:center;height:34px;line-height:34px;border-radius:8px;font:700 13px var(--sans);color:#b9a8e6;cursor:pointer;}
+.pfTabs button.on{background:#2C1D4D;color:#fff;box-shadow:inset 0 -2px 0 #FDB927;}
+.pfPane{display:none;flex-direction:column;gap:12px;}
+.pfPane.on{display:flex;}
+.pfRow{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.pfLbl{font:600 13px var(--sans);color:#d9ccff;}
+.pfDots{display:flex;gap:8px;}
+.pfDot{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.08);}
+.pfDot.sel{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px #100A1E,0 0 0 4px #FDB927;}
+#profileOverlay .privToggle{margin:0 !important;padding:0 !important;background:none !important;border:0 !important;font-size:13px;}
+.pfTip{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;}
+#profileOverlay .pfTip input{height:40px !important;border-radius:9px !important;padding:0 10px !important;}
+#profileOverlay .pfMain{width:100%;height:42px !important;min-height:0 !important;}
+#profileOverlay #pCloseBtn{display:none !important;}
+.pfCam{font-size:0;}
+.pfCam::before{content:"";width:12px;height:12px;background:#FFD45A;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z'/%3E%3C/svg%3E") center/contain no-repeat;}
