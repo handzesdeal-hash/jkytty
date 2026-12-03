@@ -42,7 +42,9 @@
       }).catch(() => { window.__hzSuppressRecoverUntil = 0; });
     } else addEventListener("deviceorientation", onOrient);
   }
+  window.hzEnableTilt = enableGyro;   // the profile menu offers this instead of a pill on the home page
   function offerTilt() {
+    return;
     const place = () => {
       const hero = document.getElementById("lxHero"); if (!hero || document.getElementById("hzTiltPill")) return !!hero;
       const b = document.createElement("div"); b.id = "hzTiltPill";

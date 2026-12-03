@@ -1,0 +1,47 @@
+/* =====================================================================
+   CLEAN PASS — less noise, easier to read. Loaded last.
+   Flat cards with one hairline, plain headings, quieter banners, one
+   clear action per block. Nothing is removed from the games themselves.
+   ===================================================================== */
+
+/* headings: plain white, no extruded shadow */
+.sectionHd h3,.lxPanelHd h3,.secHead h3,.lbHero h2,.lxSlideTitle,.modalHd h4{text-shadow:none !important;}
+.secHead h3{color:#fff !important;-webkit-text-fill-color:#fff !important;background:none !important;}
+.hzPrizeAmt{text-shadow:none !important;}
+
+/* cards and panels: flat, one hairline, no thick slab edge */
+.section,.lxPanel,.lbCard,.lxMe,.modal,.sideCard,.gspCard,.lbHero,.rt3 .rouTablePanel,#view-blackjack .bjActionMobile{
+  box-shadow:none !important;border:1px solid rgba(200,175,255,.10) !important;}
+.gTile{box-shadow:0 6px 16px -10px rgba(0,0,0,.8) !important;}
+.topbar{box-shadow:0 1px 0 rgba(200,175,255,.08) !important;}
+.sidebar{box-shadow:1px 0 0 rgba(200,175,255,.08) !important;}
+
+/* banners: keep the art and the words, drop the decoration */
+.hzBigWord,.hzBeam,.lxSlideBody::before{display:none !important;}
+.hzFacts span:nth-child(n+3){display:none;}
+.lxSlideSub{color:rgba(255,255,255,.82) !important;}
+
+/* the tilt question lives in the profile menu now */
+#hzTiltPill{display:none !important;}
+
+/* live strip and lists: calmer */
+#lxTickerTrack .lxWin.hzCard{background:rgba(255,255,255,.04);border-color:rgba(200,175,255,.08);}
+.lxWins th{font-size:11px !important;letter-spacing:.06em !important;}
+
+/* section icons a little smaller so the words lead */
+.hzIcT{width:1.25em;height:1.25em;vertical-align:-.28em;}
+
+/* "Details" toggles: a quiet text link, not a button */
+#app .hz4-fold{background:transparent !important;box-shadow:none !important;border:0 !important;transform:none !important;margin:2px 0 !important;padding:0 !important;
+  height:auto !important;min-height:0 !important;color:#c9b8ff !important;font-weight:600 !important;text-decoration:underline;text-underline-offset:3px;}
+
+/* inputs: one clear style */
+#app input[type="number"],#app input[type="text"],#app input[type="email"],#app input[type="password"],#app select{
+  box-shadow:none !important;border:1px solid rgba(200,175,255,.16) !important;background:#0B0714 !important;}
+#app input:focus,#app select:focus{border-color:#FDB927 !important;outline:none;}
+
+/* more breathing room between home blocks on phones */
+@media(max-width:700px){
+  #view-home>*+*{margin-top:14px;}
+  .sectionHd .sub{display:none;}
+}

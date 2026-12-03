@@ -80,6 +80,7 @@
           <button type="button" data-a="case">Daily case</button>
           <button type="button" data-a="leaderboard">Monthly race</button>
           ${admin ? '<button type="button" data-a="admin">Admin</button>' : ""}
+          ${window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function" ? '<button type="button" data-a="tilt">Turn on tilt shine</button>' : ""}
           <button type="button" data-a="out" class="hzPMOut">Sign out</button>
         </div>`;
     }
@@ -96,6 +97,7 @@
       const b = e.target.closest("button[data-a]"); if (!b) return; const a = b.dataset.a; close();
       if (a === "profile") { if (typeof openProfile === "function") openProfile(); }
       else if (a === "wallet") { const w = $("#walletBtn"); if (w) w.click(); }
+      else if (a === "tilt") { if (window.hzEnableTilt) window.hzEnableTilt(); }
       else if (a === "out") { const s = $("#signOutBtn"); if (s) s.click(); }
       else go(a);
     });
