@@ -73,7 +73,7 @@
     return `<div class="hzPod${compact ? " compact" : ""}">` + order.map(([p, n]) => `
       <div class="hzPill p${n}" style="--d:${[1, 0, 2][[2, 1, 3].indexOf(n)] * 140}ms">
         <div class="hzTroWrap">${n === 1 ? '<i class="hzRays"></i><i class="hzSpark s1"></i><i class="hzSpark s2"></i><i class="hzSpark s3"></i><i class="hzSpark s4"></i>' : ""}<i class="hzHalo"></i>
-          <img class="hzTro" src="./assets/3d/trophy-${n}.webp?v=2" alt="Place ${n}" draggable="false"></div>
+          <img class="hzTro" src="./assets/3d/trophy-${n}.webp?v=3" alt="Place ${n}" draggable="false"></div>
         <div class="hzLid"></div>
         <div class="hzCol">
           ${p ? `${ava(p)}<div class="hzPN">${esc(p.display_name)}</div>
@@ -98,7 +98,55 @@
     const saver = navigator.connection && navigator.connection.saveData;
     if (reduce || saver) return "";
     return `<video class="hzBgVid" muted loop playsinline autoplay preload="auto" poster="./assets/3d/race-aurora-2.webp" disablepictureinpicture>
-      <source src="./assets/3d/race-aurora.webm?v=1" type="video/webm"><source src="./assets/3d/race-aurora.mp4?v=1" type="video/mp4"></video>`;
+      <source src="./assets/3d/race-aurora.mp4?v=2" type="video/mp4"><source src="./assets/3d/race-aurora.webm?v=2" type="video/webm"></video>`;
+  }
+  // Fireworks over the left side of the sky, behind everything else. Small canvas, paused when the page is hidden.
+  function fireworks(cv, root) {
+    if (!cv) return;
+    const g = cv.getContext("2d"); let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return false;
+      if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); } return true; };
+    const PAL = [["#B794FF", "#FFFFFF"], ["#F0ABFC", "#FFFFFF"], ["#8B5CF6", "#C4B5FD"], ["#FFFFFF", "#C4B5FD"], ["#FF9AD5", "#B794FF"], ["#FFE6A8", "#FFFFFF"]];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const rockets = [], sparks = []; let next = 0.6, t = 0, last = 0, raf = 0;
+    function launch() {
+      const x = rnd(.12, .62) * W, ty = rnd(.28, .52) * H;
+      rockets.push({ x, y: H + 4, vx: rnd(-14, 14), vy: -Math.sqrt(2 * 260 * (H - ty)), ty, col: PAL[(Math.random() * PAL.length) | 0], kind: Math.random() });
+    }
+    function burst(r) {
+      const n = r.kind < .25 ? 52 : 80, ring = r.kind < .25, willow = r.kind > .82, sp = rnd(115, 165);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283 + rnd(-.05, .05), v = ring ? sp : sp * Math.sqrt(Math.random());
+        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: willow ? rnd(1.6, 2.2) : rnd(.9, 1.4), age: 0,
+          col: i % 3 ? r.col[0] : r.col[1], drag: willow ? 1.6 : 2.2, grav: willow ? 40 : 60, tw: Math.random() < .35 });
+      }
+      sparks.push({ x: r.x, y: r.y, flash: true, age: 0, life: .22 });
+    }
+    function frame(now) {
+      raf = 0;
+      if (!root.offsetParent || document.hidden || !size()) { last = 0; return; }
+      const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; t += dt;
+      // fade the old picture a little each frame: this leaves the glowing trails
+      g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = "lighter";
+      if ((next -= dt) <= 0) { launch(); next = rnd(1.4, 2.8); }
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]; r.vy += 260 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+        g.fillStyle = "rgba(255,236,210,.9)"; g.fillRect(r.x - 1, r.y - 1, 2, 3);
+        if (r.vy >= -10 || r.y <= r.ty) { burst(r); rockets.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.age += dt; if (p.age >= p.life) { sparks.splice(i, 1); continue; }
+        const k = 1 - p.age / p.life;
+        if (p.flash) { const rg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 26); rg.addColorStop(0, `rgba(255,255,255,${.7 * k})`); rg.addColorStop(1, "rgba(180,140,255,0)");
+          g.fillStyle = rg; g.fillRect(p.x - 26, p.y - 26, 52, 52); continue; }
+        const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        let a = k * k; if (p.tw && p.age > p.life * .5) a *= Math.random() < .5 ? .2 : 1;
+        g.globalAlpha = a; g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, 1.5 + k * .9, 0, 6.283); g.fill(); g.globalAlpha = 1;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    setInterval(() => { if (!raf && root.offsetParent && !document.hidden) raf = requestAnimationFrame(frame); }, 800);
   }
   function buildPage() {
     const view = $("#view-leaderboard"); if (!view) return null;
@@ -108,7 +156,9 @@
       root = document.createElement("div"); root.id = "hzRace";
       root.innerHTML = `
         <div class="hzRHero">
-          <div class="hzSky" aria-hidden="true">${bgVideo()}<i class="shim"></i><i class="stars"></i></div>
+          <div class="hzSky" aria-hidden="true">${bgVideo()}<i class="shim"></i><i class="stars"></i>${reduce ? "" : `<canvas class="hzFw"></canvas>
+            <i class="shoot" style="--t:7s;--d:1.2s;top:5%;left:78%"></i><i class="shoot" style="--t:11s;--d:4.5s;top:12%;left:52%"></i>
+            <i class="shoot" style="--t:9s;--d:7s;top:3%;left:96%"></i><i class="shoot" style="--t:13s;--d:9.5s;top:18%;left:88%"></i>`}</div>
           <div class="hzRTitle"></div>
           <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0.00</span></div>
           <div class="hzRSub">goes to 1st place on the 1st</div>
@@ -130,8 +180,22 @@
       });
       // the seconds box gives a small tick each second
       const vid = root.querySelector(".hzBgVid");
-      if (vid) { vid.muted = true; vid.addEventListener("playing", () => vid.classList.add("on"), { once: true });
-        setInterval(() => { const on = !!root.offsetParent && !document.hidden; if (on && vid.paused) vid.play().catch(() => { }); else if (!on && !vid.paused) vid.pause(); }, 1000); }
+      if (vid) {
+        const hero = root.querySelector(".hzRHero");
+        vid.muted = true; vid.loop = true;
+        vid.addEventListener("playing", () => { vid.classList.add("on"); hero.classList.add("vidOn"); }, { once: true });
+        // some phones stop at the end of the loop instead of wrapping: restart it by hand
+        vid.addEventListener("ended", () => { vid.currentTime = 0; vid.play().catch(() => { }); });
+        let lastT = -1, stuck = 0;
+        setInterval(() => {
+          const on = !!root.offsetParent && !document.hidden;
+          if (!on) { if (!vid.paused) vid.pause(); lastT = -1; return; }
+          if (vid.paused) { vid.play().catch(() => { }); return; }
+          if (vid.currentTime === lastT) { if (++stuck >= 2) { stuck = 0; vid.currentTime = 0; vid.play().catch(() => { }); } } else stuck = 0;
+          lastT = vid.currentTime;
+        }, 1000);
+      }
+      fireworks(root.querySelector(".hzFw"), root);
       setInterval(() => { const sBox = root.querySelector(".hzCd .hzCdBox:last-child"); if (!sBox || reduce || !root.offsetParent) return;
         sBox.classList.remove("tk"); void sBox.offsetWidth; sBox.classList.add("tk"); }, 1000);
     }
