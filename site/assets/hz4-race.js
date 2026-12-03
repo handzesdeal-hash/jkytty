@@ -93,6 +93,13 @@
     const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
+  // the Blender aurora, rendered as a seamless loop; phones that ask for less motion or data keep the still picture
+  function bgVideo() {
+    const saver = navigator.connection && navigator.connection.saveData;
+    if (reduce || saver) return "";
+    return `<video class="hzBgVid" muted loop playsinline autoplay preload="auto" poster="./assets/3d/race-aurora-2.webp" disablepictureinpicture>
+      <source src="./assets/3d/race-aurora.webm?v=1" type="video/webm"><source src="./assets/3d/race-aurora.mp4?v=1" type="video/mp4"></video>`;
+  }
   function buildPage() {
     const view = $("#view-leaderboard"); if (!view) return null;
     let root = $("#hzRace", view);
@@ -101,7 +108,7 @@
       root = document.createElement("div"); root.id = "hzRace";
       root.innerHTML = `
         <div class="hzRHero">
-          <div class="hzSky" aria-hidden="true"><i class="shim"></i><i class="stars"></i></div>
+          <div class="hzSky" aria-hidden="true">${bgVideo()}<i class="shim"></i><i class="stars"></i></div>
           <div class="hzRTitle"></div>
           <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0.00</span></div>
           <div class="hzRSub">goes to 1st place on the 1st</div>
@@ -122,6 +129,9 @@
         view.classList.toggle("hzT24", b.dataset.t === "day");
       });
       // the seconds box gives a small tick each second
+      const vid = root.querySelector(".hzBgVid");
+      if (vid) { vid.muted = true; vid.addEventListener("playing", () => vid.classList.add("on"), { once: true });
+        setInterval(() => { const on = !!root.offsetParent && !document.hidden; if (on && vid.paused) vid.play().catch(() => { }); else if (!on && !vid.paused) vid.pause(); }, 1000); }
       setInterval(() => { const sBox = root.querySelector(".hzCd .hzCdBox:last-child"); if (!sBox || reduce || !root.offsetParent) return;
         sBox.classList.remove("tk"); void sBox.offsetWidth; sBox.classList.add("tk"); }, 1000);
     }
@@ -169,22 +179,113 @@
     box.innerHTML = rows.length ? podium(rows, true) : `<div class="hzREmpty"><b>The ${esc(monthName())} race is wide open</b><span>Your first bet puts you in 1st place.</span></div>`;
   }
 
+  // Confetti cannons: two volleys fly from the outer podium pillars to the middle, burst, then flutter down,
+  // settle on the pillar tops or the ground and fade. Drawn on a canvas so every piece can tumble in 3D.
   function confetti() {
     const hero = $("#hzRace .hzRHero"); if (!hero || reduce) return;
-    const box = document.createElement("div"); box.className = "hzConf"; box.setAttribute("aria-hidden", "true");
-    const C = ["#FFD45A", "#FFF1B8", "#B794FF", "#8B5CF6", "#FF9AD5", "#FFFFFF"];
-    let h = "";
-    for (let i = 0; i < 46; i++) {
-      const x = Math.random() * 100, d = Math.random() * 600, t = 1800 + Math.random() * 1600, r = Math.random() * 720 - 360, w = 5 + Math.random() * 6;
-      h += `<i style="left:${x.toFixed(1)}%;--d:${d | 0}ms;--t:${t | 0}ms;--r:${r | 0}deg;--x:${(Math.random() * 60 - 30) | 0}px;width:${w.toFixed(1)}px;height:${(w * (Math.random() < .5 ? .45 : 1.4)).toFixed(1)}px;background:${C[i % C.length]}"></i>`;
+    const old = hero.querySelector(".hzConf"); if (old) old.remove();
+    const R = hero.getBoundingClientRect(), W = R.width, H = R.height; if (!W || !H) return;
+    const cv = document.createElement("canvas"); cv.className = "hzConf"; cv.setAttribute("aria-hidden", "true");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); hero.appendChild(cv);
+    const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    const rel = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, t: r.top - R.top, b: r.bottom - R.top }; };
+    const cols = [...hero.querySelectorAll(".hzPill .hzCol")].map(rel).filter(Boolean);
+    const p2 = rel(hero.querySelector(".hzPill.p2 .hzCol")), p3 = rel(hero.querySelector(".hzPill.p3 .hzCol"));
+    const tro = rel(hero.querySelector(".hzPill.p1 .hzTroWrap"));
+    const gunL = p2 ? { x: p2.l + 6, y: p2.t + 4 } : { x: 10, y: H * .62 };
+    const gunR = p3 ? { x: p3.r - 6, y: p3.t + 4 } : { x: W - 10, y: H * .62 };
+    const burstY = Math.max(H * .16, (tro ? tro.t : H * .45) - 40);
+    const floorAt = (x) => { for (const c of cols) if (x > c.l + 3 && x < c.r - 3) return c.t + 2; return H - 8; };
+    const PAL = ["#8B5CF6", "#A78BFA", "#C4B5FD", "#6D28D9", "#FFFFFF", "#F0ABFC", "#E9E4F5", "#B794FF"];
+    const GOLD = "#FFD45A";
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.round(v * k); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+    const parts = [], flashes = [];
+    const FLY = 0.55;
+    function volley(gun, tx, n, at) {
+      for (let i = 0; i < n; i++) {
+        const kind = Math.random(); const type = kind < .5 ? "paper" : kind < .7 ? "streamer" : kind < .9 ? "sequin" : "star";
+        const col = type === "star" ? (Math.random() < .55 ? GOLD : "#FFFFFF") : (type === "sequin" && Math.random() < .2 ? GOLD : PAL[(Math.random() * PAL.length) | 0]);
+        const ty = burstY + rnd(-18, 18), txx = tx + rnd(-26, 26), fly = FLY * rnd(.85, 1.1);
+        const g1 = 900;
+        parts.push({ type, col, back: shade(col.length === 7 ? col : "#FFFFFF", .55),
+          t0: at + rnd(0, .16), fly, x: gun.x, y: gun.y,
+          vx: (txx - gun.x) / fly, vy: (ty - gun.y) / fly - .5 * g1 * fly, g1, burst: false, land: 0, dead: false,
+          w: type === "paper" ? rnd(6, 10) : type === "streamer" ? rnd(2.2, 3) : type === "sequin" ? rnd(2.4, 3.6) : rnd(3.6, 5.2),
+          h: type === "paper" ? rnd(3.5, 5.5) : type === "streamer" ? rnd(14, 24) : 0,
+          rot: rnd(0, 6.28), vr: rnd(-7, 7), flip: rnd(0, 6.28), vf: rnd(6, 13), sway: rnd(18, 46), fw: rnd(2.5, 5), ph: rnd(0, 6.28),
+          drag: type === "sequin" || type === "star" ? 1.3 : type === "streamer" ? 2.7 : 2.2 });
+      }
+      flashes.push({ x: tx, y: burstY, t0: at + FLY, side: gun.x < W / 2 ? -1 : 1 });
     }
-    box.innerHTML = h; hero.appendChild(box); setTimeout(() => box.remove(), 4200);
+    const mid = W / 2;
+    volley(gunL, mid - W * .06, 62, 0); volley(gunR, mid + W * .06, 62, 0);
+    volley(gunL, mid - W * .14, 30, .75); volley(gunR, mid + W * .14, 30, .75);
+
+    function star(x, y, r) { g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+    let t = 0, last = performance.now();
+    function frame(now) {
+      const dt = Math.min(.033, (now - last) / 1000); last = now; t += dt;
+      g.clearRect(0, 0, W, H);
+      // burst flashes
+      for (const f of flashes) {
+        const k = (t - f.t0) / .45; if (k < 0 || k > 1) continue;
+        const rr = 10 + k * 46, al = (1 - k) * .9;
+        const rg = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, rr);
+        rg.addColorStop(0, `rgba(255,255,255,${al})`); rg.addColorStop(.35, `rgba(200,170,255,${al * .6})`); rg.addColorStop(1, "rgba(139,92,246,0)");
+        g.fillStyle = rg; g.beginPath(); g.arc(f.x, f.y, rr, 0, 6.283); g.fill();
+        g.strokeStyle = `rgba(255,255,255,${al})`; g.lineWidth = 1.6; g.lineCap = "round";
+        for (let s = 0; s < 10; s++) { const a = s * .628 + f.side * .3, r0 = 8 + k * 30, r1 = r0 + 7 * (1 - k) + 2;
+          g.beginPath(); g.moveTo(f.x + Math.cos(a) * r0, f.y + Math.sin(a) * r0); g.lineTo(f.x + Math.cos(a) * r1, f.y + Math.sin(a) * r1); g.stroke(); }
+      }
+      let alive = 0;
+      for (const p of parts) {
+        if (p.dead) continue; alive++;
+        const age = t - p.t0; if (age < 0) continue;
+        if (!p.burst) {
+          if (age >= p.fly) {                      // the shell pops: pieces scatter, mostly up and out
+            p.burst = true; const a = rnd(-Math.PI, 0) + rnd(-.5, .5), sp = rnd(140, 520);
+            p.vx = p.vx * .12 + Math.cos(a) * sp; p.vy = p.vy * .12 + Math.sin(a) * sp - 60;
+          } else { p.vy += p.g1 * dt; }
+        } else if (!p.land) {
+          const k = Math.exp(-p.drag * dt); p.vx *= k; p.vy = p.vy * k + 520 * dt;
+          p.x += Math.sin(t * p.fw + p.ph) * p.sway * dt;     // flutter side to side
+          const fl = floorAt(p.x);
+          if (p.vy > 0 && p.y >= fl) { p.y = fl; p.land = t; p.vx = p.vy = 0; p.flip = Math.round(p.flip / Math.PI) * Math.PI; }
+        }
+        if (!p.land) { p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.flip += p.vf * dt; }
+        let al = 1;
+        if (p.land) al = 1 - Math.max(0, (t - p.land - .35) / .7);
+        if (age > 4.6) al = Math.min(al, 1 - (age - 4.6) / .6);
+        if (al <= 0 || p.x < -30 || p.x > W + 30) { p.dead = true; continue; }
+        const c = Math.cos(p.flip), front = c >= 0, sc = Math.max(.08, Math.abs(c));
+        g.save(); g.globalAlpha = al; g.translate(p.x, p.y); g.rotate(p.rot);
+        if (p.type === "paper") {
+          g.scale(1, sc); g.fillStyle = front ? p.col : p.back; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          if (sc > .9) { g.fillStyle = `rgba(255,255,255,${(sc - .9) * 5})`; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }   // catches the light
+        } else if (p.type === "streamer") {
+          g.strokeStyle = front ? p.col : p.back; g.lineWidth = p.w; g.lineCap = "round"; g.beginPath();
+          for (let s = 0; s <= 8; s++) { const yy = -p.h / 2 + p.h * s / 8, xx = Math.sin(s * .9 + t * 9 + p.ph) * 3.2 * sc; s ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+          g.stroke();
+        } else if (p.type === "sequin") {
+          g.scale(sc, 1); g.fillStyle = front ? p.col : p.back; g.beginPath(); g.arc(0, 0, p.w, 0, 6.283); g.fill();
+          g.fillStyle = `rgba(255,255,255,${.35 + .65 * Math.max(0, c)})`; g.beginPath(); g.arc(-p.w * .3, -p.w * .3, p.w * .38, 0, 6.283); g.fill();
+        } else {
+          const tw = .75 + .25 * Math.sin(t * 14 + p.ph); g.fillStyle = p.col; g.shadowColor = p.col; g.shadowBlur = 6; star(0, 0, p.w * tw);
+        }
+        g.restore();
+      }
+      if (alive && t < 6.5) requestAnimationFrame(frame); else cv.remove();
+    }
+    requestAnimationFrame(frame);
   }
-  let shownAt = 0;
+  let pageWasOn = false;
   let lastSig = "";
   async function tick(force) {
     const page = $("#view-leaderboard"), home = $("#view-home");
     const pageOn = page && page.offsetParent !== null, homeOn = home && home.offsetParent !== null;
+    if (!pageOn) pageWasOn = false;
     if (!pageOn && !homeOn) return;
     if (!sb()) return;
     const rows = await load(force); if (!rows) return;
@@ -192,7 +293,7 @@
     if (sig === lastSig && !force) return; lastSig = sig;
     if (pageOn) {
       renderPage(rows);
-      if (Date.now() - shownAt > 5000) { shownAt = Date.now(); confetti(); }
+      if (!pageWasOn) { pageWasOn = true; setTimeout(confetti, 1000); }
       saveRanks(rows);
     }
     if (homeOn) renderHome(rows);

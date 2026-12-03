@@ -17,7 +17,7 @@
 /* ---------- hero: full width on phones, the Blender sky behind ---------- */
 .hzRHero{position:relative;overflow:hidden;isolation:isolate;text-align:center;padding:26px 12px 0;
   margin:-14px -12px 0;border-radius:0;
-  background:#07040F url("3d/race-aurora.webp") center top/cover no-repeat;}
+  background:#07040F url("3d/race-aurora-2.webp") center top/cover no-repeat;}
 /* fade into the page at the bottom, a touch of shade at the top for the title */
 .hzRHero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(7,4,15,.55) 0%,rgba(7,4,15,0) 22%,rgba(7,4,15,0) 70%,rgba(7,4,15,.85) 92%,#07040F 100%);}
@@ -149,7 +149,7 @@
 /* ---------- home race card ---------- */
 .hzRaceCard #lxPodium{display:none !important;}
 .hzRaceCard{position:relative;overflow:hidden;isolation:isolate;
-  background:linear-gradient(180deg,rgba(10,6,20,.35),rgba(10,6,20,.15) 40%,rgba(10,6,20,.9) 100%),#0A0614 url("3d/race-aurora.webp") center 18%/cover no-repeat !important;
+  background:linear-gradient(180deg,rgba(10,6,20,.35),rgba(10,6,20,.15) 40%,rgba(10,6,20,.9) 100%),#0A0614 url("3d/race-aurora-2.webp") center 18%/cover no-repeat !important;
   border:1px solid rgba(190,160,255,.2) !important;}
 .hzHomePod{margin-top:14px;}
 .hzPod.compact{gap:7px;}
@@ -230,11 +230,12 @@
 #hzRace .hzCdBox{overflow:hidden;}
 
 /* confetti when the page opens */
-.hzConf{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;}
-.hzConf i{position:absolute;top:-14px;border-radius:2px;opacity:0;
-  animation:hzFall var(--t) cubic-bezier(.3,.6,.5,1) var(--d) forwards;}
-@keyframes hzFall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--x),520px,0) rotate(var(--r))}}
-
+.hzConf{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;}
 @media (prefers-reduced-motion: reduce){.hzRLive i::after,.hzRRows li,#hzRace .hzCdBox.tk b,.hzConf{animation:none !important;display:revert;}.hzConf{display:none;}}
 #view-leaderboard.hzRaceOn .lbWrap{padding:0 !important;}
 #view-leaderboard.hzRaceOn .lbTable td.muted{color:rgba(236,226,255,.55) !important;font-weight:500 !important;}
+
+/* animated Blender aurora: the video fades in over the matching still once it plays */
+.hzBgVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity .6s ease;}
+.hzBgVid.on{opacity:1;}
+@media (min-width:861px){.hzBgVid{object-position:center 30%;}}
