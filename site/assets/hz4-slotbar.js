@@ -7,9 +7,17 @@
   const $ = (id) => document.getElementById(id);
   const GAMES = [
     { c: "sbClient", host: (c) => c.querySelector(".sbCab"), where: "append", bal: "sbBal", bet: "sbBetVal", win: "sbWinVal",
-      up: "sbBetUp", down: "sbBetDown", spin: "sbSpinBtn", busy: "sbBusy", auto: "sbAutoBtn", autoTxt: "sbAutoTxt", turbo: "sbTurboBtn", sound: "sbSoundBtn", info: "sbInfoBtn", buy: "sbBuyBtn" },
+      up: "sbBetUp", down: "sbBetDown", spin: "sbSpinBtn", busy: "sbBusy", auto: "sbAutoBtn", autoTxt: "sbAutoTxt", turbo: "sbTurboBtn", sound: "sbSoundBtn", info: "sbInfoBtn", buy: "sbBuyBtn",
+      cost: () => { const n = $("sbTotalBet"); return n ? n.textContent.trim() : ""; } },
     { c: "lvClient", host: (c) => c.querySelector(".lvScene"), where: "after", bal: "lvBal", bet: "lvBetVal", win: "lvWinVal",
-      up: "lvBetUp", down: "lvBetDown", spin: "lvSpinBtn", busy: "lvBusy", auto: "lvAutoBtn", autoTxt: "lvAutoTxt", turbo: "lvTurboBtn", sound: "lvSoundBtn", info: "lvInfoBtn", buy: "lvBuyBtn" },
+      up: "lvBetUp", down: "lvBetDown", spin: "lvSpinBtn", busy: "lvBusy", auto: "lvAutoBtn", autoTxt: "lvAutoTxt", turbo: "lvTurboBtn", sound: "lvSoundBtn", info: "lvInfoBtn", buy: "lvBuyBtn",
+      cost: () => {
+        const m = (($("lvClient") || document).querySelector(".lvBetCol em") || {}).textContent || "";
+        if (/^TOTAL\s/i.test(m)) return m.replace(/^TOTAL\s*/i, "").trim();
+        const g = $("lvBuyGrid"); if (!g) return "";
+        const f = g.querySelector('[data-buy="rainbow"].lvOn') ? 6.9 : g.querySelector('[data-buy="hunt"].lvOn') ? 5.2 : 1;
+        return f > 1 ? (num(txt("lvBetVal")) * f).toFixed(2) : "";
+      } },
   ];
   const ICON = {
     menu: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5h18v2.6H3zm0 5.2h18v2.6H3zm0 5.2h18v2.6H3z"/></svg>',
@@ -22,6 +30,7 @@
     turbo: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.6 1.8 4.2 13.3c-.4.5 0 1.2.6 1.2h5.6l-1.3 7.1c-.1.7.8 1.1 1.2.5l9.4-11.5c.4-.5 0-1.2-.6-1.2h-5.6l1.3-7.1c.1-.7-.8-1.1-1.2-.5z"/></svg>',
     info: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.2 15h-2.4v-6.4h2.4zM12 9.1a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>',
   };
+  const num = (t) => parseFloat(String(t).replace(/[^\d.\-]/g, "")) || 0;
   const press = (id) => { const b = $(id); if (b && !b.disabled) b.click(); };
   const txt = (id) => { const n = $(id); return n ? (n.value !== undefined && n.tagName === "INPUT" ? n.value : n.textContent).trim() : ""; };
 
@@ -34,7 +43,7 @@
       <div class="hzSBStats">
         <div><span>Balance</span><b data-v="bal">0.00</b></div>
         <div class="w"><span>Win</span><b data-v="win">0.00</b></div>
-        <div><span>Bet</span><b data-v="bet">1.00</b></div>
+        <div class="hzSBBet"><span data-v="betLbl">Bet</span><b data-v="bet">1.00</b></div>
       </div>
       <div class="hzSBRow">
         <button type="button" class="hzSBBuy hzNoSkin" data-a="buy"><b>BUY</b><span>BONUS</span></button>
@@ -55,7 +64,13 @@
     const v = (k) => w.querySelector(`[data-v="${k}"]`);
     const set = (n, t) => { if (n && n.textContent !== t) n.textContent = t; };
     function sync() {
-      set(v("bal"), txt(g.bal)); set(v("bet"), txt(g.bet)); set(v("win"), txt(g.win) || "0.00");
+      set(v("bal"), txt(g.bal)); set(v("win"), txt(g.win) || "0.00");
+      // with Bandit Bet / Bonushunt / Rainbow on, one spin costs more than the bet:
+      // show that cost big in orange, and the plain bet small under it
+      const base = txt(g.bet), cost = g.cost ? g.cost() : "";
+      const boost = !!cost && num(cost) > num(base) + 0.001;
+      w.querySelector(".hzSBBet").classList.toggle("boost", boost);
+      set(v("bet"), boost ? cost : base); set(v("betLbl"), boost ? "Bet " + base : "Bet");
       const sp = $(g.spin), au = $(g.auto), tu = $(g.turbo);
       const busy = !!(sp && (sp.disabled || sp.classList.contains(g.busy)));
       w.querySelector(".hzSBSpin").classList.toggle("busy", busy);

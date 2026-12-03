@@ -92,3 +92,20 @@
 #sbBuyMenu .hzAnteRow{margin:0;justify-content:center;}
 #sbBuyMenu .hzAnteSw{display:none;}
 #sbBuyMenu .sbSheetNote,#lvBuyMenu .sbSheetNote{color:rgba(255,255,255,.45) !important;text-align:center;font-size:10.5px !important;padding:0 16px 14px !important;}
+
+/* bet cell: with a boost on, the real cost of one spin in orange, the plain bet under it */
+.hzSBStats .hzSBBet.boost b{order:-1;color:#FF8A1F;font-size:17px;}
+.hzSBStats .hzSBBet.boost span{font-size:11px;color:rgba(255,255,255,.72);letter-spacing:.08em;}
+
+/* autoplay slider: a visible track with the filled part, and a clear thumb */
+#sbClient .spRange,#lvClient .spRange{-webkit-appearance:none !important;appearance:none !important;display:block;width:100% !important;height:8px !important;
+  margin:10px 0 !important;padding:0 !important;border:0 !important;border-radius:99px !important;cursor:pointer;
+  background:linear-gradient(90deg,#8B5CF6 var(--fill,5%),rgba(255,255,255,.16) var(--fill,5%)) !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08) !important;}
+#lvClient .spRange{background:linear-gradient(90deg,#f6c445 var(--fill,5%),rgba(255,255,255,.16) var(--fill,5%)) !important;}
+#sbClient .spRange::-webkit-slider-thumb,#lvClient .spRange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;
+  background:#fff;border:3px solid #8B5CF6;box-shadow:0 2px 8px rgba(0,0,0,.6);}
+#lvClient .spRange::-webkit-slider-thumb{border-color:#f6c445;}
+#sbClient .spRange::-moz-range-thumb,#lvClient .spRange::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #8B5CF6;}
+#lvClient .spRange::-moz-range-thumb{border-color:#f6c445;}
+#sbClient .spRange::-moz-range-track,#lvClient .spRange::-moz-range-track{background:transparent;}
