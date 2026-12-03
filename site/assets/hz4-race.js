@@ -63,7 +63,9 @@
     const order = [[rows[1], 2], [rows[0], 1], [rows[2], 3]];
     return `<div class="hzPod${compact ? " compact" : ""}">` + order.map(([p, n]) => `
       <div class="hzPill p${n}" style="--d:${[1, 0, 2][[2, 1, 3].indexOf(n)] * 140}ms">
-        <img class="hzTro" src="./assets/3d/trophy-${n}.webp" alt="Place ${n}" draggable="false">
+        <div class="hzTroWrap">${n === 1 ? '<i class="hzRays"></i><i class="hzSpark s1"></i><i class="hzSpark s2"></i><i class="hzSpark s3"></i><i class="hzSpark s4"></i>' : ""}<i class="hzHalo"></i>
+          <img class="hzTro" src="./assets/3d/trophy-${n}.webp?v=2" alt="Place ${n}" draggable="false"></div>
+        <div class="hzLid"></div>
         <div class="hzCol">
           ${p ? `${ava(p)}<div class="hzPN">${esc(p.display_name)}</div>
             <div class="hzPAmt">${fmt(p.month_wager)}</div><div class="hzPLbl">Wagered</div>
@@ -90,9 +92,7 @@
       root = document.createElement("div"); root.id = "hzRace";
       root.innerHTML = `
         <div class="hzRHero">
-          <div class="hzSky" aria-hidden="true"><i></i><i></i><i></i>
-            <svg class="hzHills" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0 62 L38 40 L70 54 L112 22 L150 50 L190 34 L232 58 L270 28 L318 52 L356 36 L400 50 V90 H0Z" fill="#0d0819"/><path d="M0 74 L50 58 L96 70 L150 52 L210 72 L262 56 L320 70 L372 60 L400 66 V90 H0Z" fill="#090512"/></svg>
-          </div>
+          <div class="hzSky" aria-hidden="true"><i class="shim"></i><i class="stars"></i></div>
           <div class="hzRTitle"></div>
           <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0.00</span></div>
           <div class="hzRSub">goes to 1st place on the 1st</div>
