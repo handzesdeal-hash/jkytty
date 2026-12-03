@@ -112,9 +112,11 @@
     // sheets load after the page is up, so they never slow the first paint
     setTimeout(() => FW.forEach((t) => { const im = new Image(); im.decoding = "async"; im.onload = () => { t.img = im; }; im.src = `./assets/3d/fw-${t.n}.webp?v=1`; }), 1500);
     const rnd = (a, b) => a + Math.random() * (b - a);
-    const pickCount = () => { const r = Math.random(); return r < .5 ? 1 : r < .82 ? 2 : 3; };
+    // how many go off together: 1, 2 or 3, with doubles and triples as common as singles
+    const pickCount = () => { const r = Math.random(); return r < .3 ? 1 : r < .7 ? 2 : 3; };
     const rockets = [], bursts = [], stars = [];
-    let nextFw = 1.2, nextStar = 2.0, t = 0, last = 0, raf = 0;
+    if (location.search.includes("fwdebug")) window.__hzFw = { rockets, bursts, stars };
+    let nextFw = 1.8, nextStar = 1.0, t = 0, last = 0, raf = 0;
     function show() {
       const ready = FW.filter((x) => x.img); if (!ready.length) return;
       const n = pickCount(), used = [];
@@ -123,14 +125,19 @@
         do { x = rnd(.06, .5) * W; tries++; } while (used.some((u) => Math.abs(u - x) < W * .14) && tries < 8);
         used.push(x);
         const type = ready[(Math.random() * ready.length) | 0], ty = rnd(.2, .5) * H;
-        rockets.push({ x, y: H + 6, x0: x, ty, at: t + i * rnd(.15, .45), dur: rnd(.75, 1.05), type, D: rnd(230, 320) * (type.big || 1), wob: rnd(-8, 8) });
+        rockets.push({ x, y: H + 6, x0: x, ty, at: t + i * rnd(0, .12), dur: rnd(.8, 1.0), type, D: rnd(230, 320) * (type.big || 1), wob: rnd(-8, 8) });
       }
     }
     function starGroup() {
-      const n = pickCount(), dir = Math.random() < .7 ? -1 : 1, ang = rnd(.38, .62);
-      const bx = rnd(.25, .95) * W, by = rnd(.02, .3) * H;
-      for (let i = 0; i < n; i++) stars.push({ x: bx + rnd(-90, 90), y: by + rnd(-30, 40), vx: dir * Math.cos(ang), vy: Math.sin(ang) + rnd(-.05, .05),
-        sp: rnd(520, 860), len: rnd(90, 170), life: rnd(.55, .95), age: -i * rnd(.08, .35), w: rnd(1.2, 2) });
+      // a group flies side by side, like a small meteor shower
+      const n = pickCount(), dir = Math.random() < .65 ? -1 : 1, ang = rnd(.35, .6);
+      const vx = dir * Math.cos(ang), vy = Math.sin(ang);
+      const bx = (dir < 0 ? rnd(.45, 1.0) : rnd(0, .55)) * W, by = rnd(.04, .42) * H;
+      for (let i = 0; i < n; i++) {
+        const off = (i - (n - 1) / 2) * rnd(34, 62);
+        stars.push({ x: bx - vy * off * dir + rnd(-12, 12), y: by + vx * off * dir + rnd(-10, 10), vx, vy: vy + rnd(-.03, .03),
+          sp: rnd(380, 560), len: rnd(150, 240), life: rnd(1.0, 1.4), age: -i * rnd(0, .14), w: rnd(1.8, 2.6) });
+      }
     }
     function frame(now) {
       raf = 0;
@@ -138,7 +145,7 @@
       const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; t += dt;
       g.clearRect(0, 0, W, H);
       if ((nextFw -= dt) <= 0) { show(); nextFw = rnd(2.4, 4.6); }
-      if ((nextStar -= dt) <= 0) { starGroup(); nextStar = rnd(2.8, 7); }
+      if ((nextStar -= dt) <= 0) { starGroup(); nextStar = rnd(2.5, 5); }
       g.globalCompositeOperation = "lighter";
       // shooting stars: bright head, long fading tail
       for (let i = stars.length - 1; i >= 0; i--) {
@@ -149,8 +156,8 @@
         const gr = g.createLinearGradient(hx, hy, tx, ty);
         gr.addColorStop(0, `rgba(255,255,255,${al})`); gr.addColorStop(.25, `rgba(215,195,255,${al * .6})`); gr.addColorStop(1, "rgba(160,120,255,0)");
         g.fillStyle = gr; g.beginPath(); g.moveTo(hx + nx, hy + ny); g.lineTo(tx, ty); g.lineTo(hx - nx, hy - ny); g.closePath(); g.fill();
-        const rg = g.createRadialGradient(hx, hy, 0, hx, hy, 7); rg.addColorStop(0, `rgba(255,255,255,${al})`); rg.addColorStop(1, "rgba(200,170,255,0)");
-        g.fillStyle = rg; g.fillRect(hx - 7, hy - 7, 14, 14);
+        const rg = g.createRadialGradient(hx, hy, 0, hx, hy, 11); rg.addColorStop(0, `rgba(255,255,255,${al})`); rg.addColorStop(.3, `rgba(235,220,255,${al * .7})`); rg.addColorStop(1, "rgba(200,170,255,0)");
+        g.fillStyle = rg; g.fillRect(hx - 11, hy - 11, 22, 22);
       }
       // rockets climb with a sparkling trail, then burst
       for (let i = rockets.length - 1; i >= 0; i--) {
@@ -167,64 +174,12 @@
         if (f >= b.type.f) { bursts.splice(i, 1); continue; }
         const sx = (f % FW_COLS) * FW_CELL, sy = Math.floor(f / FW_COLS) * FW_CELL;
         // drawn twice with additive light so the sparks glow as brightly as real ones against the sky
-        for (let k = 0; k < 2; k++) g.drawImage(b.type.img, sx, sy, FW_CELL, FW_CELL, b.x - b.D / 2, b.y - b.D / 2, b.D, b.D);
+        // (the first frames are the white-hot pop: kept soft so it reads as a flash, not a blob)
+        const reps = f < 5 ? 1 : 2; g.globalAlpha = f < 5 ? .22 + f * .14 : 1;
+        for (let k = 0; k < reps; k++) g.drawImage(b.type.img, sx, sy, FW_CELL, FW_CELL, b.x - b.D / 2, b.y - b.D / 2, b.D, b.D);
+        g.globalAlpha = 1;
       }
       g.globalCompositeOperation = "source-over";
-      raf = requestAnimationFrame(frame);
-    }
-    setInterval(() => { if (!raf && root.offsetParent && !document.hidden) raf = requestAnimationFrame(frame); }, 800);
-  }
-  // the Blender aurora, rendered as a seamless loop; phones that ask for less motion or data keep the still picture
-  function bgVideo() {
-    const saver = navigator.connection && navigator.connection.saveData;
-    if (reduce || saver) return "";
-    return `<video class="hzBgVid" muted loop playsinline autoplay preload="auto" poster="./assets/3d/race-aurora-2.webp?v=2" disablepictureinpicture>
-      <source src="./assets/3d/race-aurora.mp4?v=3" type="video/mp4"><source src="./assets/3d/race-aurora.webm?v=3" type="video/webm"></video>`;
-  }
-  // Fireworks over the left side of the sky, behind everything else. Small canvas, paused when the page is hidden.
-  function fireworks(cv, root) {
-    if (!cv) return;
-    const g = cv.getContext("2d"); let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return false;
-      if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); } return true; };
-    const PAL = [["#B794FF", "#FFFFFF"], ["#F0ABFC", "#FFFFFF"], ["#8B5CF6", "#C4B5FD"], ["#FFFFFF", "#C4B5FD"], ["#FF9AD5", "#B794FF"], ["#FFE6A8", "#FFFFFF"]];
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    const rockets = [], sparks = []; let next = 0.6, t = 0, last = 0, raf = 0;
-    function launch() {
-      const x = rnd(.12, .62) * W, ty = rnd(.28, .52) * H;
-      rockets.push({ x, y: H + 4, vx: rnd(-14, 14), vy: -Math.sqrt(2 * 260 * (H - ty)), ty, col: PAL[(Math.random() * PAL.length) | 0], kind: Math.random() });
-    }
-    function burst(r) {
-      const n = r.kind < .25 ? 52 : 80, ring = r.kind < .25, willow = r.kind > .82, sp = rnd(115, 165);
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.283 + rnd(-.05, .05), v = ring ? sp : sp * Math.sqrt(Math.random());
-        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: willow ? rnd(1.6, 2.2) : rnd(.9, 1.4), age: 0,
-          col: i % 3 ? r.col[0] : r.col[1], drag: willow ? 1.6 : 2.2, grav: willow ? 40 : 60, tw: Math.random() < .35 });
-      }
-      sparks.push({ x: r.x, y: r.y, flash: true, age: 0, life: .22 });
-    }
-    function frame(now) {
-      raf = 0;
-      if (!root.offsetParent || document.hidden || !size()) { last = 0; return; }
-      const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; t += dt;
-      // fade the old picture a little each frame: this leaves the glowing trails
-      g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = "lighter";
-      if ((next -= dt) <= 0) { launch(); next = rnd(1.4, 2.8); }
-      for (let i = rockets.length - 1; i >= 0; i--) {
-        const r = rockets[i]; r.vy += 260 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
-        g.fillStyle = "rgba(255,236,210,.9)"; g.fillRect(r.x - 1, r.y - 1, 2, 3);
-        if (r.vy >= -10 || r.y <= r.ty) { burst(r); rockets.splice(i, 1); }
-      }
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i]; p.age += dt; if (p.age >= p.life) { sparks.splice(i, 1); continue; }
-        const k = 1 - p.age / p.life;
-        if (p.flash) { const rg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 26); rg.addColorStop(0, `rgba(255,255,255,${.7 * k})`); rg.addColorStop(1, "rgba(180,140,255,0)");
-          g.fillStyle = rg; g.fillRect(p.x - 26, p.y - 26, 52, 52); continue; }
-        const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-        let a = k * k; if (p.tw && p.age > p.life * .5) a *= Math.random() < .5 ? .2 : 1;
-        g.globalAlpha = a; g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, 1.5 + k * .9, 0, 6.283); g.fill(); g.globalAlpha = 1;
-      }
       raf = requestAnimationFrame(frame);
     }
     setInterval(() => { if (!raf && root.offsetParent && !document.hidden) raf = requestAnimationFrame(frame); }, 800);
@@ -237,7 +192,7 @@
       root = document.createElement("div"); root.id = "hzRace";
       root.innerHTML = `
         <div class="hzRHero">
-          <div class="hzSky" aria-hidden="true">${bgVideo()}<i class="shim"></i><i class="stars"></i>${reduce ? "" : `<canvas class="hzFw"></canvas>`}</div>
+          <div class="hzSky" aria-hidden="true">${bgVideo()}<i class="shim"></i><i class="stars"></i></div>${reduce ? "" : `<canvas class="hzFw" aria-hidden="true"></canvas>`}
           <div class="hzRTitle"></div>
           <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0.00</span></div>
           <div class="hzRSub">goes to 1st place on the 1st</div>

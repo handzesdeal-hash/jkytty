@@ -244,5 +244,5 @@
 .hzRHero.vidOn .hzSky .shim{display:none;}
 .hzRHero.vidOn .hzCdBox,.hzRHero.vidOn .hzRLive{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:rgba(24,12,48,.62) !important;}
 /* Blender fireworks + shooting stars share one canvas over the sky */
-.hzSky .hzFw{position:absolute;left:0;top:0;width:100%;height:56%;pointer-events:none;}
-@media (prefers-reduced-motion: reduce){.hzSky .hzFw{display:none;}}
+.hzRHero>.hzFw{position:absolute;left:0;top:0;width:100%;height:58%;z-index:-1;pointer-events:none;}
+@media (prefers-reduced-motion: reduce){.hzRHero>.hzFw{display:none;}}
