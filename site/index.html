@@ -16579,9 +16579,31 @@ $("btnSignIn").onclick=async ()=>{
 $("btnForgot").onclick=async ()=>{
   if(!supabase) return;
   const email=$("inEmail").value.trim(); if(!email) return toast("Enter email");
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
-  if(error) toast(error.message); else toast("Reset email sent");
+  // the email link brings the player back here, where a "new password" box opens (see PASSWORD_RECOVERY below)
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/" });
+  if(error) toast(error.message); else toast("Reset email sent. Check your inbox (and spam) for the link.");
 };
+// Opened by the password-reset email link: choose a new password, saved with updateUser.
+function hzAskNewPassword(){
+  if(document.getElementById("hzNewPass")) return;
+  const w=document.createElement("div"); w.id="hzNewPass";
+  w.style.cssText="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(4,2,8,.75);padding:16px;";
+  w.innerHTML=`<div style="width:100%;max-width:360px;background:#160F24;border:1px solid rgba(200,175,255,.2);border-radius:14px;padding:20px;color:#fff;font-family:inherit">
+    <h4 style="margin:0 0 6px;font-size:18px">Choose a new password</h4>
+    <p style="margin:0 0 14px;color:#bcb1cf;font-size:13px">At least 6 characters.</p>
+    <input id="hzNP1" type="password" autocomplete="new-password" placeholder="New password" style="width:100%;margin-bottom:8px;padding:12px;border-radius:8px;border:1px solid rgba(200,175,255,.2);background:#07040d;color:#fff">
+    <input id="hzNP2" type="password" autocomplete="new-password" placeholder="Repeat new password" style="width:100%;margin-bottom:12px;padding:12px;border-radius:8px;border:1px solid rgba(200,175,255,.2);background:#07040d;color:#fff">
+    <button id="hzNPSave" class="btn purple" style="width:100%">Save new password</button></div>`;
+  document.body.appendChild(w);
+  w.querySelector("#hzNPSave").onclick=async ()=>{
+    const p1=w.querySelector("#hzNP1").value, p2=w.querySelector("#hzNP2").value;
+    if(p1.length<6) return toast("Password must be at least 6 characters");
+    if(p1!==p2) return toast("Passwords do not match");
+    const { error } = await supabase.auth.updateUser({ password:p1 });
+    if(error) return toast(error.message);
+    toast("Password changed. You are signed in."); w.remove();
+  };
+}
 $("btnSignUp").onclick=async ()=>{
   if(!supabase) return;
   const display_name=$("upName").value.trim();
@@ -17832,6 +17854,7 @@ if(supabase){
   session=data.session;
   if(session) await showApp(); else showAuth();
   supabase.auth.onAuthStateChange(async (_ev, newSession)=>{
+    if(_ev === "PASSWORD_RECOVERY") setTimeout(hzAskNewPassword, 300);
     session=newSession;
     if(session) await showApp(); else showAuth();
   });
