@@ -8157,13 +8157,13 @@ const HZ_HIST_MAX = 400;
 /* NOTE: clamp2() floors at 0 because it guards balances — never use it for
    profit maths here or losses silently become zero. */
 const hzR2 = (n)=> Math.round((Number(n)+Number.EPSILON)*100)/100;
-function hzRecord(game, stake, payout){
+function hzRecord(game, stake, payout, multBase){
   game = String(game||"");
   if(!HZ_GAMES[game]) return;
   stake = Number(stake)||0; payout = Number(payout)||0;
   const net = hzR2(payout - stake);
   // rare wins get announced in chat (see hzMaybeAnnounceWin for the thresholds)
-  try{ hzMaybeAnnounceWin(game, stake, payout); }catch(_){ }
+  try{ hzMaybeAnnounceWin(game, Number(multBase) > 0 ? Number(multBase) : stake, payout); }catch(_){ }
   // every wager feeds the shared rain pool
   try{ rainContribute(stake); }catch(_){ }
   const apply = (st)=>{
@@ -14769,8 +14769,8 @@ restoreMinesState();
   }
   /* one round in, one round out: stats, rain contribution and the big-win
      chat announce all key off the true stake and payout */
-  function settle(stake, payout){
-    try{ hzRecord("slots", stake, payout); }catch(_){ }
+  function settle(stake, payout, base){
+    try{ hzRecord("slots", stake, payout, base); }catch(_){ }
   }
 
   /* ---------------- presentation of one settled board ---------------- */
@@ -14954,9 +14954,12 @@ restoreMinesState();
       st.lastWin = payout;
       setWin(payout, payout > 0);
 
-      settle(cost, payout);
+      // Bonus hunt (ante) only raises the price of a spin, so the win multiplier is
+      // counted from the normal bet. Bought features still count from what they cost.
+      const xBase = (mode === "buy" || mode === "super") ? cost : bet;
+      settle(cost, payout, xBase);
       if(payout > 0){
-        await bigWin(payout, payout / cost);
+        await bigWin(payout, payout / xBase);
         await credit(payout);
       }else{
         syncBalance();
@@ -16260,7 +16263,7 @@ restoreMinesState();
   }
   /* one round in, one round out — stats, rain and the chat announce all key off
      the true stake and payout rather than the two halves of the transaction */
-  const settle=(stake,payout)=>{ try{ hzRecord("slots", stake, payout); }catch(_){ } };
+  const settle=(stake,payout,base)=>{ try{ hzRecord("slots", stake, payout, base); }catch(_){ } };
 
   function syncBalance(){
     try{ paintAutoMenu(); }catch(_){ }
@@ -16321,8 +16324,11 @@ restoreMinesState();
       if(totalX>MAX_WIN) totalX=MAX_WIN;
       const payout=Math.round(totalX*bet*100)/100;
       st.lastWin=payout; setWin(payout);
-      settle(cost, payout);
-      if(payout>0){ await bigWin(payout, payout/cost); await credit(payout); }
+      // Bonushunt / Rainbow spins only raise the price of a spin: the win multiplier is
+      // counted from the normal bet. Bought bonuses still count from what they cost.
+      const xBase=(mode==="luck"||mode==="glitter") ? cost : bet;
+      settle(cost, payout, xBase);
+      if(payout>0){ await bigWin(payout, payout/xBase); await credit(payout); }
       else syncBalance();
     } finally {
       st.busy=false;
