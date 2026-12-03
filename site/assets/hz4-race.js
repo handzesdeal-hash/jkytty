@@ -100,45 +100,52 @@
     return `<video class="hzBgVid" muted loop playsinline autoplay preload="auto" poster="./assets/3d/race-aurora-2.webp?v=2" disablepictureinpicture>
       <source src="./assets/3d/race-aurora.mp4?v=3" type="video/mp4"><source src="./assets/3d/race-aurora.webm?v=3" type="video/webm"></video>`;
   }
-  // Sky show: Blender-rendered firework bursts (sprite sheets) on the left, and shooting stars across the sky.
-  // Both come 1, 2 or 3 at a time at random spots. One small canvas, paused when the page is hidden.
-  const FW = [{ n: "peony", f: 40 }, { n: "chrys", f: 44 }, { n: "willow", f: 48, big: 1.15 }, { n: "ring", f: 36 }, { n: "palm", f: 44 }];
-  const FW_CELL = 320, FW_COLS = 8;
+  // Sky show: Blender-rendered firework bursts and Blender shooting stars, drawn on one canvas over the sky.
+  // Both come 1, 2 or 3 at a time, a split second apart, at random spots. Paused when the page is hidden.
+  const FW = [{ n: "peony", f: 40 }, { n: "chrys", f: 44 }, { n: "willow", f: 48, big: 1.12 }, { n: "ring", f: 36 }, { n: "palm", f: 44 }];
+  const FW_CELL = 320, FW_COLS = 8, FW_FPS = 24;
+  const MET_W = 512, MET_H = 64, MET_N = 6;
   function fireworks(cv, root) {
     if (!cv) return;
     const g = cv.getContext("2d"); let W = 0, H = 0; const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return false;
       if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); } return true; };
-    // sheets load after the page is up, so they never slow the first paint
-    // 3 of the 5 kinds per visit: keeps the download and phone memory small, and every visit looks a bit different
+    // sheets load after the page is up, so they never slow the first paint;
+    // 3 of the 5 kinds per visit keeps the download and phone memory small, and every visit looks a bit different
     const pick = FW.slice().sort(() => Math.random() - .5).slice(0, 3);
-    setTimeout(() => pick.forEach((t) => { const im = new Image(); im.decoding = "async"; im.onload = () => { t.img = im; }; im.src = `./assets/3d/fw-${t.n}.webp?v=2`; }), 1500);
+    let met = null;
+    setTimeout(() => {
+      pick.forEach((t) => { const im = new Image(); im.decoding = "async"; im.onload = () => { t.img = im; }; im.src = `./assets/3d/fw-${t.n}.webp?v=2`; });
+      const m = new Image(); m.decoding = "async"; m.onload = () => { met = m; }; m.src = "./assets/3d/meteor.webp?v=1";
+    }, 1200);
     const rnd = (a, b) => a + Math.random() * (b - a);
-    // how many go off together: 1, 2 or 3, with doubles and triples as common as singles
     const pickCount = () => { const r = Math.random(); return r < .3 ? 1 : r < .7 ? 2 : 3; };
     const rockets = [], bursts = [], stars = [];
     if (location.search.includes("fwdebug")) window.__hzFw = { rockets, bursts, stars };
-    let nextFw = 1.8, nextStar = 1.0, t = 0, last = 0, raf = 0;
+    let nextFw = 1.6, nextStar = 1.0, t = 0, last = 0, raf = 0;
     function show() {
       const ready = FW.filter((x) => x.img); if (!ready.length) return;
-      const n = pickCount(), used = [];
+      const n = pickCount(), used = []; let at = t;
       for (let i = 0; i < n; i++) {
         let x, tries = 0;
-        do { x = rnd(.05, .42) * W; tries++; } while (used.some((u) => Math.abs(u - x) < W * .13) && tries < 8);
+        do { x = rnd(.1, .9) * W; tries++; } while (used.some((u) => Math.abs(u - x) < W * .2) && tries < 10);
         used.push(x);
-        const type = ready[(Math.random() * ready.length) | 0], ty = rnd(.2, .5) * H;
-        rockets.push({ x, y: H + 6, x0: x, ty, at: t + i * rnd(0, .12), dur: rnd(.8, 1.0), type, D: rnd(165, 230) * (type.big || 1), wob: rnd(-8, 8) });
+        const type = ready[(Math.random() * ready.length) | 0];
+        // like a real show: the next shell leaves the tube a beat after the last one
+        rockets.push({ x, y: H + 6, x0: x, ty: rnd(.18, .5) * H, at, dur: rnd(.75, 1.05), type, D: rnd(118, 162) * (type.big || 1), wob: rnd(-8, 8) });
+        at += rnd(.18, .55);
       }
     }
     function starGroup() {
-      // a group flies side by side, like a small meteor shower
-      const n = pickCount(), dir = Math.random() < .65 ? -1 : 1, ang = rnd(.35, .6);
+      const n = pickCount(), dir = Math.random() < .65 ? -1 : 1, ang = rnd(.32, .58);
       const vx = dir * Math.cos(ang), vy = Math.sin(ang);
-      const bx = (dir < 0 ? rnd(.45, 1.0) : rnd(0, .55)) * W, by = rnd(.04, .42) * H;
+      const bx = (dir < 0 ? rnd(.4, 1.0) : rnd(0, .6)) * W, by = rnd(.03, .4) * H;
+      let delay = 0;
       for (let i = 0; i < n; i++) {
-        const off = (i - (n - 1) / 2) * rnd(34, 62);
-        stars.push({ x: bx - vy * off * dir + rnd(-12, 12), y: by + vx * off * dir + rnd(-10, 10), vx, vy: vy + rnd(-.03, .03),
-          sp: rnd(380, 560), len: rnd(150, 240), life: rnd(1.0, 1.4), age: -i * rnd(0, .14), w: rnd(1.8, 2.6) });
+        const off = (i - (n - 1) / 2) * rnd(30, 55);
+        stars.push({ x: bx - vy * off * dir + rnd(-14, 14), y: by + vx * off * dir + rnd(-10, 10), vx, vy: vy + rnd(-.03, .03),
+          sp: rnd(300, 440), len: rnd(70, 115), life: rnd(.9, 1.3), age: -delay, v: (Math.random() * MET_N) | 0 });
+        delay += rnd(.12, .5);
       }
     }
     function frame(now) {
@@ -146,38 +153,44 @@
       if (!root.offsetParent || document.hidden || !size()) { last = 0; return; }
       const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; t += dt;
       g.clearRect(0, 0, W, H);
-      if ((nextFw -= dt) <= 0) { show(); nextFw = rnd(2.4, 4.6); }
-      if ((nextStar -= dt) <= 0) { starGroup(); nextStar = rnd(2.5, 5); }
+      if ((nextFw -= dt) <= 0) { show(); nextFw = rnd(2.6, 4.8); }
+      if (met && (nextStar -= dt) <= 0) { starGroup(); nextStar = rnd(2.4, 5); }
       g.globalCompositeOperation = "lighter";
-      // shooting stars: bright head, long fading tail
+      // shooting stars: the Blender streak, turned to its direction, fading in and out as it crosses
       for (let i = stars.length - 1; i >= 0; i--) {
         const s = stars[i]; s.age += dt; if (s.age < 0) continue; if (s.age > s.life) { stars.splice(i, 1); continue; }
-        const k = s.age / s.life, al = Math.min(1, k * 6) * (1 - k) ** .6;
-        const hx = s.x + s.vx * s.sp * s.age, hy = s.y + s.vy * s.sp * s.age, L = s.len * Math.min(1, k * 3);
-        const tx = hx - s.vx * L, ty = hy - s.vy * L, nx = -s.vy * s.w, ny = s.vx * s.w;
-        const gr = g.createLinearGradient(hx, hy, tx, ty);
-        gr.addColorStop(0, `rgba(255,255,255,${al})`); gr.addColorStop(.25, `rgba(215,195,255,${al * .6})`); gr.addColorStop(1, "rgba(160,120,255,0)");
-        g.fillStyle = gr; g.beginPath(); g.moveTo(hx + nx, hy + ny); g.lineTo(tx, ty); g.lineTo(hx - nx, hy - ny); g.closePath(); g.fill();
-        const rg = g.createRadialGradient(hx, hy, 0, hx, hy, 11); rg.addColorStop(0, `rgba(255,255,255,${al})`); rg.addColorStop(.3, `rgba(235,220,255,${al * .7})`); rg.addColorStop(1, "rgba(200,170,255,0)");
-        g.fillStyle = rg; g.fillRect(hx - 11, hy - 11, 22, 22);
+        const k = s.age / s.life, al = Math.min(1, k * 5) * Math.min(1, (1 - k) * 2.5);
+        const hx = s.x + s.vx * s.sp * s.age, hy = s.y + s.vy * s.sp * s.age, L = s.len * (0.35 + 0.65 * Math.min(1, k * 3));
+        g.save(); g.globalAlpha = al; g.translate(hx, hy); g.rotate(Math.atan2(s.vy, s.vx));
+        const vv = (s.v + ((s.age * 14) | 0)) % MET_N;            // swap variants so the fragments twinkle
+        g.drawImage(met, 0, vv * MET_H, MET_W, MET_H, -L * (MET_W - 20) / MET_W, -L * MET_H / MET_W, L, L * MET_H / MET_W);
+        g.restore();
       }
       // rockets climb with a sparkling trail, then burst
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i], k = (t - r.at) / r.dur; if (k < 0) continue;
         if (k >= 1) { bursts.push({ x: r.x, y: r.ty, type: r.type, D: r.D, t0: t }); rockets.splice(i, 1); continue; }
         const e = 1 - (1 - k) ** 2.2, y = r.y + (r.ty - r.y) * e, x = r.x0 + r.wob * k;
-        const gr = g.createLinearGradient(x, y, x - r.wob * .2, y + 46);
-        gr.addColorStop(0, "rgba(255,240,220,.95)"); gr.addColorStop(1, "rgba(255,190,140,0)");
-        g.strokeStyle = gr; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x - r.wob * .2, y + 46); g.stroke();
-        if (Math.random() < .6) { g.fillStyle = "rgba(255,225,190,.8)"; g.fillRect(x + rnd(-3, 3), y + rnd(8, 40), 1.4, 1.4); }
+        const gr = g.createLinearGradient(x, y, x - r.wob * .2, y + 40);
+        gr.addColorStop(0, "rgba(255,240,220,.9)"); gr.addColorStop(1, "rgba(255,190,140,0)");
+        g.strokeStyle = gr; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - r.wob * .2, y + 40); g.stroke();
+        if (Math.random() < .6) { g.fillStyle = "rgba(255,225,190,.75)"; g.fillRect(x + rnd(-3, 3), y + rnd(8, 34), 1.3, 1.3); }
       }
+      // bursts: blend between neighbouring Blender frames so the 24 fps render plays smoothly at any refresh rate,
+      // and fade the last quarter all the way to nothing
       for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i], f = Math.floor((t - b.t0) * 24);
-        if (f >= b.type.f) { bursts.splice(i, 1); continue; }
-        const sx = (f % FW_COLS) * FW_CELL, sy = Math.floor(f / FW_COLS) * FW_CELL;
-        // (the first frames are the white-hot pop: kept soft so it reads as a flash, not a blob)
-        g.globalAlpha = f < 5 ? .3 + f * .14 : 1;
-        g.drawImage(b.type.img, sx, sy, FW_CELL, FW_CELL, b.x - b.D / 2, b.y - b.D / 2, b.D, b.D);
+        const b = bursts[i], ft = (t - b.t0) * FW_FPS, n = b.type.f;
+        if (ft >= n - 1) { bursts.splice(i, 1); continue; }
+        const f0 = Math.floor(ft), fr = ft - f0;
+        const pop = ft < 5 ? .3 + ft * .14 : 1;
+        const tail = Math.min(1, Math.max(0, (n - 1 - ft) / (n * .28)));
+        const env = pop * tail * tail;
+        const x = b.x - b.D / 2, y = b.y - b.D / 2;
+        for (const [fi, wgt] of [[f0, 1 - fr], [f0 + 1, fr]]) {
+          if (wgt <= .01) continue;
+          g.globalAlpha = env * wgt;
+          g.drawImage(b.type.img, (fi % FW_COLS) * FW_CELL, Math.floor(fi / FW_COLS) * FW_CELL, FW_CELL, FW_CELL, x, y, b.D, b.D);
+        }
         g.globalAlpha = 1;
       }
       g.globalCompositeOperation = "source-over";
