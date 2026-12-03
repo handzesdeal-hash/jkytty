@@ -38,11 +38,11 @@
   /* ---------- live strip: each win as a card with the game's picture ---------- */
   const THUMB = { dice: "games/dice/tile.jpg", mines: "games/mines/tile.jpg", plinko: "assets/plinko-tile.jpg", blackjack: "assets/blackjack-tile.jpg", roulette: "assets/roulette-tile.jpg", slots: "assets/le-voleur-bg.jpg", "le voleur": "assets/le-voleur-bg.jpg" };
   function winCards() {
-    document.querySelectorAll("#lxTickerTrack .lxWin:not(.hzCard)").forEach((w) => {
+    document.querySelectorAll("#lxTickerTrack .lxWin:not(.hzCard):not([data-w])").forEach((w) => {
       w.classList.add("hzCard");
       const txt = (w.textContent || "").toLowerCase();
       const key = Object.keys(THUMB).find((k) => txt.includes(k));
-      if (key) w.insertAdjacentHTML("afterbegin", `<img class="hzWinThumb" src="./${THUMB[key]}" alt="" loading="lazy">`);
+      if (key && !w.querySelector(".lxWinAva")) w.insertAdjacentHTML("afterbegin", `<img class="hzWinThumb" src="./${THUMB[key]}" alt="" loading="lazy">`);
     });
   }
 

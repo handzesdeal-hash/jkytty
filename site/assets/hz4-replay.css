@@ -1,0 +1,47 @@
+/* LIVE WINS — player picture on each win + the replay card. */
+.lxWinAva{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:inline-grid;place-items:center;box-shadow:0 0 0 2px rgba(253,185,39,.55);}
+.lxWinAva::before{content:attr(data-l);font:800 13px var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);}
+#lxTickerTrack .lxWin[data-w]{cursor:pointer;padding:5px 10px 5px 5px !important;}
+#lxTickerTrack .lxWin[data-w]:active{transform:scale(.97);}
+.lxPlay{width:18px;height:18px;flex:0 0 18px;border-radius:50%;background:rgba(253,185,39,.16);position:relative;margin-left:2px;}
+.lxPlay::after{content:"";position:absolute;left:7px;top:5px;border:4px solid transparent;border-left:6px solid #FFD45A;border-right:0;}
+.lxWinRow{cursor:pointer;}
+.lxWinRow:active td{background:rgba(255,255,255,.04);}
+.lxWinWho{display:inline-flex;align-items:center;gap:8px;}
+.lxWinWho .lxWinAva{width:24px;height:24px;flex-basis:24px;}
+.lxWinWho .lxWinAva::before{font-size:11px;}
+
+/* replay card */
+#hzReplay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(6,3,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .2s ease;}
+#hzReplay.open{opacity:1;pointer-events:auto;}
+.hzRp{width:min(400px,100%);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#1A1130,#100A1E);border:1px solid rgba(200,175,255,.14);
+  transform:translateY(12px) scale(.97);transition:transform .25s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 30px 60px -20px #000;}
+#hzReplay.open .hzRp{transform:none;}
+.hzRpArt{position:relative;height:150px;background:#24173f center/cover no-repeat;}
+.hzRpArt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,10,30,0) 30%,#100A1E);}
+.hzRpX{all:unset;position:absolute;top:10px;right:10px;z-index:2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:rgba(0,0,0,.45);color:#fff;font-size:15px;}
+.hzRpTag{position:absolute;left:12px;top:12px;z-index:2;padding:4px 9px;border-radius:999px;font:700 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#FFD45A;background:rgba(0,0,0,.5);}
+.hzRpWho{position:relative;z-index:2;display:flex;align-items:center;gap:12px;margin:-34px 16px 0;}
+.hzRpWho .lxWinAva{width:60px;height:60px;flex-basis:60px;box-shadow:0 0 0 3px #100A1E,0 0 0 5px #FDB927;}
+.hzRpWho .lxWinAva::before{font-size:24px;}
+.hzRpWho b{display:block;font:800 17px var(--sans);color:#fff;margin-top:22px;}
+.hzRpWho span.s{display:block;font:600 12px var(--sans);color:#a998d6;}
+.hzRpStage{margin:16px;padding:16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(200,175,255,.09);text-align:center;}
+.hzRpMult{font:900 46px/1 var(--mono,ui-monospace),monospace;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.hzRpMult.done{color:#FFD45A;animation:hzRpPop .4s cubic-bezier(.2,.9,.3,1.4);}
+.hzRpBar{height:6px;border-radius:6px;margin:12px 0 10px;background:rgba(255,255,255,.08);overflow:hidden;}
+.hzRpBar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#8B5CF6,#FDB927);}
+.hzRpRow{display:flex;justify-content:space-between;font:600 13px var(--sans);color:#b9a8e6;}
+.hzRpRow b{font:800 15px var(--mono,ui-monospace),monospace;color:#fff;}
+.hzRpRow b.win{color:#4ADE80;}
+.hzRpDice{display:flex;justify-content:center;gap:10px;margin-bottom:12px;}
+.hzRpDie{width:46px;height:46px;border-radius:10px;background:#fff;display:grid;place-items:center;font:900 22px var(--sans);color:#2a1a4a;box-shadow:inset 0 -4px 0 #d6cdee;}
+.hzRpRoll .hzRpDie{animation:hzRpShake .5s linear infinite;}
+.hzRpBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 16px;}
+.hzRpBtns button{height:42px !important;min-height:0 !important;}
+.hzRpNote{margin:-6px 16px 14px;font:500 11px var(--sans);color:#7f71a8;text-align:center;}
+@keyframes hzRpPop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes hzRpShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) translateY(-3px)}75%{transform:rotate(12deg) translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.hzRpRoll .hzRpDie,.hzRpMult.done{animation:none;}}

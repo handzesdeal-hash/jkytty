@@ -138,27 +138,42 @@
 
   // big wins come from the chat's win announcements: "🏆 NAME hit 12.34× on GAME and won 56.78!"
   const RX = /^\S*\s*(.+?) hit ([\d.,]+)× on (.+?) and won ([\d.,]+)/;
-  const parseWin = (r) => { const m = RX.exec(r.text || ""); return m ? { name: m[1], mult: m[2], game: m[3], won: m[4], at: r.created_at } : null; };
+  const parseWin = (r) => { const m = RX.exec(r.text || ""); return m ? { name: m[1], mult: m[2], game: m[3], won: m[4], at: r.created_at, uid: r.user_id } : null; };
   let wins = [];
+  // each winner's picture, looked up once by their account id (read only)
+  const AVA = { p1: "radial-gradient(circle at 30% 30%,#BECCFF,#506EF0)", p2: "radial-gradient(circle at 30% 30%,#FB7185,#EF4444)", p3: "radial-gradient(circle at 30% 30%,#93C5FD,#2563EB)", p4: "radial-gradient(circle at 30% 30%,#86EFAC,#22C55E)", p5: "radial-gradient(circle at 30% 30%,#FDE68A,#F59E0B)" };
+  const pics = {};
+  const isPhoto = (w) => /^https?:|^data:/.test(pics[w.uid] || "");
+  const letter = (w) => isPhoto(w) ? "" : esc((w.name || "?")[0].toUpperCase());
+  const picStyle = (w) => { const a = pics[w.uid]; if (a && /^https?:|^data:/.test(a)) return `background:url('${esc(a)}') center/cover no-repeat`; return `background:${AVA[a] || AVA.p1}`; };
+  const avaHTML = (w) => `<span class="lxWinAva" style="${picStyle(w)}" data-l="${letter(w)}"></span>`;
+  async function loadPics() {
+    const ids = [...new Set(wins.map((w) => w.uid).filter((id) => id && !(id in pics)))]; if (!ids.length) return;
+    try { const { data } = await sb().from("profiles").select("id,avatar_url").in("id", ids); (data || []).forEach((p) => { pics[p.id] = p.avatar_url || "p1"; }); ids.forEach((id) => { if (!(id in pics)) pics[id] = ""; }); } catch (_) { }
+  }
+  const openReplay = (k) => { const w = wins[k]; if (w && window.hzReplay) window.hzReplay({ ...w, avaStyle: picStyle(w), avaLetter: isPhoto(w) ? "" : (w.name || "?")[0].toUpperCase() }); };
   const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 6e4)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
   function renderWins(newOne) {
     const body = $("#lxWinsBody"), track = $("#lxTickerTrack"), tick = $("#lxTicker");
-    if (body) body.innerHTML = wins.length ? wins.slice(0, 8).map((w, k) => `<tr class="${newOne && k === 0 ? "is-new" : ""}"><td>${esc(w.name)}</td><td>${esc(w.game)}</td><td class="t">${ago(w.at)}</td><td class="r m">${esc(w.mult)}×</td><td class="r p">+${esc(w.won)}</td></tr>`).join("")
+    if (body) body.innerHTML = wins.length ? wins.slice(0, 8).map((w, k) => `<tr class="lxWinRow ${newOne && k === 0 ? "is-new" : ""}" data-w="${k}" tabindex="0" role="button" aria-label="Watch replay"><td><span class="lxWinWho">${avaHTML(w)}${esc(w.name)}</span></td><td>${esc(w.game)}</td><td class="t">${ago(w.at)}</td><td class="r m">${esc(w.mult)}×</td><td class="r p">+${esc(w.won)}</td></tr>`).join("")
       : `<tr><td colspan="5" class="lxEmpty">No big wins yet. Hit 10× or more to be the first.</td></tr>`;
     if (track && tick) {
       if (!wins.length) { tick.classList.add("is-empty"); return; }
       tick.classList.remove("is-empty");
-      const items = wins.slice(0, 14).map((w) => `<span class="lxWin"><b>${esc(w.name)}</b>${esc(w.game)} <span class="m">${esc(w.mult)}×</span><span class="p">+${esc(w.won)}</span></span>`).join("");
+      const items = wins.slice(0, 14).map((w, k) => `<span class="lxWin hzCard" data-w="${k}" role="button" tabindex="0" aria-label="Watch ${esc(w.name)}'s win">${avaHTML(w)}<b>${esc(w.name)}</b>${esc(w.game)} <span class="m">${esc(w.mult)}×</span><span class="p">+${esc(w.won)}</span><i class="lxPlay" aria-hidden="true"></i></span>`).join("");
       track.innerHTML = items + items; // doubled for a seamless loop
       tick.style.setProperty("--lxT", Math.max(20, Math.min(14, wins.length) * 5) + "s");
     }
   }
   async function loadWins() {
     try {
-      const { data } = await sb().from("chat_messages").select("text,created_at").eq("kind", "win").order("created_at", { ascending: false }).limit(20);
-      wins = (data || []).map(parseWin).filter(Boolean); renderWins(false);
+      const { data } = await sb().from("chat_messages").select("text,created_at,user_id").eq("kind", "win").order("created_at", { ascending: false }).limit(20);
+      wins = (data || []).map(parseWin).filter(Boolean); renderWins(false); await loadPics(); renderWins(false);
+      const onPick = (e) => { const el = e.target.closest("[data-w]"); if (el) openReplay(+el.dataset.w); };
+      const onKey = (e) => { if (e.key === "Enter" || e.key === " ") { const el = e.target.closest("[data-w]"); if (el) { e.preventDefault(); openReplay(+el.dataset.w); } } };
+      [$("#lxTickerTrack"), $("#lxWinsBody")].forEach((n) => { if (n) { n.addEventListener("click", onPick); n.addEventListener("keydown", onKey); } });
       sb().channel("hz4-wins").on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: "kind=eq.win" }, (p) => {
-        const w = parseWin(p.new || {}); if (!w) return; wins.unshift(w); wins = wins.slice(0, 20); renderWins(true);
+        const w = parseWin(p.new || {}); if (!w) return; wins.unshift(w); wins = wins.slice(0, 20); renderWins(true); loadPics().then(() => renderWins(false));
       }).subscribe();
     } catch (_) { renderWins(false); }
   }
