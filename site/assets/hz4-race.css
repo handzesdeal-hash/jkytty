@@ -17,7 +17,7 @@
 /* ---------- hero: full width on phones, the Blender sky behind ---------- */
 .hzRHero{position:relative;overflow:hidden;isolation:isolate;text-align:center;padding:26px 12px 0;
   margin:-14px -12px 0;border-radius:0;
-  background:#07040F url("3d/race-aurora-2.webp") center top/cover no-repeat;}
+  background:#07040F url("3d/race-aurora-2.webp?v=2") center top/cover no-repeat;}
 /* fade into the page at the bottom, a touch of shade at the top for the title */
 .hzRHero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(7,4,15,.55) 0%,rgba(7,4,15,0) 22%,rgba(7,4,15,0) 70%,rgba(7,4,15,.85) 92%,#07040F 100%);}
@@ -149,7 +149,7 @@
 /* ---------- home race card ---------- */
 .hzRaceCard #lxPodium{display:none !important;}
 .hzRaceCard{position:relative;overflow:hidden;isolation:isolate;
-  background:linear-gradient(180deg,rgba(10,6,20,.35),rgba(10,6,20,.15) 40%,rgba(10,6,20,.9) 100%),#0A0614 url("3d/race-aurora-2.webp") center 18%/cover no-repeat !important;
+  background:linear-gradient(180deg,rgba(10,6,20,.35),rgba(10,6,20,.15) 40%,rgba(10,6,20,.9) 100%),#0A0614 url("3d/race-aurora-2.webp?v=2") center 18%/cover no-repeat !important;
   border:1px solid rgba(190,160,255,.2) !important;}
 .hzHomePod{margin-top:14px;}
 .hzPod.compact{gap:7px;}
@@ -243,16 +243,6 @@
 /* while the aurora video plays, drop the costly blur layers over it so the loop stays smooth */
 .hzRHero.vidOn .hzSky .shim{display:none;}
 .hzRHero.vidOn .hzCdBox,.hzRHero.vidOn .hzRLive{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:rgba(24,12,48,.62) !important;}
-/* fireworks: left part of the sky */
-.hzSky .hzFw{position:absolute;left:0;top:0;width:62%;height:52%;pointer-events:none;}
-/* shooting stars: a bright head with a fading tail, now and then */
-.hzSky .shoot{position:absolute;width:120px;height:1.6px;border-radius:2px;opacity:0;pointer-events:none;
-  background:linear-gradient(90deg,#fff 0%,rgba(225,205,255,.7) 25%,rgba(190,160,255,0) 100%);
-  animation:hzShoot var(--t) linear var(--d) infinite;}
-.hzSky .shoot::before{content:"";position:absolute;left:-2px;top:-1.6px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(220,200,255,.9);}
-@keyframes hzShoot{
-  0%{opacity:0;transform:translate3d(0,0,0) rotate(-31deg);}
-  1.5%{opacity:1;}
-  9%{opacity:0;transform:translate3d(-260px,156px,0) rotate(-31deg);}
-  100%{opacity:0;transform:translate3d(-260px,156px,0) rotate(-31deg);}}
-@media (prefers-reduced-motion: reduce){.hzSky .shoot,.hzSky .hzFw{display:none;}}
+/* Blender fireworks + shooting stars share one canvas over the sky */
+.hzSky .hzFw{position:absolute;left:0;top:0;width:100%;height:56%;pointer-events:none;}
+@media (prefers-reduced-motion: reduce){.hzSky .hzFw{display:none;}}
