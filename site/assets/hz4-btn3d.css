@@ -129,7 +129,7 @@
 #app .lxCta{
   background:linear-gradient(180deg,#9A6BFF 0%,#7C4BEB 55%,#6633D6 100%) !important;color:#FFC93C !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 2px 0 rgba(253,185,39,.55),0 4px 0 #3E1F7A,0 12px 22px -8px rgba(139,92,246,.75) !important;}
-#app .lxCta svg{fill:#FDB927 !important;stroke:#FDB927 !important;filter:drop-shadow(0 2px 0 #7A5205);}
+#app .lxCta svg{fill:#FDB927 !important;stroke:#FDB927 !important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));}
 /* selected tab: purple, gold label, gold outline */
 :is(#app,.overlay,#hzMenu) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.catPill.active,.lxFilter.active,.diceTab.active,.tradingTab.active,.txTab.active,.stTab.active,.chartTypeBtn.active,.hzMenuGrid button.on,.casesFilterBtn.active,.sbSeg .active){
   background:linear-gradient(180deg,#8A5CF5,#6A3AD8) !important;color:#FFC93C !important;
@@ -139,7 +139,7 @@
 :is(#app,.overlay) button:not(.rouChipBtn):not(.rt3Spot):not(.lxDot):not(.navBtn):not(.lxSlide):not(.gTile):not(.hzNoSkin):not(.profileBtn):is(.bjBtn.green,.bjBtn.red,#bjHitBtnM,#bjStandBtnM){color:#fff !important;text-shadow:0 1px 0 rgba(0,0,0,.4) !important;}
 /* icons on buttons turn gold */
 :is(#app,.overlay,#hzMenu) button .hzIc,:is(#app,.overlay,#hzMenu) button .hzIcT,#walletBtn .hzIc,.lxFilter .hzIcT{
-  filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.2) drop-shadow(0 2px 0 #7A5205) !important;}
+  filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.2) drop-shadow(0 2px 3px rgba(0,0,0,.55)) !important;}
 :is(#app,.overlay) button svg{color:#FDB927;}
 /* the joined amount controls read gold too */
 #app :is(.rt3 .rouBetRow button,#view-blackjack .bjBetRow>div:first-child .bjBtn){color:#FDB927 !important;text-shadow:0 1px 0 #7A5205 !important;}
@@ -155,10 +155,10 @@
 #app .hzTabs button.on,#app :is(.rt3 .rouBetRow button,#view-blackjack .bjBetRow>div:first-child .bjBtn){color:#EFE7FF !important;text-shadow:0 1px 0 #4B2496 !important;}
 #app .lxCta svg{fill:#FDB927 !important;stroke:#FDB927 !important;}
 /* every 3D icon in gold: section titles, filters, menu tiles, footer, wallet */
-.hzIc,.hzIcT{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.2) drop-shadow(0 2px 0 #7A5205) !important;}
+.hzIc,.hzIcT{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.2) drop-shadow(0 2px 3px rgba(0,0,0,.55)) !important;}
 /* bottom bar: gold icons and gold labels */
 #hzBar button,#hzBar button span{color:#FDB927 !important;}
-#hzBar button .hzIc{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.2) drop-shadow(0 2px 0 #7A5205) !important;}
+#hzBar button .hzIc{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.2) drop-shadow(0 2px 3px rgba(0,0,0,.55)) !important;}
 #hzBar button:not(.on){opacity:.85;}
 #hzBar button.on span{text-shadow:0 0 10px rgba(253,185,39,.5);}
 #hzBar button.on::before{background:rgba(253,185,39,.16) !important;box-shadow:0 0 18px rgba(253,185,39,.25) !important;}
