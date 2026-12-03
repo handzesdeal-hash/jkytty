@@ -55,8 +55,20 @@
   function fillMenu() {
     const grid = $("#hzMenu .hzMenuGrid");
     const btns = [...document.querySelectorAll(".mobileNav .navBtn[data-view]")].filter((b) => getComputedStyle(b).display !== "none");
-    grid.innerHTML = btns.map((b) => `<button type="button" data-v="${b.dataset.view}" class="${b.dataset.view === view() ? "on" : ""}">${HAS3.has(b.dataset.view) ? img3(b.dataset.view) : ""}<span>${b.textContent.trim()}</span></button>`).join("");
-    grid.querySelectorAll("button").forEach((x) => x.addEventListener("click", () => { closeMenu(); nav(x.dataset.v); }));
+    const GROUPS = [["Games", ["home", "games", "dice", "mines", "plinko", "blackjack", "roulette", "slots", "sports"]], ["Rewards", ["case", "cases", "leaderboard"]], ["More", null]];
+    const used = new Set();
+    const tile = (b) => `<button type="button" data-v="${b.dataset.view}" class="${b.dataset.view === view() ? "on" : ""}">${HAS3.has(b.dataset.view) ? img3(b.dataset.view) : ""}<span>${b.textContent.trim()}</span></button>`;
+    let html = "";
+    for (const [title, views] of GROUPS) {
+      const list = btns.filter((b) => (views ? views.includes(b.dataset.view) : !used.has(b.dataset.view)));
+      list.forEach((b) => used.add(b.dataset.view));
+      if (list.length) html += `<div class="hzMenuGroup"><h5>${title}</h5><div class="hzMenuGrid">${list.map(tile).join("")}</div></div>`;
+    }
+    if (document.getElementById("signOutBtn")) html += `<button type="button" class="hzMenuSignout" data-out="1">Sign out</button>`;
+    grid.outerHTML = `<div class="hzMenuGrid hzMenuGroups">${html}</div>`;
+    const root = $("#hzMenu .hzMenuGroups");
+    root.querySelectorAll("button[data-v]").forEach((x) => x.addEventListener("click", () => { closeMenu(); nav(x.dataset.v); }));
+    const out = root.querySelector("[data-out]"); if (out) out.addEventListener("click", () => { closeMenu(); document.getElementById("signOutBtn").click(); });
   }
   function toggleMenu() { buildMenu(); if (document.body.classList.contains("hzMenuOpen")) closeMenu(); else { fillMenu(); document.body.classList.add("hzMenuOpen"); mark(); } }
   function closeMenu() { document.body.classList.remove("hzMenuOpen"); mark(); }

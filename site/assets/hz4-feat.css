@@ -1,0 +1,65 @@
+/* =====================================================================
+   FEATURES — race countdown + big prize, win cards, initials avatars,
+   profile menu, grouped phone menu.
+   ===================================================================== */
+
+/* countdown boxes */
+.hzCd{display:flex;gap:6px;}
+.hzCdBox{min-width:52px;padding:7px 6px 6px;border-radius:9px;text-align:center;background:rgba(10,6,20,.55);border:1px solid rgba(200,175,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+.hzCdBox b{display:block;font:800 20px/1 var(--mono,ui-monospace),monospace;color:#fff;letter-spacing:.02em;}
+.hzCdBox span{display:block;margin-top:4px;font:600 9px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);}
+
+/* race page: the prize big, then the countdown */
+.hzPrize{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:10px;}
+.hzPrizeLbl{font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#c9b8ff;}
+.hzPrizeAmt{display:flex;align-items:center;gap:8px;font:900 54px/1 var(--sans);letter-spacing:-.03em;color:#fff;
+  text-shadow:0 2px 0 #6d3fe0,0 4px 0 #3b1688,0 14px 30px rgba(139,92,246,.6);margin-bottom:6px;}
+.hzGem{width:34px;height:34px;display:inline-block;background:url("3d/ic-case.webp") center/contain no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));}
+.hzGem{background:none;width:30px;height:30px;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);background-image:linear-gradient(160deg,#cfe6ff,#5aa2ff 45%,#2b5fd8);}
+
+/* home race card: a slim countdown row under the title */
+.hzCdRow{display:flex;align-items:center;gap:10px;margin:-2px 0 6px;}
+.hzCdRow>span{font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);}
+.hzCdRow .hzCdBox{min-width:44px;padding:5px 4px;}
+.hzCdRow .hzCdBox b{font-size:16px;}
+.hzCdRow .hzCdBox span{font-size:8px;}
+
+/* live strip: cards with the game's picture */
+#lxTickerTrack .lxWin.hzCard{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px !important;border-radius:10px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(200,175,255,.12);}
+.hzWinThumb{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:0 0 34px;}
+
+/* ranking tables: initials avatars */
+.hzAvName{display:inline-flex;align-items:center;gap:9px;}
+.hzAv{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;flex:0 0 26px;font:800 12px var(--sans);color:#fff;
+  background:linear-gradient(160deg,hsl(var(--h) 85% 68%),hsl(var(--h) 70% 42%));box-shadow:0 0 0 2px rgba(255,255,255,.08);}
+
+/* profile menu */
+#hzPMenu{position:fixed;z-index:120;width:260px;padding:12px;border-radius:14px;opacity:0;pointer-events:none;transform:translateY(-6px) scale(.98);transform-origin:top right;
+  background:linear-gradient(180deg,#1E1433,#130C22);border:1px solid rgba(200,175,255,.18);box-shadow:0 24px 50px -18px #000,0 0 0 1px rgba(0,0,0,.4);
+  transition:opacity .16s ease,transform .18s var(--ease-out,ease);}
+#hzPMenu.open{opacity:1;pointer-events:auto;transform:none;}
+.hzPMHead{display:flex;align-items:center;gap:10px;padding:2px 2px 10px;}
+.hzPMAv{width:40px !important;height:40px !important;border-radius:50% !important;flex:0 0 40px;}
+.hzPMHead b{display:block;font:800 15px var(--sans);color:#fff;}
+.hzPMLvl{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;font:700 11px var(--sans);color:#FFD45A;background:rgba(255,212,90,.12);}
+.hzPMBar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;}
+.hzPMBar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8B5CF6,#C4B5FD);}
+.hzPMProg{display:flex;justify-content:space-between;margin:6px 0 10px;font:600 11px var(--mono,ui-monospace),monospace;color:var(--tx3);}
+.hzPMList{display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(200,175,255,.1);padding-top:8px;}
+#hzPMenu .hzPMList button{all:unset;box-sizing:border-box;display:flex;align-items:center;height:40px;padding:0 10px;border-radius:8px;font:600 14px var(--sans);color:#e9e2ff;cursor:pointer;}
+#hzPMenu .hzPMList button:hover,#hzPMenu .hzPMList button:active{background:rgba(255,255,255,.07);}
+#hzPMenu .hzPMList .hzPMOut{color:#ff8fa0;margin-top:4px;border-top:1px solid rgba(200,175,255,.08);border-radius:0 0 8px 8px;}
+
+/* phone menu sheet: grouped like a real lobby */
+.hzMenuGroup{margin:2px 0 10px;}
+.hzMenuGroup>h5{margin:0 0 6px 2px;font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);}
+.hzMenuSignout{display:block;width:100%;margin-top:4px;}
+
+@media(max-width:700px){
+  .hzPrizeAmt{font-size:46px;}
+  .hzCdBox{min-width:48px;}
+}
+.hzMenuGroups{display:block !important;max-height:min(70vh,560px);overflow:auto;}
+.hzMenuGroups .hzMenuGroup>.hzMenuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
