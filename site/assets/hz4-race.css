@@ -179,3 +179,62 @@
   .hzPod:not(.compact){max-width:640px;margin:0 auto;}
 }
 @media (prefers-reduced-motion: reduce){.hzSky .shim,.hzSky .stars,.hzPill,.hzRays,.hzSpark,.hzRBig img{animation:none !important;}}
+
+/* ---------- v5: live strip, tabs, movement, bars, motion ---------- */
+.hzRLive{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:5px 12px 5px 10px;border-radius:999px;
+  background:rgba(20,10,40,.45);border:1px solid rgba(225,205,255,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+.hzRLive i{position:relative;width:8px;height:8px;border-radius:50%;background:#3BE38B;box-shadow:0 0 8px #3BE38B;}
+.hzRLive i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#3BE38B;animation:hzPing 1.6s ease-out infinite;}
+@keyframes hzPing{from{transform:scale(1);opacity:.8}to{transform:scale(3);opacity:0}}
+.hzRLive b{font:800 11px var(--sans);letter-spacing:.06em;color:#3BE38B;}
+.hzRLive span{font:600 12px var(--sans);color:rgba(236,226,255,.85);}
+
+/* tabs: one glass bar, the purple thumb slides between the two */
+.hzRTabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding:4px;border-radius:14px;
+  background:#120D20;border:1px solid rgba(200,175,255,.12);}
+.hzRTabs button{all:unset;position:relative;z-index:1;height:36px;display:grid;place-items:center;border-radius:10px;cursor:pointer;
+  font:700 13px var(--sans);color:rgba(236,226,255,.6);transition:color .2s;-webkit-tap-highlight-color:transparent;}
+.hzRTabs button.on{color:#fff;}
+.hzRTabs>i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;
+  background:linear-gradient(180deg,#8B5CF6,#6D28D9);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px -6px rgba(139,92,246,.8);
+  transition:transform .32s cubic-bezier(.2,.8,.2,1);}
+#view-leaderboard.hzT24 .hzRTabs>i{transform:translateX(100%);}
+/* month tab: the race list; 24h tab: the 24h board */
+#view-leaderboard.hzRaceOn:not(.hzT24) .lbWrap>.lbCard{display:none !important;}
+#view-leaderboard.hzT24 .hzRList,#view-leaderboard.hzT24 .hzRMe{display:none !important;}
+#view-leaderboard.hzT24 .lbWrap>.lbCard:not(:first-child){animation:hzFadeUp .35s ease both;}
+@keyframes hzFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* rows: name over a thin progress bar, arrows for who moved */
+.hzRRows li{height:58px;animation:hzFadeUp .4s ease both;animation-delay:calc(var(--i,0) * 35ms);}
+.hzRRows .nw{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;}
+.hzRRows .nw em{display:flex;align-items:center;gap:6px;}
+.hzRRows .bar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;max-width:150px;}
+.hzRRows .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#6D28D9,#B794FF);}
+.hzRRows li.me .bar i{background:linear-gradient(90deg,#A78BFA,#fff);}
+.hzRRows .mv{font:800 10px var(--sans);font-style:normal;padding:1px 5px;border-radius:5px;flex:none;}
+.hzRRows .mv.up{color:#3BE38B;background:rgba(59,227,139,.12);}
+.hzRRows .mv.dn{color:#FF6B7E;background:rgba(255,107,126,.12);}
+.hzRRows .mv.new{color:#C9B6FF;background:rgba(167,139,250,.16);}
+.hzRRows li:nth-child(1) .r,.hzRRows li:nth-child(2) .r{color:#fff;border-color:rgba(200,175,255,.3);}
+
+/* your position: progress toward the next place along the bottom */
+.hzRMe{overflow:hidden;padding-bottom:16px;}
+.hzRMe .meBar{position:absolute;left:14px;right:14px;bottom:7px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;}
+.hzRMe .meBar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#C4B0FF,#fff);box-shadow:0 0 10px rgba(255,255,255,.6);
+  transition:width .8s cubic-bezier(.2,.8,.2,1);}
+
+/* the seconds box pops a little every tick */
+#hzRace .hzCdBox.tk b{animation:hzTick .45s cubic-bezier(.2,.8,.2,1);}
+@keyframes hzTick{0%{transform:translateY(-35%);opacity:.2}100%{transform:none;opacity:1}}
+#hzRace .hzCdBox{overflow:hidden;}
+
+/* confetti when the page opens */
+.hzConf{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;}
+.hzConf i{position:absolute;top:-14px;border-radius:2px;opacity:0;
+  animation:hzFall var(--t) cubic-bezier(.3,.6,.5,1) var(--d) forwards;}
+@keyframes hzFall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--x),520px,0) rotate(var(--r))}}
+
+@media (prefers-reduced-motion: reduce){.hzRLive i::after,.hzRRows li,#hzRace .hzCdBox.tk b,.hzConf{animation:none !important;display:revert;}.hzConf{display:none;}}
+#view-leaderboard.hzRaceOn .lbWrap{padding:0 !important;}
+#view-leaderboard.hzRaceOn .lbTable td.muted{color:rgba(236,226,255,.55) !important;font-weight:500 !important;}

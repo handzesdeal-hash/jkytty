@@ -23,7 +23,12 @@
   function prizeText() { const b = $("#view-leaderboard .lbHero p b"); return ((b && b.textContent) || "+3.00").replace(/^\+/, "").trim(); }
 
   /* ---------- data, shared by both views, refreshed at most every 30 s ---------- */
-  let cache = null, at = 0, busy = null, meId = null, me = null;
+  let cache = null, at = 0, busy = null, meId = null, me = null, players = 0;
+  // ranks from the last visit, so the list can show who moved up or down
+  const RK = "hzRaceRanks:" + monthKey();
+  let prevRanks = null;
+  try { prevRanks = JSON.parse(localStorage.getItem(RK) || "null"); } catch (_) { }
+  function saveRanks(rows) { try { const m = {}; rows.forEach((r, i) => { m[r.id] = i + 1; }); localStorage.setItem(RK, JSON.stringify(m)); } catch (_) { } }
   async function load(force) {
     if (!force && cache && Date.now() - at < 30000) return cache;
     if (busy) return busy;
@@ -34,6 +39,10 @@
         if (error) throw error;
         cache = (data || []).map((p) => ({ ...p, display_name: p.is_public === false ? "Hidden player" : (p.display_name || "Player") }));
         at = Date.now();
+        try {
+          const { count } = await sb().from("profiles").select("id", { count: "exact", head: true }).eq("month_key", monthKey()).gt("month_wager", 0);
+          players = count || cache.length;
+        } catch (_) { players = cache.length; }
         try {
           const { data: s } = await sb().auth.getSession(); meId = s?.session?.user?.id || null;
           me = null;
@@ -68,7 +77,7 @@
         <div class="hzLid"></div>
         <div class="hzCol">
           ${p ? `${ava(p)}<div class="hzPN">${esc(p.display_name)}</div>
-            <div class="hzPAmt">${fmt(p.month_wager)}</div><div class="hzPLbl">Wagered</div>
+            <div class="hzPAmt" data-v="${Number(p.month_wager) || 0}">${fmt(p.month_wager)}</div><div class="hzPLbl">Wagered</div>
             ${n === 1 ? `<div class="hzPWin">Wins +${esc(prizeText())}</div>` : ""}`
           : `<span class="hzRAva empty">?</span><div class="hzPN dim">Open spot</div><div class="hzPLbl">Wager to take it</div>`}
         </div>
@@ -97,14 +106,24 @@
           <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0.00</span></div>
           <div class="hzRSub">goes to 1st place on the 1st</div>
           <div class="hzREnds">Ends in</div>${cd()}
+          <div class="hzRLive"><i></i><b>LIVE</b><span class="pl">0 players racing</span></div>
           <div class="hzRPod"></div>
         </div>
+        <div class="hzRTabs" role="tablist"><button type="button" class="hzNoSkin on" data-t="month" role="tab">This month</button><button type="button" class="hzNoSkin" data-t="day" role="tab">Last 24 hours</button><i></i></div>
         <div class="hzRList">
           <div class="hzRHead"><span>#</span><span>Player</span><span>Wagered</span></div>
           <ol class="hzRRows"></ol>
         </div>
         <div class="hzRMe" hidden></div>`;
       const sec = $(".section", view) || view; sec.prepend(root);
+      root.querySelector(".hzRTabs").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-t]"); if (!b) return;
+        root.querySelectorAll(".hzRTabs button").forEach((x) => x.classList.toggle("on", x === b));
+        view.classList.toggle("hzT24", b.dataset.t === "day");
+      });
+      // the seconds box gives a small tick each second
+      setInterval(() => { const sBox = root.querySelector(".hzCd .hzCdBox:last-child"); if (!sBox || reduce || !root.offsetParent) return;
+        sBox.classList.remove("tk"); void sBox.offsetWidth; sBox.classList.add("tk"); }, 1000);
     }
     return root;
   }
@@ -116,12 +135,27 @@
       : `<div class="hzREmpty"><b>The ${esc(monthName())} race is wide open</b><span>Nobody has wagered yet. Your first bet puts you in 1st place.</span><button type="button" class="hzRBtn hzNoSkin" onclick="location.hash='#/games'">Play now</button></div>`;
     const rest = rows.slice(3);
     $(".hzRList", root).hidden = !rest.length;
-    $(".hzRRows", root).innerHTML = rest.map((p, k) => `<li class="${p.id === meId ? "me" : ""}"><span class="r">${k + 4}</span><span class="n">${ava(p, "hzRAva sm")}<em>${esc(p.display_name)}</em></span><b>${fmt(p.month_wager)}</b></li>`).join("");
+    const top = Number(rows[0] && rows[0].month_wager) || 1;
+    const move = (p, rank) => {
+      if (!prevRanks) return "";
+      const was = prevRanks[p.id];
+      if (!was) return `<i class="mv new">NEW</i>`;
+      if (was > rank) return `<i class="mv up">▲${was - rank}</i>`;
+      if (was < rank) return `<i class="mv dn">▼${rank - was}</i>`;
+      return "";
+    };
+    $(".hzRRows", root).innerHTML = rest.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${k}"><span class="r">${k + 4}</span>
+      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
+      <b>${fmt(p.month_wager)}</b></li>`).join("");
+    const pl = $(".hzRLive .pl", root); if (pl) pl.textContent = `${players || rows.length} player${(players || rows.length) === 1 ? "" : "s"} racing`;
+    // podium amounts count up the first time they are shown
+    root.querySelectorAll(".hzPAmt[data-v]").forEach((el) => countUp(el, Number(el.dataset.v)));
     const bar = $(".hzRMe", root);
     if (meId && me) {
       bar.hidden = false;
       bar.innerHTML = `<div><span>Your position</span><b>${me.rank ? "#" + me.rank : "Not ranked yet"}</b></div><div><span>Wagered</span><b>${fmt(me.wager)}</b></div>
-        ${me.rank === 1 ? `<div class="lead">You're in the lead</div>` : me.rank && cache[me.rank - 2] ? `<div class="gap"><span>To pass #${me.rank - 1}</span><b>${fmt(cache[me.rank - 2].month_wager - me.wager + 0.01)}</b></div>` : ""}`;
+        ${me.rank === 1 ? `<div class="lead">You're in the lead</div>` : me.rank && cache[me.rank - 2] ? `<div class="gap"><span>To pass #${me.rank - 1}</span><b>${fmt(cache[me.rank - 2].month_wager - me.wager + 0.01)}</b></div>` : ""}
+        <span class="meBar"><i style="width:${me.rank === 1 ? 100 : me.rank && cache[me.rank - 2] ? Math.max(3, Math.min(100, me.wager / cache[me.rank - 2].month_wager * 100)).toFixed(1) : 0}%"></i></span>`;
     } else bar.hidden = true;
   }
 
@@ -135,6 +169,18 @@
     box.innerHTML = rows.length ? podium(rows, true) : `<div class="hzREmpty"><b>The ${esc(monthName())} race is wide open</b><span>Your first bet puts you in 1st place.</span></div>`;
   }
 
+  function confetti() {
+    const hero = $("#hzRace .hzRHero"); if (!hero || reduce) return;
+    const box = document.createElement("div"); box.className = "hzConf"; box.setAttribute("aria-hidden", "true");
+    const C = ["#FFD45A", "#FFF1B8", "#B794FF", "#8B5CF6", "#FF9AD5", "#FFFFFF"];
+    let h = "";
+    for (let i = 0; i < 46; i++) {
+      const x = Math.random() * 100, d = Math.random() * 600, t = 1800 + Math.random() * 1600, r = Math.random() * 720 - 360, w = 5 + Math.random() * 6;
+      h += `<i style="left:${x.toFixed(1)}%;--d:${d | 0}ms;--t:${t | 0}ms;--r:${r | 0}deg;--x:${(Math.random() * 60 - 30) | 0}px;width:${w.toFixed(1)}px;height:${(w * (Math.random() < .5 ? .45 : 1.4)).toFixed(1)}px;background:${C[i % C.length]}"></i>`;
+    }
+    box.innerHTML = h; hero.appendChild(box); setTimeout(() => box.remove(), 4200);
+  }
+  let shownAt = 0;
   let lastSig = "";
   async function tick(force) {
     const page = $("#view-leaderboard"), home = $("#view-home");
@@ -144,13 +190,17 @@
     const rows = await load(force); if (!rows) return;
     const sig = JSON.stringify([rows.map((r) => [r.id, r.month_wager, r.avatar_url]), me, pageOn, homeOn]);
     if (sig === lastSig && !force) return; lastSig = sig;
-    if (pageOn) renderPage(rows);
+    if (pageOn) {
+      renderPage(rows);
+      if (Date.now() - shownAt > 5000) { shownAt = Date.now(); confetti(); }
+      saveRanks(rows);
+    }
     if (homeOn) renderHome(rows);
   }
   function init() {
     tick(true);
     setInterval(() => tick(false), 2500);
-    addEventListener("hashchange", () => setTimeout(() => { lastSig = ""; const s = $("#hzRace .hzRBig span"); if (s) s.dataset.done = ""; tick(false); }, 120));
+    addEventListener("hashchange", () => setTimeout(() => { lastSig = ""; const s = $("#hzRace .hzRBig span"); if (s) s.dataset.done = ""; document.querySelectorAll("#hzRace .hzPAmt").forEach((x) => { x.dataset.done = ""; }); tick(false); }, 120));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
