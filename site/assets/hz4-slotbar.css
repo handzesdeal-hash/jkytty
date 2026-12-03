@@ -1,0 +1,94 @@
+/* SLOT BAR — one finished control deck shared by both slots (see hz4-slotbar.js)
+   ┌──────────────────────────────────┐
+   │  BALANCE  │    WIN    │   BET    │   stats
+   │ (BUY)   −   ( SPIN )   +   ▶ ⚡ │   controls
+   └──────────────────────────────────┘ */
+#sbClient.hzHasSB .sbCabBottom,#sbClient.hzHasSB .sbBalStrip,#sbClient.hzHasSB .sbWinMeter,#lvClient.hzHasSB .lvDeck{display:none !important;}
+@media (max-width:860px){
+  #lvClient.hzHasSB .lvScene{aspect-ratio:13/11.1 !important;}
+  #lvClient.hzHasSB .lvBoard,#lvClient.hzHasSB #lvFx,#lvClient.hzHasSB .lvBanner{top:4% !important;height:92% !important;}
+}
+
+.hzSB{--acc:#8B5CF6;--acc2:#6D28D9;--line:rgba(255,255,255,.08);position:relative;margin-top:12px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(14,11,22,.94),rgba(8,6,14,.96));border:1px solid var(--line);box-shadow:0 10px 24px -12px rgba(0,0,0,.9);font-family:var(--sans);}
+#lvClient .hzSB{--line:rgba(246,196,69,.16);background:linear-gradient(180deg,rgba(26,17,9,.95),rgba(14,9,5,.97));}
+#sbClient .hzSB svg,#lvClient .hzSB svg{filter:none !important;}
+#sbClient .hzSB button,#lvClient .hzSB button{color:#fff !important;}
+#sbClient .hzSB button svg,#lvClient .hzSB button svg{color:inherit !important;}
+
+/* stats */
+.hzSBStats{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line);}
+.hzSBStats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 4px 8px;min-width:0;}
+.hzSBStats>div+div{border-left:1px solid var(--line);}
+.hzSBStats span{font:700 9.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);}
+.hzSBStats b{font:800 15px var(--sans);color:#fff;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hzSBStats .w b{font-size:17px;color:#FFD45A;}
+
+/* controls: buy · − · SPIN · + · auto/turbo */
+.hzSBRow{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;column-gap:14px;padding:14px 14px 16px;}
+.hzSBRow :where(button){all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,background .15s ease,border-color .15s ease;}
+.hzSBRow button:active{transform:scale(.93);}
+
+.hzSBBuy{justify-self:start;width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:radial-gradient(circle at 50% 30%,#A78BFA,var(--acc) 45%,var(--acc2));border:2px solid rgba(255,255,255,.9) !important;
+  box-shadow:0 0 0 3px rgba(139,92,246,.25),0 8px 16px -6px rgba(0,0,0,.9);text-align:center;}
+.hzSBBuy b{font:900 14px/1 var(--sans);letter-spacing:.04em;color:#fff;}
+.hzSBBuy span{font:800 8.5px/1 var(--sans);letter-spacing:.14em;color:rgba(255,255,255,.85);}
+#lvClient .hzSBBuy{--acc:#8B5CF6;}
+.hzSBBuy.on{box-shadow:0 0 0 3px #3FAE4A,0 8px 16px -6px rgba(0,0,0,.9);}
+
+.hzSBRound{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.75) !important;}
+.hzSBRound svg{width:16px;height:16px;}
+.hzSBRound:active{background:rgba(255,255,255,.16);}
+
+.hzSBSpin{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:#06050A;border:3px solid #fff !important;
+  box-shadow:0 0 0 5px rgba(255,255,255,.07),0 10px 22px -6px rgba(0,0,0,.95);}
+.hzSBSpin svg{width:44px;height:44px;}
+.hzSBSpin.busy svg{animation:hzSBRot .6s linear infinite;opacity:.6;}
+@keyframes hzSBRot{to{transform:rotate(360deg);}}
+
+.hzSBSide{justify-self:end;display:flex;flex-direction:column;gap:8px;}
+.hzSBSmall{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.35) !important;}
+.hzSBSmall svg{width:16px;height:16px;}
+#sbClient .hzSB .hzSBSmall.on,#lvClient .hzSB .hzSBSmall.on{color:#FFD45A !important;border-color:#FFD45A !important;}
+.hzSBSmall i{position:absolute;right:-6px;top:-6px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#FFD45A;color:#1A1205;font:800 9px/16px var(--sans);font-style:normal;text-align:center;}
+.hzSBSmall i:empty{display:none;}
+
+@media (max-width:380px){.hzSBRow{column-gap:9px;padding:12px 10px 14px;}.hzSBSpin{width:72px;height:72px;}.hzSBBuy{width:56px;height:56px;}}
+
+/* =====================================================================
+   BONUS BUY — one clean screen: title, bet, then cards
+   (per-spin modes: orange ACTIVATE · features: green BUY)
+   ===================================================================== */
+#sbBuyMenu .sbSheet,#lvBuyMenu .sbSheet{background:rgba(9,7,14,.97) !important;border:0 !important;box-shadow:none !important;max-height:100% !important;overflow:auto !important;}
+#lvBuyMenu .sbSheet{background:rgba(16,10,5,.97) !important;}
+#sbBuyMenu .sbSheetHd,#lvBuyMenu .sbSheetHd{background:none !important;border:0 !important;justify-content:center;position:relative;padding:16px 50px 6px !important;}
+#sbBuyMenu .sbSheetHd h4,#lvBuyMenu .sbSheetHd h4{font:900 18px var(--sans) !important;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin:0 auto;}
+#sbBuyMenu .sbSheetX,#lvBuyMenu .sbSheetX{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50% !important;border:2px solid rgba(255,255,255,.8) !important;background:none !important;color:#fff !important;font-size:14px !important;}
+
+#sbBuyMenu .spBuyBet,#lvBuyMenu .spBuyBet{display:grid !important;grid-template-columns:40px 1fr 40px;align-items:center;gap:10px;width:200px;margin:6px auto 2px !important;padding:8px !important;
+  border-radius:12px !important;background:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:none !important;}
+#sbBuyMenu .spBuyBet span,#lvBuyMenu .spBuyBet span{order:0 !important;width:auto !important;display:flex;flex-direction:column;align-items:center;min-width:0 !important;}
+#sbBuyMenu .spBuyBet em,#lvBuyMenu .spBuyBet em{color:rgba(255,255,255,.5) !important;font:700 9.5px var(--sans) !important;letter-spacing:.14em !important;}
+#sbBuyMenu .spBuyBet b,#lvBuyMenu .spBuyBet b{color:#fff !important;font:900 19px var(--sans) !important;}
+#sbBuyMenu .spBuyBet .spStep,#lvBuyMenu .spBuyBet .spStep{width:40px !important;height:40px !important;border-radius:50% !important;background:rgba(255,255,255,.06) !important;
+  border:2px solid rgba(255,255,255,.75) !important;color:#fff !important;font:700 20px/1 var(--sans) !important;padding:0 !important;}
+
+#sbBuyMenu .sbBuyGrid,#lvBuyMenu .lvBuyGrid{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;padding:12px !important;}
+#sbBuyMenu .hzAnteOpt{grid-column:1/-1;}
+#sbBuyMenu .sbBuyOpt,#lvBuyMenu .lvBuyOpt{position:relative;display:flex !important;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:14px 12px 0 !important;
+  border-radius:12px !important;overflow:hidden;background:#fff !important;border:0 !important;box-shadow:0 8px 18px -8px rgba(0,0,0,.8) !important;color:#111 !important;transform:none !important;}
+#sbBuyMenu .sbBuyName,#lvBuyMenu .lvBuyName{font:900 12.5px/1.15 var(--sans) !important;letter-spacing:.03em !important;color:#14101F !important;text-transform:uppercase;text-shadow:none !important;}
+#sbBuyMenu .sbBuyDesc,#lvBuyMenu .lvBuyDesc{font:500 10.5px/1.35 var(--sans) !important;color:#4A4558 !important;min-height:0 !important;flex:1;}
+#lvBuyMenu .lvBuyVol{font:italic 600 9.5px var(--sans) !important;color:#7A7488 !important;letter-spacing:0 !important;}
+#sbBuyMenu .sbBuyPrice,#lvBuyMenu .lvBuyPrice{font:900 21px var(--sans) !important;color:#14101F !important;margin:4px 0 0 !important;letter-spacing:-.01em;}
+#sbBuyMenu .sbBuyMult,#lvBuyMenu .sbBuyMult{font:700 9px var(--sans) !important;color:#8A8498 !important;letter-spacing:.08em !important;text-transform:uppercase;}
+#sbBuyMenu .sbBuyOpt::after,#lvBuyMenu .lvBuyOpt::after{content:"BUY";display:block;align-self:stretch;margin:10px -12px 0;height:42px;text-align:center;
+  font:900 16px/42px var(--sans);letter-spacing:.08em;color:#fff;background:#3FAE4A;}
+#sbBuyMenu .hzAnteOpt::after,#lvBuyMenu .lvBuyToggle::after{content:"ACTIVATE";background:#F26A12;}
+#sbBuyMenu .hzAnteOpt.on::after,#lvBuyMenu .lvBuyToggle.lvOn::after{content:"ON · TAP TO TURN OFF";font-size:12px;line-height:42px;background:#14101F;}
+#sbBuyMenu .hzAnteOpt.on,#lvBuyMenu .lvBuyToggle.lvOn{box-shadow:0 0 0 3px #F26A12,0 8px 18px -8px rgba(0,0,0,.8) !important;}
+#sbBuyMenu .sbBuyOpt:active,#lvBuyMenu .lvBuyOpt:active{transform:scale(.98) !important;}
+#sbBuyMenu .hzAnteRow{margin:0;justify-content:center;}
+#sbBuyMenu .hzAnteSw{display:none;}
+#sbBuyMenu .sbSheetNote,#lvBuyMenu .sbSheetNote{color:rgba(255,255,255,.45) !important;text-align:center;font-size:10.5px !important;padding:0 16px 14px !important;}

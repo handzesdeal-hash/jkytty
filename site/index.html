@@ -4423,6 +4423,8 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-clean.css?v=72"/>
 <link rel="stylesheet" href="./assets/hz4-profile.css?v=2"/>
 <link rel="stylesheet" href="./assets/hz4-replay.css?v=1"/>
+<link rel="stylesheet" href="./assets/hz4-slots.css?v=11"/>
+<link rel="stylesheet" href="./assets/hz4-slotbar.css?v=6"/>
 </head>
 <body>
 
@@ -14954,9 +14956,9 @@ restoreMinesState();
       st.lastWin = payout;
       setWin(payout, payout > 0);
 
-      // Bonus hunt (ante) only raises the price of a spin, so the win multiplier is
-      // counted from the normal bet. Bought features still count from what they cost.
-      const xBase = (mode === "buy" || mode === "super") ? cost : bet;
+      // The win multiplier is always counted from the normal bet: Bandit Bet and bought
+      // features only change what the round costs, not the bet the win is measured on.
+      const xBase = bet;
       settle(cost, payout, xBase);
       if(payout > 0){
         await bigWin(payout, payout / xBase);
@@ -16324,9 +16326,9 @@ restoreMinesState();
       if(totalX>MAX_WIN) totalX=MAX_WIN;
       const payout=Math.round(totalX*bet*100)/100;
       st.lastWin=payout; setWin(payout);
-      // Bonushunt / Rainbow spins only raise the price of a spin: the win multiplier is
-      // counted from the normal bet. Bought bonuses still count from what they cost.
-      const xBase=(mode==="luck"||mode==="glitter") ? cost : bet;
+      // The win multiplier is always counted from the normal bet: Bonushunt, Rainbow spins
+      // and bought bonuses only change what the round costs.
+      const xBase=bet;
       settle(cost, payout, xBase);
       if(payout>0){ await bigWin(payout, payout/xBase); await credit(payout); }
       else syncBalance();
@@ -17878,6 +17880,8 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-feat.js?v=73" defer></script>
 <script src="./assets/hz4-profile.js?v=1" defer></script>
 <script src="./assets/hz4-replay.js?v=1" defer></script>
+<script src="./assets/hz4-slots.js?v=8" defer></script>
+<script src="./assets/hz4-slotbar.js?v=2" defer></script>
 <script src="./assets/hz4-bannerfx.js?v=55" defer></script>
 </body>
 </html>
