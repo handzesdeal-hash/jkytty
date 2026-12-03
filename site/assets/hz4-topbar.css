@@ -41,8 +41,8 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 10px -4px rgba(124,58,237,.9) !important;
     transition:transform .12s ease,filter .12s ease;}
   #app .topbar #walletBtn:active{transform:scale(.92);filter:brightness(1.1);}
-  #app .topbar #walletBtn .hzIc{display:none !important;}
-  #app .topbar #walletBtn svg{display:block !important;width:19px !important;height:19px !important;color:#fff !important;stroke:#fff !important;}
+  #app .topbar #walletBtn .hzIc{display:block !important;width:26px !important;height:26px !important;margin:0 !important;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));}
+  #app .topbar #walletBtn svg{display:none !important;}
   /* when the balance goes up, a soft green flash on the capsule (no layout jump) */
   .hz4-up #app .topbar .tbWallet,#app.hz4-up .topbar .tbWallet{border-color:rgba(34,212,126,.6) !important;}
 
