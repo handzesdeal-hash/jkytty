@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "72";
+  const V = "73";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -97,8 +97,8 @@
     for (const id of ["bjStake", "bjStakeM"]) {
       const inp = document.getElementById(id); if (!inp || document.querySelector(`.bj2Chips[data-for="${id}"]`)) continue;
       const row = document.createElement("div"); row.className = "bj2Chips"; row.dataset.for = id; row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", "Pick a chip, then tap BET, PAIRS or BUST on the table");
-      row.innerHTML = CHIPS.map(([v, k]) => `<button type="button" class="bj2Chip hzNoSkin" role="radio" data-v="${v}" style="background-image:url('./assets/3d/chip-${k}.webp?v=71') !important" aria-label="${v} chip"></button>`).join("")
-        + `<button type="button" class="bj2Clear">Clear</button><div class="bj2Hint">Pick a chip, then tap <b>BET</b>, <b>PAIRS</b> or <b>BUST</b> on the table</div>`;
+      row.innerHTML = CHIPS.map(([v, k], i) => `<button type="button" class="bj2Chip hzNoSkin" role="radio" data-v="${v}" style="--k:${i - (CHIPS.length - 1) / 2};background-image:url('./assets/3d/chip-${k}.webp?v=71') !important" aria-label="${v} chip"></button>`).join("")
+        + `<button type="button" class="bj2Clear">Clear</button>`;
       const rack = document.querySelector(`.bj2Dock.${id === "bjStakeM" ? "m" : "d"} .bj2Rack`);
       const strip = id === "bjStakeM" && inp.closest(".bjBetRow");   // phone: its own line above the bet strip
       if (rack) rack.appendChild(row); else if (strip) strip.insertAdjacentElement("beforebegin", row); else inp.insertAdjacentElement("afterend", row);
