@@ -210,3 +210,10 @@
 #view-blackjack #bjDealerCards>.bjCard{transition:translate .3s ease,rotate .3s ease;transform-origin:50% 100%;}
 @media(min-width:701px){#view-blackjack .bjArea>.bjLane:nth-child(1){top:15.5% !important;}}
 @media(max-width:700px){#view-blackjack .bjArea>.bjLane:nth-child(1){top:14% !important;}}
+
+/* v69: dealer cards back in a straight row; lots of cards overlap tighter so the row never reaches the printed text */
+#view-blackjack #bjDealerCards[data-n="5"]>.bjCard+.bjCard,#view-blackjack #bjDealerCards[data-n="6"]>.bjCard+.bjCard{margin-left:-58px !important;}
+#view-blackjack #bjDealerCards:is([data-n="7"],[data-n="8"],[data-n="9"],[data-n="10"])>.bjCard+.bjCard{margin-left:-72px !important;}
+/* the dealer row sits fully below the chip tray */
+@media(min-width:701px){#view-blackjack .bjArea>.bjLane:nth-child(1){top:17% !important;}#view-blackjack #bjDealerCards{zoom:.56 !important;}}
+@media(max-width:700px){#view-blackjack .bjArea>.bjLane:nth-child(1){top:16% !important;}#view-blackjack #bjDealerCards{zoom:.38 !important;}}

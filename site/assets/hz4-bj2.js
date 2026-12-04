@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "68";
+  const V = "69";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -124,17 +124,13 @@
   // typing an amount in any bet box puts the matching chip on the table straight away
   document.addEventListener("input", (e) => { const id = e.target && e.target.id; if (/^bj(Stake|SidePairs|SideBust)M?$/.test(id || "")) requestAnimationFrame(update); }, true);
 
-  // dealer cards follow the curve of the printed arcs (middle lowest, ends higher, fanned) so they sit above the gold text
-  const REST = [-1.6, 1.1, -0.6, 1.5, -1.1, 0.7, -1.4, 0.9];
+  // dealer cards: one straight row in the gap between the chip tray and the gold text; with many cards they
+  // overlap more instead of growing wider, so nothing printed on the felt gets covered
   function dealerArc() {
     const box = document.getElementById("bjDealerCards"); if (!box) return;
     const cards = [...box.children].filter((c) => c.classList.contains("bjCard"));
-    const n = cards.length, mid = (n - 1) / 2, k = n > 5 ? 6 : 9, ang = n > 5 ? 3.2 : 4.5;
-    cards.forEach((c, i) => {
-      const d = i - mid;
-      c.style.translate = `0 ${(-d * d * k).toFixed(1)}px`;
-      c.style.rotate = `${(REST[i % 8] + d * ang).toFixed(2)}deg`;
-    });
+    box.dataset.n = String(cards.length);
+    cards.forEach((c) => { c.style.translate = ""; c.style.rotate = ""; });
   }
 
   window.__bjOnRender = () => { shoe(); place(); update(); dealerArc(); chipRows(); chipLock(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
