@@ -34,7 +34,7 @@
     ctx.fill(); ctx.restore();
   }
 
-  const BOOM = new Image(); BOOM.decoding = "async"; BOOM.src = "./assets/3d/boom.webp?v=55";   // loaded once, used by every explosion
+  const BOOM = new Image(); BOOM.decoding = "async";   // Blender fire + smoke sim, fetched the first time the Mines banner shows
   /* the bomb with its fuse burning down: 14 Blender frames (7 x 2 sheet); TIPS = the burning end in each frame, as a share of the picture */
   const BURN = new Image(); BURN.decoding = "async"; BURN.src = "./assets/3d/bomb-burn.webp";
   const BURN_N = 14, BURN_C = 7;
@@ -45,17 +45,18 @@
 
   FX.mines = (S) => {
     // the fuse burns down for F seconds, the bomb blows, a gem pops out, a fresh bomb drops back in
-    const T = 5.0, F = 2.8, bomb = S.slide.querySelector(".lxArtBomb"), gem = S.slide.querySelector(".lxArtGem");
+    const T = 5.8, F = 2.8, bomb = S.slide.querySelector(".lxArtBomb"), gem = S.slide.querySelector(".lxArtGem");
     let P = [], boomDone = -1, boomAt = -9;
-    const sheet = BOOM; const SC = 8, SR = 6, SN = 48, SDUR = 2.3;   // Blender fire + smoke simulation, 48 frames
+    const sheet = BOOM; const SC = 10, SR = 6, SN = 60, SDUR = 2.5;   // Blender fire + smoke simulation, 60 frames
     return (t, dt, ctx) => {
+      if (!BOOM.src) BOOM.src = "./assets/3d/boom2.webp";
       const lt = t % T, cyc = Math.floor(t / T), A = S.art, live = BURN.complete && BURN.naturalWidth > 0;
       const c = [A.x + A.w * 0.48, A.y + A.h * 0.63];
       // bomb pose: it starts to tremble as the flame nears the neck, vanishes in the blast, then a new one pops back
       let sc = 1, rot = 0, show = true;
       if (lt < F) { const k = Math.max(0, (lt - (F - 0.9)) / 0.9); rot = Math.sin(lt * (18 + 30 * k)) * 7 * k * k; sc = 1 + 0.1 * k * k * k; }
-      else if (lt < F + 1.55) show = false;
-      else { const k = Math.min(1, (lt - F - 1.55) / 0.4); sc = k < 0.7 ? k / 0.7 * 1.12 : 1.12 - (k - 0.7) / 0.3 * 0.12; }
+      else if (lt < F + 2.2) show = false;
+      else { const k = Math.min(1, (lt - F - 2.2) / 0.4); sc = k < 0.7 ? k / 0.7 * 1.12 : 1.12 - (k - 0.7) / 0.3 * 0.12; }
       const bob = live ? Math.sin(t * 1.4) * 3.5 : 0, px = A.x + A.w * 0.5, py = A.y + A.h * 0.6 + bob, ra = rot * Math.PI / 180;
       const xf = (u, v) => { const dx = (A.x + u * A.w - px) * sc, dy = (A.y + v * A.h + bob - py) * sc; return [px + dx * Math.cos(ra) - dy * Math.sin(ra), py + dx * Math.sin(ra) + dy * Math.cos(ra)]; };
       // the burning end follows the rendered frames, smoothly between them
@@ -85,10 +86,10 @@
       }
       // the blast
       if (lt >= F && boomDone !== cyc) {
-        boomDone = cyc; S.shake = 0.4; boomAt = t;
+        boomDone = cyc; S.shake = 0.5; boomAt = t;
         P.push({ k: "flash", life: 0, max: 0.22 }, { k: "glow", life: 0, max: 0.9 }, { k: "ring", life: 0.02, max: 0.5 }, { k: "ring", life: -0.06, max: 0.7, thin: 1 });
-        for (let i = 0; i < (sheet.complete && sheet.naturalWidth ? 34 : 90); i++) { const a = R() * TAU, s = rnd(30, 260) * (R() < 0.3 ? 0.4 : 1); P.push({ k: "fire", x: c[0] + rnd(-8, 8), y: c[1] + rnd(-8, 8), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.75 - 40, life: -rnd(0, 0.08), max: rnd(0.5, 1.15), r0: rnd(5, 12), r1: rnd(22, 48), j: R() * 10 }); }
-        for (let i = 0; i < (sheet.complete && sheet.naturalWidth ? 12 : 34); i++) { const a = R() * TAU, s = rnd(10, 90); P.push({ k: "smoke", x: c[0] + rnd(-16, 16), y: c[1] + rnd(-12, 12), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - rnd(25, 55), life: -rnd(0.02, 0.25), max: rnd(1.5, 2.3), r0: rnd(12, 20), r1: rnd(55, 95) }); }
+        for (let i = 0; i < (sheet.complete && sheet.naturalWidth ? 18 : 90); i++) { const a = R() * TAU, s = rnd(30, 260) * (R() < 0.3 ? 0.4 : 1); P.push({ k: "fire", x: c[0] + rnd(-8, 8), y: c[1] + rnd(-8, 8), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.75 - 40, life: -rnd(0, 0.08), max: rnd(0.5, 1.15), r0: rnd(5, 12), r1: rnd(22, 48), j: R() * 10 }); }
+        for (let i = 0; i < (sheet.complete && sheet.naturalWidth ? 4 : 34); i++) { const a = R() * TAU, s = rnd(10, 90); P.push({ k: "smoke", x: c[0] + rnd(-16, 16), y: c[1] + rnd(-12, 12), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - rnd(25, 55), life: -rnd(0.02, 0.25), max: rnd(1.5, 2.3), r0: rnd(12, 20), r1: rnd(55, 95) }); }
         for (let i = 0; i < 70; i++) { const a = R() * TAU, s = rnd(160, 520); P.push({ k: "ember", x: c[0], y: c[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, life: 0, max: rnd(0.4, 1.1) }); }
         for (let i = 0; i < 12; i++) { const a = R() * TAU, s = rnd(120, 300); P.push({ k: "debris", x: c[0], y: c[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, rot: R() * TAU, vr: rnd(-12, 12), sz: rnd(4, 9), life: 0, max: rnd(0.8, 1.3) }); }
       }
@@ -107,8 +108,8 @@
       const bt = t - boomAt;
       if (bt >= 0 && bt < SDUR && sheet.complete && sheet.naturalWidth) {
         const fi = Math.min(SN - 1, Math.floor((bt / SDUR) * SN)), fw = sheet.naturalWidth / SC, fh = sheet.naturalHeight / SR;
-        const size = A.w * 1.5, dx = c[0] - size * 0.5, dy = c[1] - size * 0.6;
-        ctx.globalAlpha = bt > SDUR - 0.3 ? (SDUR - bt) / 0.3 : 1;
+        const size = A.w * 2.05, dx = c[0] - size * 0.5, dy = c[1] - size * 0.71;
+        ctx.globalAlpha = bt > SDUR - 0.8 ? (SDUR - bt) / 0.8 : 1;
         ctx.drawImage(sheet, (fi % SC) * fw, Math.floor(fi / SC) * fh, fw, fh, dx, dy, size, size);
         ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= bt < 0.5 ? 0.12 : 0.22;
         ctx.drawImage(sheet, (fi % SC) * fw, Math.floor(fi / SC) * fh, fw, fh, dx, dy, size, size);   // a second additive pass makes the fire glow
