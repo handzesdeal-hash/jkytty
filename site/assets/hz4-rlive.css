@@ -1,0 +1,92 @@
+/* roulette extras: Repeat / Saved bets / Live table (hz4-rlive.js) */
+.rlTools{display:flex;gap:6px;grid-column:1/-1;grid-area:tools;overflow-x:auto;scrollbar-width:none;margin:0 0 2px;}
+.rlTools::-webkit-scrollbar{display:none;}
+.rlPill{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px !important;min-height:0 !important;padding:0 10px !important;
+  border-radius:8px !important;border:1px solid rgba(190,160,255,.2) !important;background:rgba(139,92,246,.1) !important;color:#e9ddff !important;
+  font:700 12px/1 var(--sans) !important;letter-spacing:.01em;box-shadow:none !important;white-space:nowrap;cursor:pointer;transition:background .15s,transform .1s;}
+.rlPill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.rlPill:active{transform:scale(.96);background:rgba(139,92,246,.24) !important;}
+.rlPill.off{opacity:.45;}
+.rlLiveBtn .rlDot{width:7px;height:7px;border-radius:50%;background:#7c6a99;}
+.rlLiveBtn.on{background:#fff !important;color:#170a2b !important;border-color:#fff !important;}
+.rlLiveBtn.on .rlDot{background:#ff3b5c;box-shadow:0 0 0 3px rgba(255,59,92,.25);animation:rlPulse 1.4s infinite;}
+@keyframes rlPulse{50%{box-shadow:0 0 0 6px rgba(255,59,92,0)}}
+
+/* phone dock: tools line under the total */
+@media(max-width:700px){
+  .rt3 .rouTablePanel{grid-template-areas:"total undo clear" "tools tools tools" "chips chips chips" "bet bet spin" !important;}
+  .rt3Stage{height:calc(100dvh - 392px) !important;min-height:340px;}
+  body.rlLiveOn .rt3Stage{height:calc(100dvh - 500px) !important;min-height:300px;}
+}
+
+/* saved bets sheet */
+.rlSheet{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;}
+.rlSheetBg{position:absolute;inset:0;background:rgba(6,3,12,.62);opacity:0;transition:opacity .2s;}
+.rlSheetBox{position:relative;width:min(520px,100%);max-height:78dvh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#1b1030,#110a1e);border:1px solid rgba(190,160,255,.16);border-bottom:0;border-radius:16px 16px 0 0;
+  transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 50px rgba(0,0,0,.6);}
+.rlSheet.show{pointer-events:auto;}
+.rlSheet.show .rlSheetBg{opacity:1;}
+.rlSheet.show .rlSheetBox{transform:none;}
+.rlSheetHd{display:flex;align-items:center;justify-content:space-between;}
+.rlSheetHd b{font:800 17px var(--sans);color:#fff;}
+.rlX{width:32px;height:32px;min-height:0 !important;padding:0 !important;border-radius:8px !important;background:rgba(255,255,255,.06) !important;color:#d8ccf0 !important;border:0 !important;box-shadow:none !important;}
+.rlSheetSub{margin:6px 0 12px;font:500 12.5px/1.4 var(--sans);color:rgba(236,226,255,.6);}
+.rlSaveRow{display:flex;gap:8px;margin-bottom:12px;}
+.rlSaveRow input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:8px;border:1px solid rgba(190,160,255,.2);background:#0b0614;color:#fff;font:600 14px var(--sans);}
+.rlSaveBtn{height:40px !important;min-height:0 !important;padding:0 14px !important;border-radius:8px !important;background:#8b5cf6 !important;color:#fff !important;border:0 !important;font:800 13px var(--sans) !important;white-space:nowrap;}
+.rlList{display:grid;gap:8px;}
+.rlItem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 10px 10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(190,160,255,.1);}
+.rlItemTx b{display:block;font:800 14px var(--sans);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rlItemTx span{display:block;margin-top:3px;font:500 11.5px var(--sans);color:rgba(236,226,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rlLoad{height:32px !important;min-height:0 !important;padding:0 14px !important;border-radius:8px !important;background:#fff !important;color:#170a2b !important;border:0 !important;font:800 12.5px var(--sans) !important;}
+.rlDel{width:32px;height:32px !important;min-height:0 !important;padding:0 !important;border-radius:8px !important;background:transparent !important;color:rgba(236,226,255,.5) !important;border:1px solid rgba(190,160,255,.16) !important;}
+.rlEmpty{padding:18px 8px;text-align:center;font:500 13px/1.45 var(--sans);color:rgba(236,226,255,.5);}
+
+/* live table: tabs + 6 seats above the table */
+.rlLive{margin:0 0 8px;padding:8px;border-radius:12px;background:linear-gradient(180deg,#1a0f2e,#120a20);border:1px solid rgba(190,160,255,.14);}
+.rlLive[hidden]{display:none;}
+.rlLiveTop{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.rlLiveTag{display:inline-flex;align-items:center;gap:5px;font:900 10.5px var(--sans);letter-spacing:.14em;color:#fff;padding:4px 7px;border-radius:6px;background:#ff3b5c;}
+.rlLiveTag .rlDot{width:6px;height:6px;border-radius:50%;background:#fff;animation:rlBlink 1.2s infinite;}
+@keyframes rlBlink{50%{opacity:.25}}
+.rlTabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;}
+.rlTabs::-webkit-scrollbar{display:none;}
+.rlTabs button{height:26px !important;min-height:0 !important;padding:0 9px !important;border-radius:6px !important;background:transparent !important;border:1px solid rgba(190,160,255,.16) !important;
+  color:rgba(236,226,255,.65) !important;font:700 11px var(--sans) !important;white-space:nowrap;box-shadow:none !important;}
+.rlTabs button.on{background:rgba(139,92,246,.3) !important;color:#fff !important;border-color:rgba(167,139,250,.6) !important;}
+.rlLeave{height:26px !important;min-height:0 !important;padding:0 10px !important;border-radius:6px !important;background:transparent !important;border:1px solid rgba(255,120,140,.4) !important;color:#ffb3c0 !important;font:700 11px var(--sans) !important;box-shadow:none !important;}
+.rlSeats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;position:relative;}
+.rlSeat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 2px;border-radius:8px;background:rgba(255,255,255,.03);}
+.rlSeat.me{background:rgba(139,92,246,.16);box-shadow:inset 0 0 0 1px rgba(167,139,250,.5);}
+.rlAv{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font:800 13px var(--sans);color:#fff;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 0 0 2px #120a20,0 0 0 3.5px var(--c);}
+.rlAv img{width:100%;height:100%;object-fit:cover;}
+.rlSeat.empty .rlAv{background:transparent;color:rgba(236,226,255,.35);box-shadow:inset 0 0 0 1.5px dashed rgba(190,160,255,.3);border:1.5px dashed rgba(190,160,255,.28);}
+.rlSeat em{max-width:100%;font:700 10px/1.1 var(--sans);font-style:normal;color:rgba(236,226,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rlSeat.empty em{color:rgba(236,226,255,.35);}
+.rlSeat b{font:800 10px/1 var(--mono,ui-monospace),monospace;color:#fff;}
+.rlWin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);padding:2px 5px;border-radius:5px;font:800 10px/1.1 var(--sans);font-style:normal;white-space:nowrap;animation:rlWinPop .4s cubic-bezier(.2,.9,.3,1.4);}
+.rlWin.up{background:#22c55e;color:#04210f;box-shadow:0 0 12px rgba(34,197,94,.6);}
+.rlWin.down{background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);}
+@keyframes rlWinPop{from{transform:translate(-50%,6px) scale(.6);opacity:0}}
+.rlWatch{grid-column:1/-1;text-align:center;font:600 10px var(--sans);color:rgba(236,226,255,.45);margin-top:2px;}
+
+/* other players' chips on the table */
+.rt3Others{position:absolute;inset:0;pointer-events:none;z-index:2;}
+.rt3Other{position:absolute;width:var(--s);height:var(--s);transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;
+  font:900 calc(var(--s) * .45)/1 var(--sans);color:#fff;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 60%,#000));
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 3px 6px rgba(0,0,0,.6);opacity:.95;}
+
+/* round timer takes the Spin button's place */
+.rlTimer{display:none;}
+body.rlLiveOn #rouSpinBtn2{display:none !important;}
+body.rlLiveOn .rlTimer{grid-area:spin;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:120px;height:48px;padding:0 14px;overflow:hidden;
+  border-radius:10px;background:linear-gradient(180deg,#2a1650,#1b0e33);border:1px solid rgba(167,139,250,.4);}
+.rlTimer b{font:900 17px/1 var(--sans);color:#fff;font-variant-numeric:tabular-nums;}
+.rlTimer span{margin-top:3px;font:700 9.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:rgba(236,226,255,.6);}
+.rlTimer i{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#a78bfa;transform-origin:left;transition:transform .25s linear;}
+.rlTimer.urgent{border-color:#ff5c7a;}
+.rlTimer.urgent i{background:#ff5c7a;}
+.rlTimer.urgent b{color:#ffd0d8;}
+@media(prefers-reduced-motion:reduce){.rlLiveBtn.on .rlDot,.rlLiveTag .rlDot,.rlWin{animation:none;}.rlSheetBox{transition:none;}}

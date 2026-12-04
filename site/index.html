@@ -4415,8 +4415,11 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-r7.css?v=50"/>
 <link rel="stylesheet" href="./assets/hz4-r8.css?v=50"/>
 <link rel="stylesheet" href="./assets/hz4-phone.css?v=51"/>
-<link rel="stylesheet" href="./assets/hz4-r9.css?v=50"/>
+<link rel="stylesheet" href="./assets/hz4-r9.css?v=60"/>
 <link rel="stylesheet" href="./assets/hz4-bannerfx.css?v=58"/>
+<link rel="stylesheet" href="./assets/hz4-stake.css?v=60"/>
+<link rel="stylesheet" href="./assets/hz4-rlive.css?v=60"/>
+<link rel="stylesheet" href="./assets/hz4-friends.css?v=60"/>
 <link rel="stylesheet" href="./assets/hz4-3dall.css?v=59"/>
 <link rel="stylesheet" href="./assets/hz4-btn3d.css?v=77"/>
 <link rel="stylesheet" href="./assets/hz4-feat.css?v=70"/>
@@ -7101,6 +7104,8 @@ const clamp2 = (n)=> Math.max(0, Math.round(Number(n)*100)/100);
 
 const toastEl = $("toast");
 const toast = (msg)=>{ toastEl.textContent=msg; toastEl.classList.add("show"); clearTimeout(toastEl._t); toastEl._t=setTimeout(()=>toastEl.classList.remove("show"), 2600); };
+window.__hzToast = toast;
+window.__hzOpenPlayer = (id)=>{ try{ return openPlayerPopup(id); }catch(_){ } };
 const recoveryBadgeEl = $("recoveryBadge");
 const recoveryBadgeTextEl = $("recoveryBadgeText");
 
@@ -9035,6 +9040,8 @@ if($("privToggle")) $("privToggle").onclick = ()=>{
 
 /* ---------- unified bet helpers (Min / Max / ½ / 2×) ---------- */
 function hzBetMax(){ const b = Number(meProfile?.pts); return Number.isFinite(b) ? Math.max(0.01, clamp2(b)) : 0.01; }
+window.__hzBal = ()=>{ const b = Number(meProfile?.pts); return meProfile && Number.isFinite(b) ? b : null; };
+window.__hzMe = ()=> meProfile ? { id: meProfile.id, name: meProfile.display_name || meProfile.username || "Player", avatar: meProfile.avatar_url || meProfile.avatar || "" } : null;
 (function(){
   const bind = (id, fn)=>{ const el = $(id); if(el) el.onclick = fn; };
   // dice (½/2× already handled by legacy code; add Min/Max)
@@ -12742,7 +12749,7 @@ try{
   const rouCtx=rouCanvas?rouCanvas.getContext("2d"):null;
 
   const rouImgs={bowl:new Image(), rotor:new Image(), ball:new Image()};
-  rouImgs.bowl.src="./assets/3d/rou-bowl.webp"; rouImgs.rotor.src="./assets/3d/rou-rotor.webp"; rouImgs.ball.src="./assets/3d/rou-ball.webp";
+  rouImgs.bowl.src="./assets/3d/rou-bowl.webp?v=60"; rouImgs.rotor.src="./assets/3d/rou-rotor.webp?v=60"; rouImgs.ball.src="./assets/3d/rou-ball.webp";
   rouImgs.bowl.onload=rouImgs.rotor.onload=()=>{ try{ rouDrawWheel(); }catch(_){ } };
 
   // Wheel geometry cache — V4: wide ball track, wooden look
@@ -13167,9 +13174,14 @@ try{
   };
 
   // --- PLACE BET ---
+  function rouTotal(){ let t=0; for(const k in rouBets) t+=rouBets[k].amount; return Math.round(t*100)/100; }
   function rouPlaceBet(key,label,type,numbers,cellEl){
-    if(rouSpinning) return;
+    if(rouSpinning || (window.__rouLive && !window.__rouLive.canBet())) return;
     const amt=rouSelectedChip;
+    if(meProfile && rouTotal()+amt>Number(meProfile.pts)+1e-9){
+      const left=Math.max(0,Math.floor((Number(meProfile.pts)-rouTotal())*100)/100);
+      return toast(left>=0.01?"Not enough balance: you can add up to "+to2(left)+" more":"Not enough balance for another chip");
+    }
     if(!rouBets[key]) rouBets[key]={amount:0,label,type,numbers};
     rouBets[key].amount=Math.round((rouBets[key].amount+amt)*100)/100;
     rouBetStack.push({key,amt});
@@ -13185,15 +13197,44 @@ try{
     if(b.amount<=0.0001) delete rouBets[last.key];
     rouRebuildChips(); rouUpdateTotal(); rouAnnounce();
   }
+  const ROU_SIZE={straight:1,split:2,street:3,corner:4,six:6,doz:12,col:12,half:18,evenodd:18,color:18};
+  function rouCleanBets(src,mult){
+    const out={}; if(!src||typeof src!=="object") return null;
+    for(const k of Object.keys(src).slice(0,80)){
+      const b=src[k]; if(!b||!ROU_SIZE[b.type]||!Array.isArray(b.numbers)) return null;
+      const nums=[...new Set(b.numbers.map(Number))];
+      if(nums.length!==ROU_SIZE[b.type]||nums.some(n=>!Number.isInteger(n)||n<0||n>36)) return null;
+      const amount=Math.round(Number(b.amount)*(mult||1)*100)/100;
+      if(!(amount>=0.01)) return null;
+      out[String(k).slice(0,40)]={amount,label:String(b.label||k).slice(0,24),type:b.type,numbers:nums};
+    }
+    return Object.keys(out).length?out:null;
+  }
+  let rouLast=null; try{ rouLast=rouCleanBets(JSON.parse(localStorage.getItem("hz_rou_last_v1")||"null")); }catch(_){ }
+  function rouLoadBets(src,mult){
+    if(rouSpinning || (window.__rouLive && !window.__rouLive.canBet())) return false;
+    const nb=rouCleanBets(src,mult); if(!nb){ toast("Nothing to put back on the table"); return false; }
+    let tot=0; for(const k in nb) tot+=nb[k].amount; tot=Math.round(tot*100)/100;
+    if(meProfile && tot>Number(meProfile.pts)+1e-9){ toast("Not enough balance: that bet is "+to2(tot)); return false; }
+    rouBets=nb; rouBetStack=Object.keys(nb).map(k=>({key:k,amt:nb[k].amount}));
+    rouRebuildChips(); rouUpdateTotal(); rouAnnounce(); return true;
+  }
   // the 3D table places every kind of bet through this (inside bets have no cell of their own)
   window.__rou={
     place:(key,label,type,numbers)=>{ let cell=null; document.querySelectorAll(".rouCell,.rouBottomCell").forEach(c=>{ if(c._rouKey===key) cell=c; }); rouPlaceBet(key,label,type,numbers,cell); },
     undo:rouUndo,
     bets:()=>JSON.parse(JSON.stringify(rouBets)),  // a copy: the page can show bets but never change them
     spinning:()=>rouSpinning,
-    history:()=>rouHistoryArr.slice()
+    history:()=>rouHistoryArr.slice(),
+    total:rouTotal,
+    last:()=>rouLast?JSON.parse(JSON.stringify(rouLast)):null,
+    repeat:(mult)=>rouLoadBets(rouLast,mult||1),
+    load:(b)=>rouLoadBets(b,1),
+    clear:()=>{ if(rouSpinning) return; rouBets={}; rouBetStack=[]; document.querySelectorAll(".rouBetChip").forEach(c=>c.remove()); rouUpdateTotal(); rouAnnounce(); },
+    // live table: the shared spin (same ball path for everyone, the result picked once for the table)
+    liveSpin:(o)=>rouLiveSpin(o)
   };
-  if(location.hostname==="127.0.0.1") window.__rouTestBall=(cb)=>rouStartBall(cb); // local preview only: watch the ball without a wager
+  if(location.hostname==="127.0.0.1") window.__rouTestBall=(cb,o)=>rouStartBall(cb,o); // local preview only: watch the ball without a wager
   function rouRenderChipOn(cellEl,amount){
     let chip=cellEl.querySelector(".rouBetChip");
     if(!chip){chip=document.createElement("div");chip.className="rouBetChip";cellEl.appendChild(chip);}
@@ -13231,20 +13272,21 @@ try{
   const DEFLECT=Array.from({length:8},(_,k)=>k*Math.PI/4+Math.PI/8);
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const wrap2pi=(x)=>((x%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
-  const pocketAt=(theta)=>Math.floor(wrap2pi(theta-rouAngle+Math.PI/2)/SLICE)%37;
-  const pocketCenter=(idx)=>rouAngle+idx*SLICE+SLICE/2-Math.PI/2;
-
-  function rouStartBall(onSettle){
-    const st={t:0,r:RB.track,vr:0,th:Math.random()*2*Math.PI,w:-rnd(17,21),z:0,vz:0,
-              wWheel:rnd(2.1,2.7),phase:"track",fall:rnd(4.2,5.2),inRing:0,hitDef:-1,done:false};
-    ball.active=true; ball.settled=false; ball.phase="track"; ball.z=0;
-    let last=performance.now();
+  const pocketAtA=(theta,ang)=>Math.floor(wrap2pi(theta-ang+Math.PI/2)/SLICE)%37;
+  const pocketCenterA=(idx,ang)=>ang+idx*SLICE+SLICE/2-Math.PI/2;
+  const pocketCenter=(idx)=>pocketCenterA(idx,rouAngle);
+  function rouRng(seed){ let a=seed>>>0; return function(){ a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+  const rouSeed=()=>{ try{ return crypto.getRandomValues(new Uint32Array(1))[0]; }catch(_){ return Math.floor(Math.random()*4294967296); } };
+  function rouMakeSim(rand,ang0){
+    const rr=(a,b)=>a+rand()*(b-a);
+    const st={t:0,r:RB.track,vr:0,th:rand()*2*Math.PI,w:-rr(17,21),z:0,vz:0,
+              wWheel:rr(2.1,2.7),phase:"track",fall:rr(4.2,5.2),inRing:0,hitDef:-1,done:false,ang:ang0,wW:0};
     const DT=1/240;
-    function step(){
+    st.step=function(){
       st.t+=DT;
       // the rotor slows down by itself, never quite stopping (idle speed)
       const wW=Math.max(0.18, st.wWheel*Math.exp(-st.t/7));
-      rouAngle+=wW*DT;
+      st.ang+=wW*DT;
       // airborne: keeps its own speed, falls back under gravity
       if(st.z>0 || st.vz>0){
         st.vz-=13*DT; st.z+=st.vz*DT;
@@ -13261,9 +13303,9 @@ try{
         // diamonds on the bowl: a hit sends it bouncing and steals speed
         if(st.r<0.875 && st.r>0.81 && st.z===0){
           for(let k=0;k<8;k++){
-            const d=wrap2pi(st.th-DEFLECT[k]); if((d<0.06||d>2*Math.PI-0.06) && st.hitDef!==k && Math.random()<0.65){
-              st.hitDef=k; st.w*=rnd(0.45,0.85); st.vz=rnd(0.7,1.4); st.vr+=rnd(-0.25,0.05);
-              if(Math.random()<0.25) st.w*=-0.3;          // a hard knock can turn it round
+            const d=wrap2pi(st.th-DEFLECT[k]); if((d<0.06||d>2*Math.PI-0.06) && st.hitDef!==k && rand()<0.65){
+              st.hitDef=k; st.w*=rr(0.45,0.85); st.vz=rr(0.7,1.4); st.vr+=rr(-0.25,0.05);
+              if(rand()<0.25) st.w*=-0.3;          // a hard knock can turn it round
             }
           }
         }
@@ -13276,19 +13318,19 @@ try{
         if(st.z===0){
           // relative to the rotor
           let rel=st.w-wW;
-          const before=pocketAt(st.th);
+          const before=pocketAtA(st.th,st.ang);
           const thNext=st.th+st.w*DT;
-          const after=pocketAt(thNext);
+          const after=pocketAtA(thNext,st.ang);
           if(before!==after){
             const sp=Math.abs(rel);
             if(sp>2.4){                   // smacks a fret: bounces back and jumps
-              rel=-rel*rnd(0.25,0.5)+rnd(-0.8,0.8); st.vz=Math.min(2.6,0.32*sp)*rnd(0.6,1); st.vr+=rnd(-0.2,0.25);
+              rel=-rel*rr(0.25,0.5)+rr(-0.8,0.8); st.vz=Math.min(2.6,0.32*sp)*rr(0.6,1); st.vr+=rr(-0.2,0.25);
             } else if(sp>0.35){ rel=-rel*0.3; }   // rattles against the wall
             else { rel=0; }
             st.w=rel+wW;
           } else {
             // rolling inside a pocket: friction plus a gentle pull to the pocket floor's centre
-            const c=pocketCenter(before); let off=wrap2pi(st.th-c); if(off>Math.PI) off-=2*Math.PI;
+            const c=pocketCenterA(before,st.ang); let off=wrap2pi(st.th-c); if(off>Math.PI) off-=2*Math.PI;
             // rolling friction stops it crisply (no long crawl); the pocket floor centres it
             const fr=3.2*DT; rel=Math.abs(rel)<=fr?0:rel-Math.sign(rel)*fr;
             rel+=(-38*off-9*rel)*DT*(st.inRing>0.35?1:0.2);
@@ -13296,16 +13338,37 @@ try{
             if(st.inRing>0.9 && Math.abs(rel)<0.18 && Math.abs(off)<0.05 && Math.abs(st.vr)<0.08){ st.phase="rest"; st.idx=before; }
           }
         }
-        if(st.t>16 && st.phase!=="rest"){ st.z=0; st.vz=0; st.phase="rest"; st.idx=pocketAt(st.th); }   // safety net
+        if(st.t>16 && st.phase!=="rest"){ st.z=0; st.vz=0; st.phase="rest"; st.idx=pocketAtA(st.th,st.ang); }   // safety net
       }
       st.th+=st.w*DT;
+    
+      st.wW=wW;
+    };
+    return st;
+  }
+  // opts: {seed, angle0, target} — target = the pocket number the ball must end in (live table)
+  function rouStartBall(onSettle,opts){
+    opts=opts||{};
+    const seed=Number.isInteger(opts.seed)?opts.seed:rouSeed();
+    let ang0=Number.isFinite(opts.angle0)?opts.angle0:rouAngle, want=-1;
+    if(Number.isInteger(opts.target)){
+      // play the spin once off-screen, then turn the rotor by whole pockets so the same ball path ends on the target
+      const pre=rouMakeSim(rouRng(seed),ang0); let g=0; while(pre.phase!=="rest" && g++<240*20) pre.step();
+      want=ROU_ORDER.indexOf(opts.target); if(want>=0) ang0+=(pre.idx-want)*SLICE;
     }
+    rouAngle=ang0;
+    const st=rouMakeSim(rouRng(seed),ang0);
+    ball.active=true; ball.settled=false; ball.phase="track"; ball.z=0;
+    let last=performance.now();
+    const DT=1/240;
     function frame(now){
       let ms=Math.min(250,now-last); last=now;
       let n=Math.round(ms/1000/DT);
-      while(n-->0 && st.phase!=="rest") step();
+      while(n-->0 && st.phase!=="rest") st.step();
+      rouAngle=st.ang;
       ball.angle=st.th; ball.radius=st.r*wg.R; ball.z=st.z;
       if(st.phase==="rest"){
+        if(want>=0 && st.idx!==want) st.idx=want;     // never show a different number from the table's result
         ball.phase="rest"; ball.settled=true; ball.idx=st.idx; ball.rel=wrap2pi(pocketCenter(st.idx)-rouAngle); ball.radius=RB.settle*wg.R; ball.z=0;
         rouDrawWheel();
         onSettle(ROU_ORDER[st.idx]);
@@ -13316,7 +13379,22 @@ try{
     }
     requestAnimationFrame(frame);
   }
-
+  // live table spin: o = {seed, angle0, target}; resolves this player's own bets on the shared number
+  function rouLiveSpin(o){
+    if(rouSpinning) return false;
+    let totalBet=meProfile?rouTotal():0;   // signed out: just watch the ball
+    if(meProfile && totalBet>Number(meProfile.pts)+1e-9){ toast("Not enough balance: your bets were taken off"); rouBets={}; rouBetStack=[]; rouRebuildChips(); rouUpdateTotal(); rouAnnounce(); totalBet=0; }
+    if(totalBet>=0.01){ rouLast=JSON.parse(JSON.stringify(rouBets)); try{ localStorage.setItem("hz_rou_last_v1",JSON.stringify(rouLast)); }catch(_){ } }
+    rouSpinning=true; rouIdleRunning=false; $("rouSpinBtn2").classList.add("spinning");
+    try{ window.dispatchEvent(new CustomEvent("rou:spin",{detail:{live:true}})); }catch(_){ }
+    rouStartBall(function(num){
+      if(totalBet>=0.01) rouResolveBets(num,rouColor(num),totalBet);
+      else { try{ window.dispatchEvent(new CustomEvent("rou:result",{detail:{num,color:rouColor(num),payout:0,bet:0,watch:true}})); }catch(_){ }
+        rouHistoryArr.unshift({num,color:rouColor(num)}); if(rouHistoryArr.length>20) rouHistoryArr.length=20; rouRenderHistory();
+        setTimeout(()=>{ rouBets={}; rouBetStack=[]; document.querySelectorAll(".rouBetChip").forEach(c=>c.remove()); rouUpdateTotal(); rouSpinning=false; rouIdleRunning=true; $("rouSpinBtn2").classList.remove("spinning"); rouAnnounce(); },2500); }
+    },{seed:o.seed,angle0:o.angle0,target:o.target});
+    return true;
+  }
   // --- SPIN ---
   $("rouSpinBtn2").onclick=async()=>{
     if(rouSpinning) return;
@@ -13328,6 +13406,8 @@ try{
     if(totalBet<0.01) return toast("Place a bet first");
     totalBet=Math.round(totalBet*100)/100;
     if(totalBet>meProfile.pts) return toast("Not enough points");
+    if(window.__rouLive && window.__rouLive.on()) return toast("Live table: the ball spins for everyone when the timer ends");
+    rouLast=JSON.parse(JSON.stringify(rouBets)); try{ localStorage.setItem("hz_rou_last_v1",JSON.stringify(rouLast)); }catch(_){ }
 
     rouSpinning=true;
     rouIdleRunning=false;
@@ -15060,6 +15140,7 @@ restoreMinesState();
     let i = BETS.indexOf(st.bet);
     if(i < 0){ i = 0; for(let k=0;k<BETS.length;k++) if(BETS[k] <= st.bet) i = k; }
     i = Math.max(0, Math.min(BETS.length-1, i + dir));
+    if(dir > 0 && meProfile && BETS[i] > Number(meProfile.pts) + 1e-9) return toast("Max bet is your balance: " + to2(meProfile.pts));
     st.bet = BETS[i];
     saveCfg(); syncBalance(); sfx.tick();
   }
@@ -15081,8 +15162,11 @@ restoreMinesState();
     const bv = el("sbBetVal");
     if(bv) bv.onchange = ()=>{
       const v = Number(String(bv.value).replace(/[^\d.]/g, ""));
-      let best = BETS[0];
-      for(const b of BETS) if(Math.abs(b - v) < Math.abs(best - v)) best = b;
+      const can = meProfile ? BETS.filter(b => b <= Number(meProfile.pts) + 1e-9) : BETS;
+      const list = can.length ? can : [BETS[0]];
+      let best = list[0];
+      for(const b of list) if(Math.abs(b - v) < Math.abs(best - v)) best = b;
+      if(meProfile && v > Number(meProfile.pts) + 1e-9) toast("Max bet is your balance: " + to2(meProfile.pts));
       st.bet = best; saveCfg(); syncBalance();
     };
     const ante = el("sbAnteBtn");
@@ -16466,6 +16550,7 @@ restoreMinesState();
     let i=BETS.indexOf(st.bet);
     if(i<0){ i=0; for(let k=0;k<BETS.length;k++) if(BETS[k]<=st.bet) i=k; }
     i=Math.max(0,Math.min(BETS.length-1,i+d));
+    if(d>0 && meProfile && BETS[i]>Number(meProfile.pts)+1e-9) return toast("Max bet is your balance: "+to2(meProfile.pts));
     st.bet=BETS[i]; saveCfg(); syncBalance(); beep(880,.03,"square",.02);
   }
 
@@ -16486,8 +16571,11 @@ restoreMinesState();
     const bv=el("lvBetVal");
     if(bv) bv.onchange=()=>{
       const v=Number(String(bv.value).replace(/[^\d.]/g,""));
-      let best=BETS[0];
-      for(const x of BETS) if(Math.abs(x-v)<Math.abs(best-v)) best=x;
+      const can=meProfile?BETS.filter(x=>x<=Number(meProfile.pts)+1e-9):BETS;
+      const list=can.length?can:[BETS[0]];
+      let best=list[0];
+      for(const x of list) if(Math.abs(x-v)<Math.abs(best-v)) best=x;
+      if(meProfile && v>Number(meProfile.pts)+1e-9) toast("Max bet is your balance: "+to2(meProfile.pts));
       st.bet=best; saveCfg(); syncBalance();
     };
     const t=el("lvTurboBtn"); if(t) t.onclick=()=>{ st.turbo=!st.turbo; t.classList.toggle("sbOn",st.turbo); saveCfg(); };
@@ -17874,12 +17962,15 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 </script>
 <script src="./assets/hz4.js?v=50" defer></script>
 <script src="./assets/hz4-lobby.js?v=52" defer></script>
-<script src="./assets/hz4-roulette.js?v=50" defer></script>
+<script src="./assets/hz4-roulette.js?v=60" defer></script>
+<script src="./assets/hz4-rlive.js?v=60" defer></script>
+<script src="./assets/hz4-stake.js?v=60" defer></script>
+<script src="./assets/hz4-friends.js?v=60" defer></script>
 <script src="./assets/hz4-info.js?v=50" defer></script>
 <script src="./assets/hz4-motion.js?v=72" defer></script>
 <script src="./assets/hz4-phone.js?v=70" defer></script>
 <script src="./assets/hz4-3dplus.js?v=59" defer></script>
-<script src="./assets/hz4-feat.js?v=74" defer></script>
+<script src="./assets/hz4-feat.js?v=75" defer></script>
 <script src="./assets/hz4-profile.js?v=1" defer></script>
 <script src="./assets/hz4-replay.js?v=1" defer></script>
 <script src="./assets/hz4-slots.js?v=8" defer></script>

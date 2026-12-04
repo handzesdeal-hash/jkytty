@@ -75,6 +75,7 @@
         <div class="hzPMBar"><i style="width:${esc(fill || "0%")}"></i></div><div class="hzPMProg"><span>${esc(prog)}</span><span>${esc(pct)}</span></div>
         <div class="hzPMList">
           <button type="button" data-a="profile">Profile & stats</button>
+          <button type="button" data-a="friends">Friends</button>
           <button type="button" data-a="wallet">Wallet</button>
           <button type="button" data-a="bets">My bets</button>
           <button type="button" data-a="case">Daily case</button>
@@ -96,6 +97,7 @@
     menu.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-a]"); if (!b) return; const a = b.dataset.a; close();
       if (a === "profile") { if (typeof openProfile === "function") openProfile(); }
+      else if (a === "friends") { if (window.hzOpenFriends) window.hzOpenFriends(); }
       else if (a === "wallet") { const w = $("#walletBtn"); if (w) w.click(); }
       else if (a === "tilt") { if (window.hzEnableTilt) window.hzEnableTilt(); }
       else if (a === "out") { const s = $("#signOutBtn"); if (s) s.click(); }

@@ -9,7 +9,7 @@
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
   const LAYOUTS = {};
-  const V = "50";
+  const V = "60";
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
   const colorOf = (n) => (n === 0 ? "green" : REDS.has(n) ? "red" : "black");
   const CHIP = (v) => v >= 10000 ? "10k" : v >= 1000 ? "1k" : v >= 100 ? "100" : v >= 10 ? "10" : v >= 1 ? "1" : v >= 0.1 ? "01" : "001";
@@ -80,6 +80,8 @@
       return avg(others.map((n) => ctr(R("s_" + n))));
     }
 
+    // the live table draws other players' chips with the same positions
+    window.__rt3 = { stage, posFor: (k, b) => (L ? posFor(k, b) : null), chipPx: () => parseFloat(chipsEl.style.getPropertyValue("--chip")) || 22 };
     function place(key, label, type, numbers) { if (window.__rou) window.__rou.place(key, label, type, numbers); }
     function tapNumber(px, py, fallbackKey) {
       const r1 = R("s_1"), cw = r1[2] - r1[0], ch = r1[3] - r1[1], mx = cw * 0.27, my = ch * 0.27;

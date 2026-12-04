@@ -1,0 +1,6 @@
+/* note shown when a bet box was brought down to your balance */
+.hzStakeTip{position:fixed;z-index:9999;max-width:220px;padding:7px 10px;border-radius:8px;background:#1a0b2e;color:#fff;font:600 12px/1.3 var(--sans,system-ui);
+  box-shadow:0 0 0 1px rgba(255,90,120,.55),0 8px 22px rgba(0,0,0,.5);opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .18s,transform .18s;}
+.hzStakeTip.show{opacity:1;transform:none;}
+.hzStakeOver{box-shadow:0 0 0 2px rgba(255,90,120,.75) !important;animation:hzStakeShake .32s;}
+@keyframes hzStakeShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
