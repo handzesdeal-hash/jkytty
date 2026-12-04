@@ -194,3 +194,14 @@
 #view-blackjack .bj2Spot .bj2Pile img{position:absolute;left:8%;width:84%;top:calc(4% - var(--i) * 7%);z-index:calc(1 + var(--i));
   filter:drop-shadow(0 2px 1.5px rgba(8,0,22,.55));}
 .bj2Spot span{z-index:9;}
+
+/* v67: smaller cards (real cards are small next to the chips), lit like the dim table instead of glowing white */
+@media(min-width:701px){#view-blackjack #bjDealerCards,#view-blackjack .bjHandCards{zoom:.6 !important;}}
+@media(max-width:700px){
+  #view-blackjack #bjDealerCards,#view-blackjack .bjHandCards{zoom:.44 !important;}
+  #view-blackjack #bjPlayerCards[data-hands]:not([data-hands="1"]) .bjHandCards{zoom:.36 !important;}
+  #view-blackjack #bjPlayerCards[data-hands]:not([data-hands="1"]):not([data-hands="2"]) .bjHandCards{zoom:.3 !important;}
+}
+#view-blackjack .bjFace.img,#view-blackjack .bjBack{filter:brightness(.92) saturate(.96);}
+#view-blackjack .bjFace,#view-blackjack .bjBack{
+  box-shadow:0 1px 0 #d6cfe2,0 2px 0 #8f86a3,0 2px 2px rgba(10,2,26,.65),0 6px 10px -2px rgba(10,2,26,.45),0 14px 24px -10px rgba(10,2,26,.4) !important;}
