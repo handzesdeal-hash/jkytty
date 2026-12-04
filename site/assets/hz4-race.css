@@ -326,3 +326,17 @@
 .hzClock .d .f1~.lo:not(.f2)::after,.hzClock .d .lo:has(~.f1)::after{animation:hzFlipShade .56s ease forwards;}
 @keyframes hzFlipShade{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.hzClock .d .f1,.hzClock .d .f2{animation:none;display:none;}}
+/* month list from 4th down: # · player · wagered · prize */
+.hzRList .hzRHead,.hzRList .hzRRows li{grid-template-columns:26px minmax(0,1fr) auto 62px;gap:10px;}
+.hzRList .hzRHead span:nth-child(3){text-align:right;}
+.hzRList .hzRHead span:last-child{text-align:right;}
+.hzRList .hzRRows .r{background:none;border:0;width:auto;justify-content:start;font:600 14px var(--sans);color:rgba(236,226,255,.55);}
+.hzRList .hzRRows li{height:58px;}
+.hzRList .hzRRows .n{gap:10px;}
+.hzRList .hzRRows .n em{font:600 14px var(--sans);}
+.hzRList .hzRRows .w{font:500 13.5px var(--sans);color:rgba(255,255,255,.92);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
+.hzRList .hzRRows b.pr{font:800 14px var(--sans);color:#fff;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.hzRList .hzRRows b.pr.none{color:rgba(236,226,255,.3);font-weight:600;}
+.hzRList .hzRAva.sm{width:32px;height:32px;}
+@media (max-width:380px){.hzRList .hzRHead,.hzRList .hzRRows li{grid-template-columns:20px minmax(0,1fr) auto 52px;gap:7px;}
+  .hzRList .hzRRows .w{font-size:12.5px;}.hzRList .hzRAva.sm{width:28px;height:28px;}}

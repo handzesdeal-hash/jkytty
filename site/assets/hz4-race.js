@@ -288,7 +288,7 @@
         </div>
         <div class="hzRTabs" role="tablist"><button type="button" class="hzNoSkin on" data-t="month" role="tab">This month</button><button type="button" class="hzNoSkin" data-t="day" role="tab">Last 24 hours</button><i></i></div>
         <div class="hzRList">
-          <div class="hzRHead"><span>#</span><span>Player</span><span>Wagered</span></div>
+          <div class="hzRHead"><span>#</span><span>Player</span><span>Wagered</span><span>Prize</span></div>
           <ol class="hzRRows"></ol>
         </div>
         <div class="hzRDay">
@@ -345,15 +345,15 @@
       return "";
     };
     $(".hzRRows", root).innerHTML = rest.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${k}"><span class="r">${k + 4}</span>
-      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}${prizeSplit()[k + 3] ? `<i class="pz">${usd0(prizeSplit()[k + 3])}</i>` : ""}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
-      <b>${fmt(p.month_wager)}</b></li>`).join("");
+      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}</em></span></span>
+      <span class="w">${usd2(p.month_wager)}</span><b class="pr${prizeSplit()[k + 3] ? "" : " none"}">${prizeSplit()[k + 3] ? usd0(prizeSplit()[k + 3]) : "–"}</b></li>`).join("");
     // podium amounts count up the first time they are shown
     root.querySelectorAll(".hzPAmt[data-v]").forEach((el) => countUp(el, Number(el.dataset.v), el.dataset.usd ? usd0 : false));
     const bar = $(".hzRMe", root);
     if (meId && me) {
       bar.hidden = false;
-      bar.innerHTML = `<div><span>Your position</span><b>${me.rank ? "#" + me.rank : "Not ranked yet"}</b></div><div><span>Wagered</span><b>${fmt(me.wager)}</b></div>
-        ${me.rank === 1 ? `<div class="lead">You're in the lead</div>` : me.rank && cache[me.rank - 2] ? `<div class="gap"><span>To pass #${me.rank - 1}</span><b>${fmt(cache[me.rank - 2].month_wager - me.wager + 0.01)}</b></div>` : ""}
+      bar.innerHTML = `<div><span>Your position</span><b>${me.rank ? "#" + me.rank : "Not ranked yet"}</b></div><div><span>Wagered</span><b>${usd2(me.wager)}</b></div>
+        ${me.rank === 1 ? `<div class="lead">You're in the lead</div>` : me.rank && cache[me.rank - 2] ? `<div class="gap"><span>To pass #${me.rank - 1}</span><b>${usd2(cache[me.rank - 2].month_wager - me.wager + 0.01)}</b></div>` : ""}
         <span class="meBar"><i style="width:${me.rank === 1 ? 100 : me.rank && cache[me.rank - 2] ? Math.max(3, Math.min(100, me.wager / cache[me.rank - 2].month_wager * 100)).toFixed(1) : 0}%"></i></span>`;
     } else bar.hidden = true;
   }
