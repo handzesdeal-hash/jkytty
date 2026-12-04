@@ -2,7 +2,7 @@
    Blender table while a hand is running. Read-only: it only looks at window.__bjState(). */
 (function () {
   "use strict";
-  const V = "62";
+  const V = "63";
   // circle centres on the rendered table, as a share of the picture (render_bj_table.py)
   const SPOTS = {
     port: { bet: [50, 85.8, 14.9], pairs: [33.5, 82.6, 9.3], bust: [66.5, 82.6, 9.3] },
@@ -47,9 +47,27 @@
     }
   }
 
-  window.__bjOnRender = () => { place(); update(); };
+  // the shoe: the deck element moves onto the felt and wears the Blender shoe; cards leave from its mouth
+  function shoe() {
+    const area = document.querySelector("#bjStage .bjArea"), deck = document.getElementById("bjDeck");
+    if (!area || !deck) return;
+    if (deck.parentElement !== area) area.appendChild(deck);
+    Object.assign(deck.dataset, { mx: "0.283", my: "0.741", rot: "28", cw: "0.3" });
+    deck.title = "Shoe";
+  }
+  // fetch the 52 Blender card faces once, quietly, so the first deal never shows a blank card
+  let preloaded = false;
+  function preload() {
+    if (preloaded) return; preloaded = true;
+    const go = () => { for (const s of "SHDC") for (const r of ["A","2","3","4","5","6","7","8","9","10","J","Q","K"]) { const i = new Image(); i.decoding = "async"; i.src = `./assets/cards/${r}${s}.webp?v=63`; } };
+    (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(go);
+  }
+
+  window.__bjOnRender = () => { shoe(); place(); update(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
   window.addEventListener("resize", place);
-  const boot = () => { place(); update(); };
+  const boot = () => { shoe(); place(); update(); };
+  window.addEventListener("hashchange", () => { if (/blackjack/.test(location.hash)) preload(); });
+  if (/blackjack/.test(location.hash)) preload();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   void V;
 })();

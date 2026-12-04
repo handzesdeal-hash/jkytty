@@ -4430,7 +4430,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-slotbar.css?v=7"/>
 <link rel="stylesheet" href="./assets/hz4-topbar.css?v=3">
 <link rel="stylesheet" href="./assets/hz4-race.css?v=19">
-<link rel="stylesheet" href="./assets/hz4-bj2.css?v=62"/>
+<link rel="stylesheet" href="./assets/hz4-bj2.css?v=63"/>
 </head>
 <body>
 
@@ -11355,7 +11355,7 @@ function bjCardEl(card, faceDown=false){
   wrap.innerHTML = `
     <div class="bjTrail"></div>
     <div class="bjCardInner">
-      <div class="bjFace" data-r="${card.r}">
+      <div class="bjFace img" data-r="${card.r}" style="--face:url('./cards/${card.r}${card.s}.webp?v=63')">
         <div class="bjRank ${bjIsRed(card.s)?"bjRed":"bjBlack"}">${card.r}</div>
         <div class="bjSuit ${bjIsRed(card.s)?"bjRed":"bjBlack"}">${bjSuitChar(card.s)}</div>
         <div class="bjPip ${bjIsRed(card.s)?"bjRed":"bjBlack"}">${/[JQK]/.test(card.r) ? `<b>${card.r}</b>` : ""}${bjSuitChar(card.s)}</div>
@@ -11464,39 +11464,56 @@ async function bjDealAnim(cardEl, toContainer){
     cardEl.style.visibility = "";
   }
 
-  // create floating clone
+  // create floating clone: it leaves the shoe face down and turns over once it lies on the felt
+  const faceUp = cardEl.classList.contains("flipped");
   const float = cardEl.cloneNode(true);
   float.classList.add("dealing");
+  float.classList.remove("flipped");
   float.style.position="fixed";
   float.style.left = "0px";
   float.style.top = "0px";
   float.style.zIndex="500"; // ensure incoming card flies above existing stack
   float.style.pointerEvents="none";
-  float.style.transformOrigin="0 0";
+  float.style.transformOrigin="50% 50%";
+  float.style.rotate = "0deg";
   document.body.appendChild(float);
 
   // after append, measure floating card size
   const fw = float.getBoundingClientRect().width;
   const fh = float.getBoundingClientRect().height;
 
-  const startX = dr.left + dr.width/2 - fw/2;
-  const startY = dr.top  + dr.height/2 - fh/2;
+  // the card comes out of the shoe's mouth (share of the shoe picture), at the shoe's angle
+  const mx = parseFloat(deck.dataset.mx || "0.5"), my = parseFloat(deck.dataset.my || "0.5");
+  const shoeRot = parseFloat(deck.dataset.rot || "0"), shoeCard = parseFloat(deck.dataset.cw || "0");
+  const ox = dr.left + dr.width*mx, oy = dr.top + dr.height*my;
+  const startX = ox - fw/2;
+  const startY = oy - fh/2;
   float.style.left = startX + "px";
   float.style.top  = startY + "px";
 
-  const xEnd = tr.left;
-  const yEnd = tr.top;
+  const sx = fw ? (tr.width||fw)/fw : 1;
+  const s0 = shoeCard && fw ? (dr.width*shoeCard)/fw : sx*.8;
+  const dx = (tr.left + (tr.width||fw)/2) - ox, dy = (tr.top + (tr.height||fh)/2) - oy;
+  const rest = [-1.6, 1.1, -0.6, 1.5, -1.1, 0.7, -1.4, 0.9][childIndex % 8];
+  const rad = shoeRot*Math.PI/180, pullX = -Math.sin(rad)*22, pullY = Math.cos(rad)*22;   // slide a little further out of the mouth first
 
   await float.animate([
-    { transform:`translate(0px,0px) rotate(${Math.random()*6-3}deg) scale(.96)`, opacity:1 },
-    { transform:`translate(${xEnd - startX}px, ${yEnd - startY}px) rotate(${Math.random()*6-3}deg) scale(${fw ? (tr.width||fw)/fw : 1})` , opacity:1 }
+    { transform:`translate(0px,0px) rotate(${shoeRot}deg) scale(${s0})`, filter:"drop-shadow(0 1px 1px rgba(0,0,0,.6))", offset:0 },
+    { transform:`translate(${pullX}px,${pullY}px) rotate(${shoeRot}deg) scale(${s0*1.04})`, filter:"drop-shadow(0 3px 3px rgba(0,0,0,.55))", offset:.18 },
+    { transform:`translate(${dx*.62}px,${dy*.62 - 14}px) rotate(${rest + (shoeRot-rest)*.25}deg) scale(${sx*1.07})`, filter:"drop-shadow(0 18px 14px rgba(0,0,0,.42))", offset:.7 },
+    { transform:`translate(${dx}px,${dy}px) rotate(${rest}deg) scale(${sx})`, filter:"drop-shadow(0 2px 2px rgba(0,0,0,.6))", offset:1 }
   ], {
-    duration: 380,
-    easing: "cubic-bezier(.12,.8,.18,1)"
+    duration: 560,
+    easing: "cubic-bezier(.33,.66,.32,1)"
   }).finished.catch(()=>{});
 
   float.remove();
+  if(faceUp){ cardEl.classList.remove("flipped"); cardEl.classList.add("bjLanding"); }
   toContainer.appendChild(cardEl);
+  if(faceUp){
+    void cardEl.offsetWidth;   // lay it down face down first, then turn it over on the felt
+    requestAnimationFrame(()=>{ cardEl.classList.add("flipped"); setTimeout(()=>cardEl.classList.remove("bjLanding"), 600); });
+  }
 
   // If stacking, immediately place the real card at its stacked coordinates so it doesn't jump post-anim
   if(willStack){
@@ -11674,6 +11691,7 @@ if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
     bj.active = true; bj.settled = false; bj.stake = o.bet || 1; bj.sidePairs = o.pairs || 0; bj.sideBust = o.bust || 0; bj.holeCardHidden = !!o.hole;
     bjRender();
   };
+  window.__bjTestDeal = (card, toDealer, faceDown) => bjDealAnim(bjCardEl(card, !!faceDown), toDealer ? $("bjDealerCards") : bjGetHandCards(0));
 }
 
 function bjUpdateStackedLayouts(){
@@ -17983,7 +18001,7 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-lobby.js?v=52" defer></script>
 <script src="./assets/hz4-roulette.js?v=61" defer></script>
 <script src="./assets/hz4-rlive.js?v=61" defer></script>
-<script src="./assets/hz4-bj2.js?v=62" defer></script>
+<script src="./assets/hz4-bj2.js?v=63" defer></script>
 <script src="./assets/hz4-stake.js?v=60" defer></script>
 <script src="./assets/hz4-friends.js?v=60" defer></script>
 <script src="./assets/hz4-info.js?v=50" defer></script>

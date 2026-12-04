@@ -57,10 +57,9 @@
 #view-blackjack .bjCorner2 i{font-style:normal;font-size:17px;margin-top:2px;font-family:inherit;}
 #view-blackjack .bjRed{color:#c1121f !important;}
 #view-blackjack .bjBlack{color:#16121f !important;}
-#view-blackjack .bjBack,#view-blackjack .bjDeck{background:#2a1060 url("./3d/card-back.webp?v=62") center/100% 100% no-repeat !important;}
+#view-blackjack .bjBack,.bjCard.dealing .bjBack{background:#2a1060 url("./3d/card-back.webp?v=62") center/100% 100% no-repeat !important;}
 #view-blackjack .bjBack::before,#view-blackjack .bjBack::after,#view-blackjack .bjDeck::before,#view-blackjack .bjDeck::after{content:none !important;display:none !important;}
-#view-blackjack .bjDeck{border-radius:8px !important;border:0 !important;box-shadow:2px 2px 0 #d9d3e6,4px 4px 0 #b9b1c9,6px 6px 0 #9a91ab,0 14px 24px -6px rgba(0,0,0,.6) !important;
-  width:70px !important;height:98px !important;top:4% !important;right:3% !important;}
+
 
 /* ---- chips on the circles ---- */
 .bj2Spots{position:absolute;inset:0;pointer-events:none;z-index:1;}
@@ -79,7 +78,7 @@
   #view-blackjack .bjLaneTitle{font-size:9px !important;}
   #view-blackjack .bjScorePill{height:22px;min-width:32px;font-size:12px !important;}
   #view-blackjack #bjDealerCards,#view-blackjack .bjHandCards{zoom:.62 !important;}
-  #view-blackjack .bjDeck{visibility:hidden !important;width:40px !important;height:56px !important;}
+
   #view-blackjack .bjHandMeta{font-size:10px !important;margin-bottom:4px !important;}
 }
 
@@ -108,3 +107,32 @@
   #view-blackjack #bjPlayerCards[data-hands]:not([data-hands="1"]) .bjHandMeta{font-size:9px !important;padding:2px 7px !important;}
 }
 @media(max-width:700px){#view-blackjack .bjLane:has(#bjPlayerCards[data-hands]:not([data-hands="1"])) .bjLaneTitle{display:none !important;}}
+
+/* ---- v63: Blender card faces, the shoe on the felt, cards resting at a natural angle ---- */
+#view-blackjack .bjFace.img,.bjCard.dealing .bjFace.img{background:#f1eef5 var(--face) center/100% 100% no-repeat !important;}
+#view-blackjack .bjFace.img>*,#view-blackjack .bjFace.img::before{display:none !important;}
+#view-blackjack .bjArea #bjDeck.bjDeck{position:absolute !important;display:block !important;visibility:visible !important;z-index:3;
+  top:1% !important;right:1.5% !important;left:auto !important;width:17% !important;height:auto !important;aspect-ratio:490/610;
+  background:url("./3d/bj-shoe.webp?v=63") center/contain no-repeat !important;transform:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:visible !important;}
+#view-blackjack .bjArea #bjDeck.bjDeck.bump{animation:bj2ShoeBump .22s ease-out;}
+@keyframes bj2ShoeBump{0%{translate:0 0;rotate:0deg}40%{translate:-1px 2px;rotate:-.6deg}100%{translate:0 0;rotate:0deg}}
+/* every card lies a little crooked, like a dealer put it there (same angles the deal animation lands on) */
+#view-blackjack #bjDealerCards>.bjCard:nth-child(8n+1),#view-blackjack .bjHandCards>.bjCard:nth-child(8n+1){rotate:-1.6deg;}
+#view-blackjack #bjDealerCards>.bjCard:nth-child(8n+2),#view-blackjack .bjHandCards>.bjCard:nth-child(8n+2){rotate:1.1deg;}
+#view-blackjack #bjDealerCards>.bjCard:nth-child(8n+3),#view-blackjack .bjHandCards>.bjCard:nth-child(8n+3){rotate:-.6deg;}
+#view-blackjack #bjDealerCards>.bjCard:nth-child(8n+4),#view-blackjack .bjHandCards>.bjCard:nth-child(8n+4){rotate:1.5deg;}
+#view-blackjack #bjDealerCards>.bjCard:nth-child(8n+5),#view-blackjack .bjHandCards>.bjCard:nth-child(8n+5){rotate:-1.1deg;}
+#view-blackjack #bjDealerCards>.bjCard:nth-child(8n+6),#view-blackjack .bjHandCards>.bjCard:nth-child(8n+6){rotate:.7deg;}
+#view-blackjack #bjDealerCards>.bjCard:nth-child(8n+7),#view-blackjack .bjHandCards>.bjCard:nth-child(8n+7){rotate:-1.4deg;}
+#view-blackjack #bjDealerCards>.bjCard:nth-child(8n),#view-blackjack .bjHandCards>.bjCard:nth-child(8n){rotate:.9deg;}
+/* a card that just landed lifts a hair while it turns over, then settles on the cloth */
+#view-blackjack .bjCard.bjLanding .bjCardInner{transition:transform .5s cubic-bezier(.3,.7,.25,1) !important;}
+#view-blackjack .bjCard.bjLanding{animation:bj2Settle .55s ease-out;}
+@keyframes bj2Settle{0%{translate:0 0}45%{translate:0 -4px}100%{translate:0 0}}
+.bjCard.dealing .bjFace,.bjCard.dealing .bjBack{box-shadow:none !important;}
+@media(max-width:700px){
+  #view-blackjack .bjArea #bjDeck.bjDeck{width:23% !important;top:1% !important;right:1% !important;}
+}
+/* the flying card lives outside the game section while it moves */
+.bjCard.dealing .bjBack{border-radius:9px !important;border:0 !important;}
+.bjCard.dealing .bjBack::before,.bjCard.dealing .bjBack::after{content:none !important;display:none !important;}
