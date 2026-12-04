@@ -246,6 +246,28 @@
     }
     paint();
   }
+  /* ---------- last 24 hours board (server keeps an hourly wager tally, see race-24h.sql) ---------- */
+  let dayAt = 0, dayBusy = false;
+  async function loadDay(force) {
+    const list = $("#hzRace .hzDayRows"); if (!list || !sb() || dayBusy) return;
+    if (!force && Date.now() - dayAt < 25000) return;
+    dayBusy = true;
+    try {
+      const { data, error } = await sb().rpc("race_24h", { lim: 50 });
+      if (error) throw error;
+      dayAt = Date.now();
+      const rows = (data || []).map((p) => ({ ...p, display_name: p.is_public === false ? "Hidden player" : (p.display_name || "Player") }));
+      const top = Number(rows[0] && rows[0].wager) || 1;
+      list.innerHTML = rows.length ? rows.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${Math.min(k, 12)}"><span class="r${k < 3 ? " t" + (k + 1) : ""}">${k + 1}</span>
+        <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
+        <b>${usd2(p.wager)}</b></li>`).join("")
+        : `<li class="hzDayMsg"><b>Nobody has wagered in the last 24 hours</b><span>Your next bet puts you on this board.</span></li>`;
+    } catch (e) {
+      console.warn("race 24h", e);
+      list.innerHTML = `<li class="hzDayMsg"><b>The 24 hour board is not available right now</b><span>Try again in a moment.</span></li>`;
+    }
+    dayBusy = false;
+  }
   function buildPage() {
     const view = $("#view-leaderboard"); if (!view) return null;
     let root = $("#hzRace", view);
@@ -265,13 +287,20 @@
           <div class="hzRHead"><span>#</span><span>Player</span><span>Wagered</span></div>
           <ol class="hzRRows"></ol>
         </div>
+        <div class="hzRDay">
+          <div class="hzRHead"><span>#</span><span>Player</span><span>Wagered</span></div>
+          <ol class="hzRRows hzDayRows"><li class="hzDayMsg">Loading…</li></ol>
+        </div>
         <div class="hzRMe" hidden></div>`;
       const sec = $(".section", view) || view; sec.prepend(root);
       root.querySelector(".hzRTabs").addEventListener("click", (e) => {
         const b = e.target.closest("button[data-t]"); if (!b) return;
         root.querySelectorAll(".hzRTabs button").forEach((x) => x.classList.toggle("on", x === b));
         view.classList.toggle("hzT24", b.dataset.t === "day");
+        if (b.dataset.t === "day") loadDay(true);
       });
+      // keep the 24 hour board fresh while it is open
+      setInterval(() => { if (view.classList.contains("hzT24") && root.offsetParent && !document.hidden) loadDay(false); }, 30000);
       // the seconds box gives a small tick each second
       const vid = root.querySelector(".hzBgVid");
       if (vid) {

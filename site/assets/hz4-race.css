@@ -193,9 +193,10 @@
   transition:transform .32s cubic-bezier(.2,.8,.2,1);}
 #view-leaderboard.hzT24 .hzRTabs>i{transform:translateX(100%);}
 /* month tab: the race list; 24h tab: the 24h board */
-#view-leaderboard.hzRaceOn:not(.hzT24) .lbWrap>.lbCard{display:none !important;}
+#view-leaderboard.hzRaceOn .lbWrap>.lbCard{display:none !important;}
 #view-leaderboard.hzT24 .hzRList,#view-leaderboard.hzT24 .hzRMe{display:none !important;}
-#view-leaderboard.hzT24 .lbWrap>.lbCard:not(:first-child){animation:hzFadeUp .35s ease both;}
+#view-leaderboard:not(.hzT24) .hzRDay{display:none;}
+#view-leaderboard.hzT24 .hzRDay{animation:hzFadeUp .35s ease both;}
 @keyframes hzFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* rows: name over a thin progress bar, arrows for who moved */
@@ -294,3 +295,11 @@
 .hzPill.p1 .hzPWag{font-size:15px;}
 .hzPod.compact .hzPAmt{font-size:20px;} .hzPod.compact .hzPill.p1 .hzPAmt{font-size:24px;}
 .hzPod.compact .hzPWag{font-size:11.5px;}
+/* last 24 hours board: same card as the month list; top 3 ranks in their podium colours */
+.hzRDay{position:relative;margin-top:14px;border-radius:18px;background:linear-gradient(180deg,#120D20,#0C0916);border:1px solid rgba(200,175,255,.12);overflow:hidden;}
+.hzRRows .r.t1{color:#2a1700;background:linear-gradient(180deg,#FFE08E,#F3A91F);border-color:transparent;}
+.hzRRows .r.t2{color:#0d1a3d;background:linear-gradient(180deg,#CFE0FF,#6E9BFF);border-color:transparent;}
+.hzRRows .r.t3{color:#3a1503;background:linear-gradient(180deg,#FFD3B8,#FF9455);border-color:transparent;}
+.hzRRows li.hzDayMsg{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;height:auto;padding:22px 16px;text-align:center;
+  font:500 13px var(--sans);color:rgba(236,226,255,.6);background:none;}
+.hzRRows li.hzDayMsg b{font:700 14px var(--sans);color:#fff;}
