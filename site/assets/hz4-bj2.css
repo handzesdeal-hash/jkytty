@@ -1,0 +1,110 @@
+/* HANDZES.BET blackjack v62: Blender-rendered purple Alcantara table, real card faces + backs, chips on the circles */
+
+/* ---- the table: the felt picture sits on the card area, the stage itself is just a frame ---- */
+#view-blackjack .bjStage,#view-blackjack #bjStage.bjStage{position:relative !important;height:auto !important;min-height:0 !important;align-self:start;padding:0 !important;
+  overflow:visible !important;background:none !important;border:0 !important;box-shadow:none !important;}
+#view-blackjack .bjStage::before,#view-blackjack .bjStage::after{content:none !important;display:none !important;}
+#view-blackjack .bjTopInfo{display:none !important;}
+#view-blackjack .bjArea{position:relative !important;inset:auto !important;width:100%;aspect-ratio:12/10;height:auto !important;min-height:0 !important;padding:0 !important;
+  overflow:hidden !important;border-radius:22px !important;background:#120822 url("./3d/bj-table-land.webp?v=62") center/100% 100% no-repeat !important;
+  box-shadow:0 0 0 1px rgba(190,160,255,.16),0 24px 50px -18px #000,0 0 60px -20px rgba(124,58,237,.45) !important;}
+/* lamp light over the middle, darker edges, like a real pit */
+#view-blackjack .bjArea::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 46%,rgba(255,240,255,.07),transparent 60%),
+             radial-gradient(ellipse 120% 95% at 50% 45%,transparent 55%,rgba(6,2,14,.55) 100%);}
+
+/* card zones: dealer between the chip tray and the gold arc, player between the arc and the bet circles */
+#view-blackjack .bjDivider{display:none !important;}
+#view-blackjack .bjArea>.bjLane{position:absolute !important;left:4% !important;right:4% !important;min-height:0 !important;height:auto !important;padding:0 !important;
+  margin:0 !important;background:none !important;border:0 !important;box-shadow:none !important;display:block !important;flex:none !important;z-index:2;}
+#view-blackjack .bjArea>.bjLane:nth-child(1){top:13.5% !important;height:27% !important;}
+#view-blackjack .bjArea>.bjLane:nth-child(3){top:49% !important;height:31% !important;}
+#view-blackjack #bjDealerCards{margin-top:0 !important;display:flex;justify-content:center;}
+#view-blackjack #bjPlayerCards{margin-top:0 !important;}
+
+/* lane name + total: small glass tags on the felt */
+#view-blackjack .bjLaneTitle{position:absolute !important;left:0 !important;top:0 !important;z-index:3;margin:0 !important;
+  font:800 10px/1 var(--sans) !important;letter-spacing:.2em !important;color:rgba(240,228,255,.62) !important;text-shadow:0 1px 2px rgba(0,0,0,.6);}
+#view-blackjack .bjScorePill{position:absolute !important;left:auto !important;right:0 !important;top:-3px !important;transform:none !important;z-index:3;
+  min-width:38px;height:26px;padding:0 10px !important;display:flex !important;align-items:center;justify-content:center;border-radius:999px !important;
+  font:900 14px/1 var(--mono, ui-monospace) !important;color:#fff !important;background:rgba(12,6,24,.62) !important;
+  border:1px solid rgba(255,214,140,.45) !important;box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08) !important;backdrop-filter:blur(6px);}
+
+/* player hand box: no panel, just the cards on the cloth with a slim tag */
+#view-blackjack .bjHandRow{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;min-width:0 !important;}
+#view-blackjack .bjHandRow::before{display:none !important;}
+#view-blackjack .bjHandMeta{margin:0 auto 6px !important;width:max-content;max-width:100%;padding:3px 10px !important;border-radius:999px !important;
+  background:rgba(12,6,24,.58) !important;border:1px solid rgba(255,255,255,.12) !important;color:rgba(240,230,255,.85) !important;font-size:11px !important;}
+#view-blackjack .bjHandRow.active .bjHandMeta{border-color:rgba(255,214,140,.55) !important;color:#fff !important;}
+
+/* ---- cards: real faces, Blender-rendered backs ---- */
+#view-blackjack .bjFace,#view-blackjack .bjBack{border-radius:9px !important;border:0 !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 2px 3px rgba(0,0,0,.35),0 12px 22px -6px rgba(0,0,0,.55) !important;}
+#view-blackjack .bjFace{position:absolute !important;display:block !important;padding:0 !important;color:#111 !important;
+  background:linear-gradient(160deg,#ffffff 0%,#f7f4fb 60%,#ece7f3 100%) !important;}
+#view-blackjack .bjFace::before{content:"";position:absolute;inset:5px;border-radius:6px;border:1px solid rgba(60,30,110,.10);pointer-events:none;}
+#view-blackjack .bjRank{position:absolute !important;left:8px;top:7px;margin:0 !important;font:900 25px/1 Georgia,"Times New Roman",serif !important;letter-spacing:-.02em;}
+#view-blackjack .bjSuit{position:absolute !important;left:9px;top:33px;margin:0 !important;font-size:17px !important;line-height:1 !important;}
+#view-blackjack .bjPip{position:absolute !important;inset:0 !important;margin:0 !important;display:flex !important;flex-direction:column;align-items:center !important;justify-content:center !important;
+  font-size:50px !important;line-height:1 !important;opacity:.95 !important;font-weight:400 !important;}
+#view-blackjack .bjPip b{font:900 30px/1 Georgia,"Times New Roman",serif;margin-bottom:-4px;}
+#view-blackjack .bjFace[data-r="J"] .bjPip,#view-blackjack .bjFace[data-r="Q"] .bjPip,#view-blackjack .bjFace[data-r="K"] .bjPip{font-size:30px !important;}
+#view-blackjack .bjFace[data-r="J"] .bjPip::before,#view-blackjack .bjFace[data-r="Q"] .bjPip::before,#view-blackjack .bjFace[data-r="K"] .bjPip::before{
+  content:"";position:absolute;inset:26px 20px;border-radius:5px;border:1.5px solid currentColor;opacity:.35;
+  background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(124,58,237,.06) 6px 7px);}
+#view-blackjack .bjCorner2{position:absolute;right:8px;bottom:7px;transform:rotate(180deg);display:flex;flex-direction:column;align-items:center;
+  font:900 25px/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;}
+#view-blackjack .bjCorner2 i{font-style:normal;font-size:17px;margin-top:2px;font-family:inherit;}
+#view-blackjack .bjRed{color:#c1121f !important;}
+#view-blackjack .bjBlack{color:#16121f !important;}
+#view-blackjack .bjBack,#view-blackjack .bjDeck{background:#2a1060 url("./3d/card-back.webp?v=62") center/100% 100% no-repeat !important;}
+#view-blackjack .bjBack::before,#view-blackjack .bjBack::after,#view-blackjack .bjDeck::before,#view-blackjack .bjDeck::after{content:none !important;display:none !important;}
+#view-blackjack .bjDeck{border-radius:8px !important;border:0 !important;box-shadow:2px 2px 0 #d9d3e6,4px 4px 0 #b9b1c9,6px 6px 0 #9a91ab,0 14px 24px -6px rgba(0,0,0,.6) !important;
+  width:70px !important;height:98px !important;top:4% !important;right:3% !important;}
+
+/* ---- chips on the circles ---- */
+.bj2Spots{position:absolute;inset:0;pointer-events:none;z-index:1;}
+.bj2Spot{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.4,.4,1);}
+.bj2Spot.on{opacity:1;transform:translate(-50%,-50%) scale(1);}
+.bj2Spot img{position:absolute;left:8%;top:2%;width:84%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.55));}
+.bj2Spot span{position:absolute;left:50%;bottom:-14%;transform:translateX(-50%);padding:2px 7px;border-radius:999px;white-space:nowrap;
+  font:800 11px/1.2 var(--mono, ui-monospace);color:#fff;background:rgba(10,5,20,.78);border:1px solid rgba(255,214,140,.45);}
+
+/* ---- phone: portrait table ---- */
+@media(max-width:700px){
+  #view-blackjack .bjArea{aspect-ratio:8.6/10;border-radius:18px !important;background-image:url("./3d/bj-table-port.webp?v=62") !important;}
+  #view-blackjack .bjArea>.bjLane:nth-child(1){top:14% !important;height:26% !important;left:3% !important;right:3% !important;}
+  #view-blackjack .bjArea>.bjLane:nth-child(3){top:50.5% !important;height:28% !important;left:3% !important;right:3% !important;}
+  #view-blackjack .bjActionMobile{margin-top:10px !important;}
+  #view-blackjack .bjLaneTitle{font-size:9px !important;}
+  #view-blackjack .bjScorePill{height:22px;min-width:32px;font-size:12px !important;}
+  #view-blackjack #bjDealerCards,#view-blackjack .bjHandCards{zoom:.62 !important;}
+  #view-blackjack .bjDeck{visibility:hidden !important;width:40px !important;height:56px !important;}
+  #view-blackjack .bjHandMeta{font-size:10px !important;margin-bottom:4px !important;}
+}
+
+/* v62 fit: totals sit next to the lane name (the shoe lives top-right), cards a touch smaller on the big table */
+#view-blackjack .bjScorePill{left:74px !important;right:auto !important;top:-6px !important;}
+#view-blackjack .bjArea>.bjLane:nth-child(3){top:51% !important;}
+@media(min-width:701px){
+  #view-blackjack #bjDealerCards,#view-blackjack .bjHandCards{zoom:.85;}
+  #view-blackjack .bjArea>.bjLane:nth-child(1){top:12.5% !important;}
+}
+@media(max-width:700px){
+  #view-blackjack .bjScorePill{left:62px !important;top:-6px !important;}
+  #view-blackjack .bjArea>.bjLane:nth-child(3){top:50.5% !important;}
+  #view-blackjack #bjDealerCards,#view-blackjack .bjHandCards{zoom:.58 !important;}
+}
+/* stacked hands (3+ cards) stay at the top of their zone instead of dropping onto the printed arc */
+#view-blackjack #bjDealerCards.stacked .bjCard,#view-blackjack .bjHandCards.stacked .bjCard{top:0 !important;}
+/* split: each hand already shows its own total, so hide the single lane total */
+#view-blackjack .bjLane:has(#bjPlayerCards[data-hands]:not([data-hands="1"])) .bjScorePill{display:none !important;}
+@media(max-width:700px){
+  /* split hands sit side by side on the phone */
+  #view-blackjack #bjPlayerCards[data-hands]:not([data-hands="1"]){flex-direction:row !important;justify-content:center;align-items:flex-start !important;gap:10px !important;}
+  #view-blackjack #bjPlayerCards[data-hands]:not([data-hands="1"]) .bjHandRow{width:auto !important;flex:0 1 auto !important;}
+  #view-blackjack #bjPlayerCards[data-hands]:not([data-hands="1"]) .bjHandCards{zoom:.46 !important;}
+  #view-blackjack #bjPlayerCards[data-hands]:not([data-hands="1"]):not([data-hands="2"]) .bjHandCards{zoom:.36 !important;}
+  #view-blackjack #bjPlayerCards[data-hands]:not([data-hands="1"]) .bjHandMeta{font-size:9px !important;padding:2px 7px !important;}
+}
+@media(max-width:700px){#view-blackjack .bjLane:has(#bjPlayerCards[data-hands]:not([data-hands="1"])) .bjLaneTitle{display:none !important;}}

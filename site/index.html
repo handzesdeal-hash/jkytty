@@ -4430,6 +4430,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-slotbar.css?v=7"/>
 <link rel="stylesheet" href="./assets/hz4-topbar.css?v=3">
 <link rel="stylesheet" href="./assets/hz4-race.css?v=19">
+<link rel="stylesheet" href="./assets/hz4-bj2.css?v=62"/>
 </head>
 <body>
 
@@ -11354,10 +11355,11 @@ function bjCardEl(card, faceDown=false){
   wrap.innerHTML = `
     <div class="bjTrail"></div>
     <div class="bjCardInner">
-      <div class="bjFace">
+      <div class="bjFace" data-r="${card.r}">
         <div class="bjRank ${bjIsRed(card.s)?"bjRed":"bjBlack"}">${card.r}</div>
         <div class="bjSuit ${bjIsRed(card.s)?"bjRed":"bjBlack"}">${bjSuitChar(card.s)}</div>
-        <div class="bjPip ${bjIsRed(card.s)?"bjRed":"bjBlack"}">${bjSuitChar(card.s)}</div>
+        <div class="bjPip ${bjIsRed(card.s)?"bjRed":"bjBlack"}">${/[JQK]/.test(card.r) ? `<b>${card.r}</b>` : ""}${bjSuitChar(card.s)}</div>
+        <div class="bjCorner2 ${bjIsRed(card.s)?"bjRed":"bjBlack"}">${card.r}<i>${bjSuitChar(card.s)}</i></div>
       </div>
       <div class="bjBack"></div>
     </div>
@@ -11638,6 +11640,7 @@ function bjRender(){
   bjSetButtons();
   bjUpdateShoeUI();
   persistBlackjackState();
+  try{ window.__bjOnRender && window.__bjOnRender(); }catch(_){ }
 }
 
 function bjUpdateBalanceUI(){
@@ -11661,6 +11664,16 @@ function bjUpdateScoresUI(){
   if(pP) pP.textContent = String(pSum);
   if(dS) dS.textContent = bjDealerScoreVisible();
   if(pS) pS.textContent = String(pSum);
+  try{ window.__bjOnRender && window.__bjOnRender(); }catch(_){ }
+}
+// read-only view of the table for the felt layer (bet chips on the circles); test hook only on a local preview
+window.__bjState = () => ({ active: bj.active, settled: bj.settled, bets: bj.handBets.slice(), stake: bj.stake, pairs: bj.sidePairs, bust: bj.sideBust, hands: bj.hands.length });
+if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+  window.__bjTest = (dealer, hands, o = {}) => {
+    bj.dealer = dealer; bj.hands = hands; bj.handBets = hands.map(() => o.bet || 1); bj.activeHand = 0;
+    bj.active = true; bj.settled = false; bj.stake = o.bet || 1; bj.sidePairs = o.pairs || 0; bj.sideBust = o.bust || 0; bj.holeCardHidden = !!o.hole;
+    bjRender();
+  };
 }
 
 function bjUpdateStackedLayouts(){
@@ -17970,6 +17983,7 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-lobby.js?v=52" defer></script>
 <script src="./assets/hz4-roulette.js?v=61" defer></script>
 <script src="./assets/hz4-rlive.js?v=61" defer></script>
+<script src="./assets/hz4-bj2.js?v=62" defer></script>
 <script src="./assets/hz4-stake.js?v=60" defer></script>
 <script src="./assets/hz4-friends.js?v=60" defer></script>
 <script src="./assets/hz4-info.js?v=50" defer></script>
