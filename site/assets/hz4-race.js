@@ -249,10 +249,9 @@
         <div class="hzRHero">
           <div class="hzSky" aria-hidden="true">${bgVideo()}<i class="shim"></i><i class="stars"></i></div>${reduce ? "" : `<canvas class="hzFw" aria-hidden="true"></canvas>`}
           <div class="hzRTitle"></div>
-          <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0</span></div>
+          <div class="hzRBig"><span>0</span></div>
           <div class="hzRSub">prize pool, shared by the top 5 on the 1st</div>
           <div class="hzREnds">Ends in</div>${clockHTML()}
-          <div class="hzRLive"><span class="dot"><i></i></span><b>LIVE</b><span class="avs"></span><span class="pl"><strong>0</strong> players racing</span></div>
           <div class="hzRPod"></div>
         </div>
         <div class="hzRTabs" role="tablist"><button type="button" class="hzNoSkin on" data-t="month" role="tab">This month</button><button type="button" class="hzNoSkin" data-t="day" role="tab">Last 24 hours</button><i></i></div>
@@ -309,10 +308,6 @@
     $(".hzRRows", root).innerHTML = rest.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${k}"><span class="r">${k + 4}</span>
       <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}${prizeSplit()[k + 3] ? `<i class="pz">$${fmt0(prizeSplit()[k + 3])}</i>` : ""}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
       <b>${fmt(p.month_wager)}</b></li>`).join("");
-    const pl = $(".hzRLive .pl", root), np = players || rows.length;
-    if (pl) pl.innerHTML = `<strong>${np}</strong> player${np === 1 ? "" : "s"} racing`;
-    const avs = $(".hzRLive .avs", root);
-    if (avs) avs.innerHTML = rows.slice(0, 4).map((p) => ava(p, "hzLAva")).join("");
     // podium amounts count up the first time they are shown
     root.querySelectorAll(".hzPAmt[data-v]").forEach((el) => countUp(el, Number(el.dataset.v)));
     const bar = $(".hzRMe", root);

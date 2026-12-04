@@ -270,34 +270,15 @@
 @keyframes hzSep{0%{opacity:1;box-shadow:0 0 6px rgba(225,205,255,.9)}60%,100%{opacity:.35;box-shadow:none}}
 .hzRHero.vidOn .hzClock{-webkit-backdrop-filter:none;backdrop-filter:none;}
 
-/* live strip: pulsing dot, the leaders' faces, the count */
-.hzRLive{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:5px 14px 5px 8px;border-radius:999px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(30,16,60,.78),rgba(16,9,34,.78));border:1px solid rgba(225,205,255,.24);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 24px -12px rgba(0,0,0,.9);}
-.hzRLive::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;pointer-events:none;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);animation:hzSweep 5s ease-in-out infinite;}
-@keyframes hzSweep{0%,62%{left:-45%}100%{left:110%}}
-.hzRLive .dot{position:relative;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(59,227,139,.14);}
-.hzRLive .dot i{position:relative;width:8px;height:8px;border-radius:50%;background:#3BE38B;box-shadow:0 0 8px #3BE38B;}
-.hzRLive .dot i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#3BE38B;animation:hzPing 1.6s ease-out infinite;}
-.hzRLive>b{font:800 11px var(--sans);letter-spacing:.1em;color:#3BE38B;}
-.hzRLive .avs{display:inline-flex;padding-left:7px;}
-.hzRLive .avs:empty{display:none;}
-.hzLAva{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:-7px;border-radius:50%;background:center/cover no-repeat #241a3a;
-  box-shadow:0 0 0 2px #1A0E36;font:800 10px var(--sans);color:#fff;}
-.hzLAva.ltr{background:linear-gradient(160deg,hsl(var(--h) 85% 68%),hsl(var(--h) 70% 40%));}
-.hzRLive .pl{font:600 12px var(--sans);color:rgba(236,226,255,.8);}
-.hzRLive .pl strong{font-weight:800;color:#fff;}
-
-/* podium prize: just the amount, in the place colour */
-.hzPWin{margin-top:9px;padding:4px 11px;border-radius:8px;font:900 15px/1.1 "Archivo",var(--sans);font-stretch:80%;font-variant-numeric:tabular-nums;
-  color:var(--hi);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);}
-.hzPill.p1 .hzPWin{font-size:17px;padding:5px 13px;}
-.hzPod.compact .hzPWin{margin-top:6px;padding:3px 8px;font-size:12px;}
+/* podium prize: just the number and the $ sign, in the place colour */
+.hzPWin{margin-top:8px;font:900 19px/1.1 "Archivo",var(--sans);font-stretch:80%;font-variant-numeric:tabular-nums;color:var(--hi);
+  text-shadow:0 0 14px var(--glow),0 2px 0 rgba(0,0,0,.45);}
+.hzPill.p1 .hzPWin{font-size:22px;}
+.hzPod.compact .hzPWin{margin-top:5px;font-size:14px;}
 /* 4th and 5th get a smaller chip next to the name */
 .hzRRows .n em .pz{display:inline-block;margin-left:7px;padding:2px 6px;border-radius:6px;font:800 10px/1.2 var(--sans);font-style:normal;color:#E6DAFF;vertical-align:1px;
   background:rgba(139,92,246,.22);border:1px solid rgba(190,160,255,.35);}
 
 @media (prefers-reduced-motion: reduce){.hzClock .d i,.hzClock .sep i,.hzRLive::after,.hzPWin::after,.hzRLive .dot i::after{animation:none !important;}}
-/* the cash note sits level with the middle of the number */
-.hzRBig img{margin-top:16px;}
+/* 4th and 5th: plain amount too, no box */
+.hzRRows .n em .pz{background:none;border:0;padding:0;margin-left:8px;font:900 12px/1 "Archivo",var(--sans);font-stretch:80%;color:#D9C8FF;}
