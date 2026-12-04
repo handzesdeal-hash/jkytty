@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "65";
+  const V = "66";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -12,6 +12,11 @@
   const BOX = { bet: "bjStake", pairs: "bjSidePairs", bust: "bjSideBust" };
   const NAME = { bet: "Bet", pairs: "Perfect Pairs", bust: "Bust Out" };
   const chipKey = (v) => v >= 10000 ? "10k" : v >= 1000 ? "1k" : v >= 100 ? "100" : v >= 10 ? "10" : v >= 1 ? "1" : v >= 0.1 ? "01" : "001";
+  const pile = (v) => {
+    let c = Math.round(v * 100); const out = [];
+    for (const d of [10000, 1000, 100, 10, 1, 0.1, 0.01]) { const dc = Math.round(d * 100); while (c >= dc && out.length < 6) { out.push(d); c -= dc; } }
+    return out.length ? out : [v];
+  };
   const fmt = (v) => (Math.round(v * 100) / 100).toFixed(2);
   const num = (id) => { const v = parseFloat(String(document.getElementById(id)?.value || "").replace(",", ".")); return Number.isFinite(v) && v > 0 ? v : 0; };
   const live = () => { const st = window.__bjState ? window.__bjState() : {}; return !!(st.active && !st.settled); };
@@ -22,7 +27,7 @@
     if (layer && layer.isConnected) return layer;
     layer = document.createElement("div"); layer.className = "bj2Spots";
     layer.innerHTML = ["bet", "pairs", "bust"].map((k) =>
-      `<div class="bj2Spot" data-k="${k}" role="button" tabindex="0"><i class="bj2Stack"><img alt="" draggable="false"><span></span></i></div>`).join("");
+      `<div class="bj2Spot" data-k="${k}" role="button" tabindex="0"><i class="bj2Stack"><b class="bj2Pile"></b><span></span></i></div>`).join("");
     stage.appendChild(layer);
     const tap = (el) => {
       if (!el || live()) return;
@@ -59,11 +64,14 @@
       el.classList.toggle("on", show);
       el.setAttribute("aria-label", on ? `${NAME[k]}: ${fmt(v)}` : `Put a ${fmt(sel)} chip on ${NAME[k]}${show ? ` (now ${fmt(v)})` : ""}`);
       el.setAttribute("aria-disabled", on ? "true" : "false");
-      if (show) {
-        const img = el.querySelector("img"), src = `./assets/3d/chip-${chipKey(v)}.webp?v=61`;
-        if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+      if (show && el.dataset.v !== fmt(v)) {
+        el.dataset.v = fmt(v);
+        // a real pile: the amount broken into chips, biggest at the bottom, each one sitting on the one below
+        el.querySelector(".bj2Pile").innerHTML = pile(v).map((d, i) =>
+          `<img alt="" draggable="false" src="./assets/3d/chip-${chipKey(d)}.webp?v=61" style="--i:${i}">`).join("");
         el.querySelector("span").textContent = fmt(v);
       }
+      if (!show) delete el.dataset.v;
     }
   }
 
@@ -72,7 +80,7 @@
     const area = document.querySelector("#bjStage .bjArea"), deck = document.getElementById("bjDeck");
     if (!area || !deck) return;
     if (deck.parentElement !== area) area.appendChild(deck);
-    Object.assign(deck.dataset, { mx: "0.283", my: "0.741", rot: "28", cw: "0.3" });
+    Object.assign(deck.dataset, { mx: "0.324", my: "0.733", rot: "28", cw: "0.3" });
     deck.title = "Shoe";
   }
   // fetch the 52 Blender card faces once, quietly, so the first deal never shows a blank card

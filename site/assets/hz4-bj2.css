@@ -6,7 +6,7 @@
 #view-blackjack .bjStage::before,#view-blackjack .bjStage::after{content:none !important;display:none !important;}
 #view-blackjack .bjTopInfo{display:none !important;}
 #view-blackjack .bjArea{position:relative !important;inset:auto !important;width:100%;aspect-ratio:12/10;height:auto !important;min-height:0 !important;padding:0 !important;
-  overflow:hidden !important;border-radius:22px !important;background:#120822 url("./3d/bj-table-land.webp?v=65") center/100% 100% no-repeat !important;
+  overflow:hidden !important;border-radius:22px !important;background:#120822 url("./3d/bj-table-land.webp?v=66") center/100% 100% no-repeat !important;
   box-shadow:0 0 0 1px rgba(190,160,255,.16),0 24px 50px -18px #000,0 0 60px -20px rgba(124,58,237,.45) !important;}
 /* lamp light over the middle, darker edges, like a real pit */
 #view-blackjack .bjArea::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
@@ -78,7 +78,7 @@
 
 /* ---- phone: portrait table ---- */
 @media(max-width:700px){
-  #view-blackjack .bjArea{aspect-ratio:8.6/10;border-radius:18px !important;background-image:url("./3d/bj-table-port.webp?v=65") !important;}
+  #view-blackjack .bjArea{aspect-ratio:8.6/10;border-radius:18px !important;background-image:url("./3d/bj-table-port.webp?v=66") !important;}
   #view-blackjack .bjArea>.bjLane:nth-child(1){top:14% !important;height:26% !important;left:3% !important;right:3% !important;}
   #view-blackjack .bjArea>.bjLane:nth-child(3){top:50.5% !important;height:28% !important;left:3% !important;right:3% !important;}
   #view-blackjack .bjActionMobile{margin-top:10px !important;}
@@ -120,7 +120,7 @@
 #view-blackjack .bjFace.img>*,#view-blackjack .bjFace.img::before{display:none !important;}
 #view-blackjack .bjArea #bjDeck.bjDeck{position:absolute !important;display:block !important;visibility:visible !important;z-index:3;
   top:1% !important;right:1.5% !important;left:auto !important;width:17% !important;height:auto !important;aspect-ratio:490/610;
-  background:url("./3d/bj-shoe.webp?v=63") center/contain no-repeat !important;transform:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:visible !important;}
+  background:url("./3d/bj-shoe.webp?v=65") center/contain no-repeat !important;transform:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:visible !important;}
 #view-blackjack .bjArea #bjDeck.bjDeck.bump{animation:bj2ShoeBump .22s ease-out;}
 @keyframes bj2ShoeBump{0%{translate:0 0;rotate:0deg}40%{translate:-1px 2px;rotate:-.6deg}100%{translate:0 0;rotate:0deg}}
 /* every card lies a little crooked, like a dealer put it there (same angles the deal animation lands on) */
@@ -180,3 +180,17 @@
 #view-blackjack .bj2Hint b{color:#e9ddff;font-weight:800;}
 #view-blackjack .bj2Chips.off .bj2Hint{visibility:hidden;}
 @media(max-width:700px){#view-blackjack .bj2Chips{flex-wrap:wrap !important;row-gap:6px !important;}}
+
+/* v66: cards and chips sit ON the felt: steeper lie-back to match the table camera, card thickness,
+   tight contact shadow, table light on the faces; chips stack into real piles with a shadow under them */
+#view-blackjack .bjArea>.bjLane:nth-child(1),#view-blackjack .bjArea>.bjLane:nth-child(3){transform:perspective(900px) rotateX(32deg);}
+#view-blackjack .bjFace,#view-blackjack .bjBack{
+  box-shadow:0 1px 0 #ddd6e8,0 2px 0 #a59bb8,0 3px 2px rgba(12,2,30,.6),0 7px 12px -3px rgba(12,2,30,.5) !important;}
+#view-blackjack .bjFace.img::after,#view-blackjack .bjBack::after{content:"" !important;display:block !important;position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(172deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 38%,rgba(70,30,140,.10) 100%);}
+.bj2Pile{position:absolute;inset:0;display:block;}
+.bj2Pile::before{content:"";position:absolute;left:6%;right:6%;top:42%;height:52%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(8,0,22,.75),rgba(8,0,22,.35) 60%,transparent);filter:blur(1px);}
+#view-blackjack .bj2Spot .bj2Pile img{position:absolute;left:8%;width:84%;top:calc(4% - var(--i) * 7%);z-index:calc(1 + var(--i));
+  filter:drop-shadow(0 2px 1.5px rgba(8,0,22,.55));}
+.bj2Spot span{z-index:9;}
