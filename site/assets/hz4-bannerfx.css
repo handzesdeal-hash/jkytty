@@ -38,3 +38,21 @@
   .lxSlide.is-on .lxSlideIcon,.lxSlide.is-on .lxTrophy,.lxSlide.is-on .lxSlideArt,.lxSlide.is-on .lxSpinDice{animation:none !important;}
   .lxSlideMines .lxArtGem{opacity:1;}
 }
+
+/* ---- banner art v3 (phones): new Blender art, the trophy and the gift sit dead centre on their light rays ---- */
+@media(max-width:700px){
+  .lxSlideRace .lxTrophy{width:124px !important;right:12px !important;}
+  .lxSlideCase .lxSlideIcon{width:136px !important;right:6px !important;}
+  /* ray burst + a warm halo, centred on the art (art centre is 74px in from the right edge) */
+  .lxSlideCase::before,.lxSlideRace::before{width:300px;right:-76px;opacity:.9;
+    background:radial-gradient(circle,rgba(255,214,140,.42) 0,rgba(255,190,90,.16) 22%,transparent 42%),
+      repeating-conic-gradient(from 0deg,rgba(255,232,170,.22) 0 6deg,transparent 6deg 18deg);}
+  .lxSlideCase.is-on::before{animation:fxSpin 22s linear infinite,fxRayPulse 3.6s infinite;}
+  .lxSlideRace.is-on::before{animation:fxSpin 22s linear infinite;}
+  /* sway around the base, so the trophy stays on the centre of the rays */
+  .lxSlideRace.is-on .lxTrophy{transform-origin:50% 92%;}
+  @keyframes fxTrophy{0%,100%{rotate:-2.5deg;translate:0 0}50%{rotate:2.5deg;translate:0 -5px}}
+  .lxSlideRace .lxTrophy,.lxSlideCase .lxSlideIcon{filter:drop-shadow(0 16px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,200,110,.18)) !important;}
+  .lxSlidePlinko .lxArtPlinko{height:212px !important;}
+  .lxSlideMines .lxArtBomb{filter:drop-shadow(0 16px 20px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(150,90,255,.28)) !important;}
+}

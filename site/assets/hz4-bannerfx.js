@@ -44,7 +44,7 @@
     const sheet = BOOM; const SC = 8, SR = 6, SN = 48, SDUR = 2.3;   // Blender fire + smoke simulation, 48 frames
     return (t, dt, ctx) => {
       const lt = t % T, cyc = Math.floor(t / T), A = S.art;
-      const fuse = [A.x + A.w * 0.64, A.y + A.h * 0.075], c = [A.x + A.w * 0.5, A.y + A.h * 0.6];
+      const fuse = [A.x + A.w * 0.8, A.y + A.h * 0.08], c = [A.x + A.w * 0.48, A.y + A.h * 0.63];
       // bomb + gem driven from here so everything stays in sync
       if (bomb) {
         if (lt < F) { const k = lt / F; bomb.style.rotate = (Math.sin(lt * (18 + 30 * k)) * 7 * k * k).toFixed(2) + "deg"; bomb.style.scale = (1 + 0.1 * k * k * k).toFixed(3); bomb.style.opacity = "1"; }
@@ -104,29 +104,28 @@
     };
   };
 
+  /* Plinko board (Blender, plinko2-pegs.webp): 3.88 x 4.2 world units. Row i has i+3 pegs 0.40 apart, top row at z=1.65;
+     9 slots sit between the 10 bottom pegs at z=-1.65. Image coords: x = (wx + 1.94) / 3.88, y = (2.1 - wz) / 4.2 */
+  const PL = { W: 3.88, H: 4.2 };
+  const plx = (wx) => (wx + 1.94) / 3.88, ply = (wz) => (2.1 - wz) / 4.2;
+  const PEGS = []; for (let i = 0; i < 8; i++) for (let j = 0; j < i + 3; j++) PEGS.push([plx((j - (i + 2) / 2) * 0.4), ply(1.65 - i * 0.4), 0.075 / 3.88]);
+  const SLOTS = []; for (let k = 0; k < 9; k++) SLOTS.push({ x: plx((k - 4) * 0.4), y: ply(-1.65), c: [0, 1, 2, 3, 4, 3, 2, 1, 0][k] });
+  const SLOT_TOP = ply(-1.65 + 0.16), SLOT_CELL = 0.6 / 3.88;   // sprite cell is 0.6 world units wide
+  const SLOT_IMG = new Image(); SLOT_IMG.decoding = "async"; SLOT_IMG.src = "./assets/3d/plinko-slots.webp";
+  const PEG_IMG = new Image(); PEG_IMG.decoding = "async"; PEG_IMG.src = "./assets/3d/plinko2-pegs.webp";
+  const SLOT_GLOW = ["255,60,130", "255,110,60", "255,160,40", "255,200,40", "255,230,90"];
+
   FX.plinko = (S) => {
-    let pegs = null, pr = 3, balls = [], next = 0, glows = [];
+    const pegs = PEGS, pr = PEGS[0][2], hits = new Array(9).fill(-9);
+    let balls = [], sucks = [], next = 0;
     const img = S.slide.querySelector(".lxArtPlinko");
-    function findPegs() {   // white dots in the board image become collision pegs
-      if (!img || !img.complete || !img.naturalWidth) return;
-      const w = 160, h = Math.round(160 * img.naturalHeight / img.naturalWidth), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-      const c = cv.getContext("2d"); c.drawImage(img, 0, 0, w, h); let d; try { d = c.getImageData(0, 0, w, h).data; } catch (_) { return; }
-      const on = new Uint8Array(w * h);
-      for (let i = 0; i < w * h; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], al = d[i * 4 + 3]; on[i] = al > 200 && r > 225 && g > 225 && b > 225 ? 1 : 0; }
-      const seen = new Uint8Array(w * h), out = [];
-      for (let i = 0; i < w * h; i++) {
-        if (!on[i] || seen[i]) continue;
-        const st = [i]; seen[i] = 1; let n = 0, sx = 0, sy = 0;
-        while (st.length) { const j = st.pop(), x = j % w, y = (j / w) | 0; n++; sx += x; sy += y;
-          for (const q of [j - 1, j + 1, j - w, j + w]) if (q >= 0 && q < w * h && on[q] && !seen[q] && Math.abs((q % w) - x) <= 1) { seen[q] = 1; st.push(q); } }
-        if (n >= 2 && n <= 60) out.push([sx / n / w, sy / n / h, Math.sqrt(n / Math.PI) / w]);
-      }
-      if (out.length >= 12) { pegs = out; pr = out.reduce((s, p) => s + p[2], 0) / out.length; }
-    }
+    // the board picture with the slots baked in stays for anyone without the effects; here the slots are drawn live
+    const swap = () => { if (img && !img.dataset.full) img.dataset.full = img.src; if (img && PEG_IMG.complete && PEG_IMG.naturalWidth && SLOT_IMG.complete && SLOT_IMG.naturalWidth && !img.src.includes("pegs")) img.src = PEG_IMG.src; };
     return (t, dt, ctx) => {
-      const A = S.art; if (!pegs) { findPegs(); if (!pegs) return; }
-      const top = Math.min(...pegs.map((p) => p[1])), bottom = Math.max(...pegs.map((p) => p[1]));
-      if (t > next && balls.length < 7) { next = t + rnd(0.45, 0.8); balls.push({ x: 0.5 + rnd(-0.015, 0.015), y: top - 0.08, vx: 0, vy: 0, tr: [] }); }
+      const A = S.art; swap();
+      const live = img && img.src.includes("pegs");
+      const top = pegs[0][1];
+      if (t > next && balls.length < 6) { next = t + rnd(0.5, 0.9); balls.push({ x: 0.5 + rnd(-0.015, 0.015), y: top - 0.08, vx: 0, vy: 0, tr: [] }); }
       const g = 5.2, rb = Math.max(pr * 1.5, 0.026), sub = 5, h = dt / sub, asp = A.h / A.w;
       for (const b of balls) { if (Math.abs(b.vx) + Math.abs(b.vy) < 0.08) b.vx += (R() < 0.5 ? -1 : 1) * 0.25; }   // never rest on a peg
       for (const b of balls) for (let s = 0; s < sub; s++) {
@@ -139,23 +138,51 @@
           }
         }
       }
-      ctx.globalCompositeOperation = "source-over";
+      // a ball that reaches the slot row is pulled into the nearest slot
       balls = balls.filter((b) => {
         b.tr.push([b.x, b.y]); if (b.tr.length > 7) b.tr.shift();
-        if (b.y > bottom + 0.06) { glows.push({ x: b.x, life: 0 }); return false; }
+        if (b.y + rb * asp * 0.4 >= SLOT_TOP) {
+          const k = Math.max(0, Math.min(8, Math.round((b.x * 3.88 - 1.94) / 0.4) + 4));
+          sucks.push({ k, x0: b.x, y0: b.y, life: 0 }); return false;
+        }
         return true;
       });
-      ctx.globalCompositeOperation = "lighter";
-      glows = glows.filter((gl) => (gl.life += dt) < 0.6);
-      for (const gl of glows) blob(ctx, A.x + gl.x * A.w, A.y + (bottom + 0.08) * A.h, A.w * 0.12, "255,240,170", "255,170,60", 0.9 * (1 - gl.life / 0.6));
-      for (const b of balls) b.tr.forEach((q, i) => blob(ctx, A.x + q[0] * A.w, A.y + q[1] * A.h, rb * A.w * (0.6 + i / 10), "255,220,120", "255,150,40", 0.06 * i));
-      ctx.globalCompositeOperation = "source-over";
-      for (const b of balls) {
-        const x = A.x + b.x * A.w, y = A.y + b.y * A.h, r = rb * A.w;
+      const SUCK = 0.2;
+      sucks = sucks.filter((q) => { q.life += dt; if (q.life >= SUCK) { hits[q.k] = t; return false; } return true; });
+      const ballAt = (x, y, r, alpha) => {
+        ctx.globalAlpha = alpha;
         const gr = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-        gr.addColorStop(0, "#fffbe8"); gr.addColorStop(0.35, "#ffd968"); gr.addColorStop(0.8, "#e0920f"); gr.addColorStop(1, "#8a5200");
+        gr.addColorStop(0, "#fffbe8"); gr.addColorStop(0.35, "#ffd968"); gr.addColorStop(0.8, "#e0920f"); gr.addColorStop(1, "#7a4600");
         ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(x - r * 0.38, y - r * 0.42, r * 0.22, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+      };
+      ctx.globalCompositeOperation = "source-over";
+      // balls being swallowed go under the slots, so they vanish inside them
+      for (const q of sucks) {
+        const k = q.life / SUCK, e = k * k * (3 - 2 * k), sl = SLOTS[q.k];
+        const x = q.x0 + (sl.x - q.x0) * e, y = q.y0 + (sl.y - q.y0) * e;
+        ballAt(A.x + x * A.w, A.y + y * A.h, rb * A.w * (1 - 0.75 * e), 1 - 0.6 * e);
       }
+      // the slots: each one swells when a ball drops in, overshoots a little and settles
+      if (live) {
+        const cw = SLOT_IMG.naturalWidth / 5, ch = SLOT_IMG.naturalHeight, dw = SLOT_CELL * A.w, dh = dw * ch / cw;
+        SLOTS.forEach((sl, k) => {
+          const tau = t - hits[k], b = tau >= 0 && tau < 1.2 ? 0.42 * Math.exp(-6.5 * tau) * Math.sin(17 * tau) : 0;
+          const cx = A.x + sl.x * A.w, cy = A.y + sl.y * A.h;
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(1 + b * 0.85, 1 + b);
+          ctx.drawImage(SLOT_IMG, sl.c * cw, 0, cw, ch, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+          if (tau >= 0 && tau < 0.6) {   // a short flash of the slot's own colour
+            ctx.globalCompositeOperation = "lighter";
+            blob(ctx, cx, cy, dw * 0.75, "255,255,255", SLOT_GLOW[sl.c], 0.55 * (1 - tau / 0.6));
+            ctx.globalCompositeOperation = "source-over";
+          }
+        });
+      }
+      ctx.globalCompositeOperation = "lighter";
+      for (const b of balls) b.tr.forEach((q, i) => blob(ctx, A.x + q[0] * A.w, A.y + q[1] * A.h, rb * A.w * (0.6 + i / 10), "255,220,120", "255,150,40", 0.05 * i));
+      ctx.globalCompositeOperation = "source-over";
+      for (const b of balls) ballAt(A.x + b.x * A.w, A.y + b.y * A.h, rb * A.w, 1);
     };
   };
 
@@ -163,7 +190,7 @@
     const T = 3.6; let P = [], done = -1;
     const COLS = ["#FFD45A", "#A78BFA", "#ffffff", "#FF6FB5", "#7DE3FF"];
     return (t, dt, ctx) => {
-      const A = S.art, lt = t % T, cyc = Math.floor(t / T), o = [A.x + A.w * 0.5, A.y + A.h * 0.28];
+      const A = S.art, lt = t % T, cyc = Math.floor(t / T), o = [A.x + A.w * 0.5, A.y + A.h * 0.2];
       if (lt > 1.58 && done !== cyc) {
         done = cyc;
         for (let i = 0; i < 90; i++) { const a = -Math.PI / 2 + rnd(-1.15, 1.15), s = rnd(160, 420); P.push({ k: "conf", x: o[0], y: o[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s, rot: R() * TAU, vr: rnd(-9, 9), fl: R() * TAU, vf: rnd(6, 14), w: rnd(4, 7), h: rnd(7, 11), c: COLS[i % 5], life: 0, max: rnd(1.6, 2.4) }); }
@@ -210,12 +237,12 @@
     let P = [];
     return (t, dt, ctx) => {
       const A = S.art;
-      if (R() < dt * 26) P.push({ k: "gl", x: A.x + rnd(0.1, 0.9) * A.w, y: A.y + A.h * rnd(0.55, 1), vy: rnd(-40, -15), vx: rnd(-8, 8), life: 0, max: rnd(1.2, 2.2), r: rnd(1, 2.4) });
+      if (R() < dt * 14) P.push({ k: "gl", x: A.x + rnd(0.15, 0.85) * A.w, y: A.y + A.h * rnd(0.45, 0.95), vy: rnd(-34, -12), vx: rnd(-6, 6), life: 0, max: rnd(1.2, 2.2), r: rnd(0.8, 1.8) });
       if (R() < dt * 2.5) P.push({ k: "tw", x: A.x + rnd(0, A.w), y: A.y + rnd(0, A.h * 0.7), life: 0, max: rnd(0.6, 1), r: rnd(6, 11) });
       P = P.filter((p) => (p.life += dt) < p.max);
       for (const p of P) {
         const a = p.life / p.max;
-        if (p.k === "gl") { p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalCompositeOperation = "lighter"; blob(ctx, p.x, p.y, p.r * 3, "255,240,180", "255,190,60", Math.sin(Math.PI * a) * 0.9); ctx.globalCompositeOperation = "source-over"; }
+        if (p.k === "gl") { p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalCompositeOperation = "lighter"; blob(ctx, p.x, p.y, p.r * 3, "255,250,225", "255,205,110", Math.sin(Math.PI * a) * 0.75); ctx.globalCompositeOperation = "source-over"; }
         else star(ctx, p.x, p.y, p.r, Math.sin(Math.PI * a));
       }
     };
@@ -250,6 +277,7 @@
   function reset(S) {
     S.slide.querySelectorAll(".lxArtBomb,.lxArtGem").forEach((e) => { e.style.scale = e.style.rotate = e.style.opacity = e.style.translate = ""; });
     S.slide.style.translate = ""; S.shake = 0;
+    const pi = S.slide.querySelector(".lxArtPlinko"); if (pi && pi.dataset.full && pi.src !== pi.dataset.full) pi.src = pi.dataset.full;   // slots back in the picture while the canvas is off
   }
   let raf = 0, lastT = 0;
   function frame(now) {
