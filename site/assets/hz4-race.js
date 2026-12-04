@@ -91,7 +91,7 @@
   function countUp(el, to, whole) {
     if (!el || el.dataset.done === String(to)) return;
     el.dataset.done = String(to);
-    const f = whole ? fmt0 : fmt;
+    const f = typeof whole === "function" ? whole : whole ? fmt0 : fmt;
     if (reduce) { el.textContent = f(to); return; }
     const t0 = performance.now(), dur = 1300;
     const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = f(to * e); if (k < 1) requestAnimationFrame(step); };
@@ -290,7 +290,7 @@
   function renderPage(rows) {
     const root = buildPage(); if (!root) return;
     $(".hzRTitle", root).textContent = `${monthName()} Race ${new Date().getFullYear()}`;
-    countUp($(".hzRBig span", root), Number(prizeText().replace(/[^\d.]/g, "")) || 0, true);
+    countUp($(".hzRBig span", root), Number(prizeText().replace(/[^\d.]/g, "")) || 0, (n) => Math.round(n).toLocaleString("en-US") + "$");
     $(".hzRPod", root).innerHTML = rows.length ? podium(rows, false)
       : `<div class="hzREmpty"><b>The ${esc(monthName())} race is wide open</b><span>Nobody has wagered yet. Your first bet puts you in 1st place.</span><button type="button" class="hzRBtn hzNoSkin" onclick="location.hash='#/games'">Play now</button></div>`;
     const rest = rows.slice(3);
