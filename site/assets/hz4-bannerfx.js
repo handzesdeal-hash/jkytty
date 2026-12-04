@@ -281,7 +281,7 @@
     let P = [], last = -1; const HOP = 2.4;
     return (t, dt, ctx) => {
       const A = S.art, k = Math.floor((t + HOP * 0.5) / HOP);
-      if (k !== last) { last = k; for (let i = 0; i < 18; i++) { const dir = i % 2 ? 1 : -1; P.push({ k: "dust", x: A.x + A.w * 0.5 + rnd(-A.w * 0.2, A.w * 0.2), y: A.y + A.h * 0.86, vx: dir * rnd(30, 110), vy: rnd(-30, -5), life: 0, max: rnd(0.6, 1), r: rnd(6, 12) }); } }
+      if (k !== last) { last = k; for (let i = 0; i < 18; i++) { const dir = i % 2 ? 1 : -1; P.push({ k: "dust", x: A.x + A.w * 0.5 + rnd(-A.w * 0.2, A.w * 0.2), y: A.y + A.h * 0.9, vx: dir * rnd(40, 120), vy: rnd(-12, -2), life: 0, max: rnd(0.6, 1), r: rnd(5, 10) }); } }
       if (R() < dt * 3) P.push({ k: "tw", x: A.x + rnd(-0.1, 1.1) * A.w, y: A.y + rnd(0, A.h), life: 0, max: rnd(0.6, 1.1), r: rnd(5, 9) });
       P = P.filter((p) => (p.life += dt) < p.max);
       for (const p of P) {
@@ -301,7 +301,12 @@
     S.W = s.width; S.H = s.height;
     if (S.cv.width !== Math.round(s.width * dpr) || S.cv.height !== Math.round(s.height * dpr)) { S.cv.width = Math.round(s.width * dpr); S.cv.height = Math.round(s.height * dpr); }
     S.dpr = dpr;
-    if (art) { const a = art.getBoundingClientRect(); S.art = { x: a.left - s.left, y: a.top - s.top, w: a.width || 1, h: a.height || 1 }; }
+    if (art) {
+      // measure the art at rest: take away the hop / sway offset it may have at this moment
+      const a = art.getBoundingClientRect(), tr = (getComputedStyle(art).translate || "").split(" ");
+      const ox = parseFloat(tr[0]) || 0, oy = parseFloat(tr[1]) || 0;
+      S.art = { x: a.left - s.left - ox, y: a.top - s.top - oy, w: a.width || 1, h: a.height || 1 };
+    }
   }
   function reset(S) {
     S.slide.querySelectorAll(".lxArtBomb,.lxArtGem").forEach((e) => { e.style.scale = e.style.rotate = e.style.opacity = e.style.translate = ""; });
@@ -319,7 +324,8 @@
       if (!S.running) { S.running = true; S.t = 0; reset(S); measure(S); S.run = FX[S.key](S); }   // fresh state on every visit, so every loop plays in full
       any = true; S.t += dt;
       // re-measure now and then (layout can change), but never while the mine is blown away
-      if (S.key !== "mines" && S.t % 1 < dt) measure(S);
+      // (not the mine, which gets blown away, nor the dice, which hop and squash: those are measured once, at rest)
+      if (S.key !== "mines" && S.key !== "games" && S.t % 1 < dt) measure(S);
       const c = S.ctx; c.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); c.clearRect(0, 0, S.W, S.H);
       if (S.art) S.run(S.t, dt, c);
       if (S.shake > 0) { S.shake -= dt; const k = Math.max(0, S.shake / 0.4) * 4; S.slide.style.translate = `${rnd(-k, k).toFixed(1)}px ${rnd(-k, k).toFixed(1)}px`; } else if (S.slide.style.translate) S.slide.style.translate = "";
