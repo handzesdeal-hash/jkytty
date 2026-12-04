@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "76";
+  const V = "77";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -76,6 +76,13 @@
   }
 
   // the shoe: the deck element moves onto the felt and wears the Blender shoe; cards leave from its mouth
+  // drifting smoke in the lamp beams: four Blender frames of the haze, crossfaded on a loop (CSS); added last in
+  // the table so the nth-child lane rules are untouched, and drawn under everything else on the felt
+  function smoke() {
+    const area = document.querySelector("#view-blackjack .bjArea"); if (!area || area.querySelector(".bj2Smoke")) return;
+    const d = document.createElement("div"); d.className = "bj2Smoke"; d.setAttribute("aria-hidden", "true");
+    d.innerHTML = "<i></i><i></i><i></i><i></i>"; area.appendChild(d);
+  }
   function shoe() {
     const area = document.querySelector("#bjStage .bjArea"), deck = document.getElementById("bjDeck");
     if (!area || !deck) return;
@@ -194,9 +201,9 @@
   // tapping a side-bet tile (not the box itself) focuses its box
   document.addEventListener("click", (e) => { const t = e.target.closest?.(".bj2Side"); if (t && e.target.tagName !== "INPUT") t.querySelector("input")?.focus(); });
 
-  window.__bjOnRender = () => { shoe(); dock(""); dock("M"); place(); update(); dealerArc(); chipRows(); total(); chipLock(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
+  window.__bjOnRender = () => { smoke(); shoe(); dock(""); dock("M"); place(); update(); dealerArc(); chipRows(); total(); chipLock(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
   window.addEventListener("resize", place);
-  const boot = () => { shoe(); dock(""); dock("M"); place(); update(); chipRows(); chipLock(); };
+  const boot = () => { smoke(); shoe(); dock(""); dock("M"); place(); update(); chipRows(); chipLock(); };
   window.addEventListener("hashchange", () => { if (/blackjack/.test(location.hash)) preload(); });
   if (/blackjack/.test(location.hash)) preload();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
