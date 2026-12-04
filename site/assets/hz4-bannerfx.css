@@ -56,3 +56,7 @@
   .lxSlidePlinko .lxArtPlinko{height:212px !important;}
   .lxSlideMines .lxArtBomb{filter:drop-shadow(0 16px 20px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(150,90,255,.28)) !important;}
 }
+/* the bomb is drawn on the effect canvas while it runs (fuse burning down); keep its picture still underneath */
+.lxSlideMines.hzFxOn.is-on .lxArtBomb{animation:none !important;}
+/* Originals on phones: the tiny spinning gem read as a dark smudge next to the dice, so the dice stand alone */
+@media(max-width:700px){ .lxSlide3d .lxSpinGem{display:none !important;} }
