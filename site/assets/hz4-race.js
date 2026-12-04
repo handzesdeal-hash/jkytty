@@ -23,7 +23,15 @@
   function prizeText() { const b = $("#view-leaderboard .lbHero p b"); return ((b && b.textContent) || "").replace(/^\+/, "").trim(); }
   function prizeSplit() { const p = $("#view-leaderboard .lbHero p[data-split]"); return p ? p.dataset.split.split(",").map(Number).filter((x) => x > 0) : []; }
   const fmt0 = (n) => Math.round(Number(n || 0)).toLocaleString("en-US").replace(/,/g, " ");
-  const winChip = (n) => { const v = prizeSplit()[n - 1]; return v ? `<div class="hzPWin">$${fmt0(v)}</div>` : ""; };
+  // money as 10,000$ / 62,801.82$
+  const usd0 = (n) => Math.round(Number(n || 0)).toLocaleString("en-US") + "$";
+  const usd2 = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "$";
+  // the podium headline is the prize that place wins; what they wagered sits underneath
+  const podAmt = (p, n) => {
+    const v = prizeSplit()[n - 1];
+    return v ? `<div class="hzPAmt" data-v="${v}" data-usd="1">${usd0(v)}</div><div class="hzPLbl">Wagered</div><div class="hzPWag">${usd2(p.month_wager)}</div>`
+      : `<div class="hzPAmt" data-v="${Number(p.month_wager) || 0}">${fmt(p.month_wager)}</div><div class="hzPLbl">Wagered</div>`;
+  };
 
   /* ---------- data, shared by both views, refreshed at most every 30 s ---------- */
   let cache = null, at = 0, busy = null, meId = null, me = null, players = 0;
@@ -80,8 +88,7 @@
         <div class="hzLid"></div>
         <div class="hzCol">
           ${p ? `${ava(p)}<div class="hzPN">${esc(p.display_name)}</div>
-            <div class="hzPAmt" data-v="${Number(p.month_wager) || 0}">${fmt(p.month_wager)}</div><div class="hzPLbl">Wagered</div>
-            ${winChip(n)}`
+            ${podAmt(p, n)}`
           : `<span class="hzRAva empty">?</span><div class="hzPN dim">Open spot</div><div class="hzPLbl">Wager to take it</div>`}
         </div>
       </div>`).join("") + `</div>`;
@@ -290,7 +297,7 @@
   function renderPage(rows) {
     const root = buildPage(); if (!root) return;
     $(".hzRTitle", root).textContent = `${monthName()} Race ${new Date().getFullYear()}`;
-    countUp($(".hzRBig span", root), Number(prizeText().replace(/[^\d.]/g, "")) || 0, (n) => Math.round(n).toLocaleString("en-US") + "$");
+    countUp($(".hzRBig span", root), Number(prizeText().replace(/[^\d.]/g, "")) || 0, usd0);
     $(".hzRPod", root).innerHTML = rows.length ? podium(rows, false)
       : `<div class="hzREmpty"><b>The ${esc(monthName())} race is wide open</b><span>Nobody has wagered yet. Your first bet puts you in 1st place.</span><button type="button" class="hzRBtn hzNoSkin" onclick="location.hash='#/games'">Play now</button></div>`;
     const rest = rows.slice(3);
@@ -305,10 +312,10 @@
       return "";
     };
     $(".hzRRows", root).innerHTML = rest.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${k}"><span class="r">${k + 4}</span>
-      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}${prizeSplit()[k + 3] ? `<i class="pz">$${fmt0(prizeSplit()[k + 3])}</i>` : ""}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
+      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}${prizeSplit()[k + 3] ? `<i class="pz">${usd0(prizeSplit()[k + 3])}</i>` : ""}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
       <b>${fmt(p.month_wager)}</b></li>`).join("");
     // podium amounts count up the first time they are shown
-    root.querySelectorAll(".hzPAmt[data-v]").forEach((el) => countUp(el, Number(el.dataset.v)));
+    root.querySelectorAll(".hzPAmt[data-v]").forEach((el) => countUp(el, Number(el.dataset.v), el.dataset.usd ? usd0 : false));
     const bar = $(".hzRMe", root);
     if (meId && me) {
       bar.hidden = false;
