@@ -9,7 +9,7 @@
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
   const LAYOUTS = {};
-  const V = "60";
+  const V = "61";
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
   const colorOf = (n) => (n === 0 ? "green" : REDS.has(n) ? "red" : "black");
   const CHIP = (v) => v >= 10000 ? "10k" : v >= 1000 ? "1k" : v >= 100 ? "100" : v >= 10 ? "10" : v >= 1 ? "1" : v >= 0.1 ? "01" : "001";
@@ -57,7 +57,7 @@
 
     // the amount box starts on the chip that is lit
     const act = $(".rouChipBtn.active"), amt = $("#rouBetAmt"); if (act && amt) amt.value = act.dataset.val;
-    let mode = null, L = null;
+    let mode = null, L = null, skin = "";   // skin "live-" = the live table's own felt
     const R = (key) => L && L.spots[key];
     const ctr = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
     const avg = (pts) => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
@@ -81,7 +81,8 @@
     }
 
     // the live table draws other players' chips with the same positions
-    window.__rt3 = { stage, posFor: (k, b) => (L ? posFor(k, b) : null), chipPx: () => parseFloat(chipsEl.style.getPropertyValue("--chip")) || 22 };
+    window.__rt3 = { stage, posFor: (k, b) => (L ? posFor(k, b) : null), chipPx: () => parseFloat(chipsEl.style.getPropertyValue("--chip")) || 22,
+      mode: () => mode, setSkin: (sk) => { skin = sk || ""; if (mode) bg.src = `./assets/3d/table-${skin}${mode}.webp?v=${V}`; } };
     function place(key, label, type, numbers) { if (window.__rou) window.__rou.place(key, label, type, numbers); }
     function tapNumber(px, py, fallbackKey) {
       const r1 = R("s_1"), cw = r1[2] - r1[0], ch = r1[3] - r1[1], mx = cw * 0.27, my = ch * 0.27;
@@ -175,7 +176,7 @@
       if (mode !== want) return;
       L = lay;
       stage.style.aspectRatio = String(L.aspect);
-      bg.src = `./assets/3d/table-${mode}.webp?v=${V}`;
+      bg.src = `./assets/3d/table-${skin}${mode}.webp?v=${V}`;
       const [wx, wy, ww, wh] = L.wheel;
       Object.assign(wheelHold.style, { left: wx + "%", top: wy + "%", width: ww + "%", height: wh + "%" });
       Object.assign(resEl.style, { left: wx + ww / 2 + "%", top: wy + wh / 2 + "%" });

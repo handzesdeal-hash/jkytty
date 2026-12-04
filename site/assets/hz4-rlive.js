@@ -30,8 +30,7 @@
     const bar = document.createElement("div"); bar.id = "rlTools"; bar.className = "rlTools";
     bar.innerHTML = `<button type="button" class="rlPill" data-a="repeat" title="Put your last bet back"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/></svg>Repeat</button>
       <button type="button" class="rlPill" data-a="repeat2" title="Your last bet, doubled">2× Repeat</button>
-      <button type="button" class="rlPill" data-a="saved" title="Your saved bets"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
-      <button type="button" class="rlPill rlLiveBtn" data-a="live" title="Play with others at one table"><i class="rlDot"></i>Live table</button>`;
+      <button type="button" class="rlPill" data-a="saved" title="Your saved bets"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>`;
     panel.insertBefore(bar, panel.firstChild);
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -43,7 +42,6 @@
         if (Live.on && !Live.canBet()) return toast(Live.seat < 0 ? "Take a seat to bet" : "Bets are closed for this round");
         R().repeat(a === "repeat2" ? 2 : 1);
       } else if (a === "saved") openSaved();
-      else if (a === "live") Live.on ? Live.leave() : Live.join(1);
     });
     const sync = () => { const has = !!(R() && R().last()); bar.querySelectorAll('[data-a^="repeat"]').forEach((x) => x.classList.toggle("off", !has)); };
     window.addEventListener("rou:bets", sync); window.addEventListener("rou:result", () => setTimeout(sync, 2700)); sync();
@@ -108,7 +106,7 @@
       const m = me();
       this.on = true; this.table = t; this.seat = -1; this.joined = Date.now(); this.round = null; this.lastBeat = 0; this.spunId = ""; this.players = [];
       this.key = m ? m.id : "guest-" + Math.random().toString(36).slice(2, 10);
-      document.body.classList.add("rlLiveOn"); buildLiveUi(); renderLive();
+      document.body.classList.add("rlLiveOn"); buildLiveUi(); setLook(true); renderLive();
       if (R()) R().clear();
       const ch = client.channel("hz-rou-live-" + t, { config: { presence: { key: this.key }, broadcast: { self: false } } });
       this.ch = ch;
@@ -129,7 +127,7 @@
       try { if (this.ch) { this.ch.untrack(); sb().removeChannel(this.ch); } } catch (_) { }
       this.ch = null; this.on = false; this.seat = -1; this.players = []; this.round = null;
       clearInterval(this.hostTimer); clearInterval(this.uiTimer);
-      document.body.classList.remove("rlLiveOn");
+      document.body.classList.remove("rlLiveOn"); setLook(false);
       if (!quiet && R()) R().clear();
       renderLive();
     },
@@ -211,18 +209,39 @@
     setTimeout(() => { if (Live.on) Live.trackSoon(); }, 2700);
   });
   // leaving the roulette page leaves the live table
-  window.addEventListener("hashchange", () => { if (Live.on && !/roulette/.test(location.hash)) Live.leave(true); });
+  function syncRoute() {
+    const m = /^#\/roulette\/live(?:\/([1-4]))?/.exec(location.hash || "");
+    if (m) { const t = +(m[1] || 1); if (!Live.on || Live.table !== t) Live.join(t); }
+    else if (Live.on) Live.leave(true);
+  }
+  window.addEventListener("hashchange", () => setTimeout(syncRoute, 60));
+  function setLook(on) {
+    if (!on) unpadRow();
+    if (window.__rt3 && window.__rt3.setSkin) window.__rt3.setSkin(on ? "live-" : "");
+    const h = $("#view-roulette .sectionHd h3"), sub = $("#view-roulette .sectionHd .sub");
+    if (h) { if (!h.dataset.solo) h.dataset.solo = h.textContent; h.innerHTML = on ? `Live Roulette <span class="rlHdLive"><i class="rlDot"></i>LIVE</span>` : esc(h.dataset.solo); }
+    if (sub) { if (!sub.dataset.solo) sub.dataset.solo = sub.textContent; sub.textContent = on ? "Up to 6 players, one ball for everyone. Bets close when the timer ends." : sub.dataset.solo; }
+  }
 
   function buildLiveUi() {
     const box = $("#rt3"); if (!box || $("#rlLive")) return;
     const bar = document.createElement("div"); bar.id = "rlLive"; bar.className = "rlLive";
-    bar.innerHTML = `<div class="rlLiveTop"><span class="rlLiveTag"><i class="rlDot"></i>LIVE</span><div class="rlTabs" role="tablist"></div><button type="button" class="rlLeave">Leave</button></div>
-      <div class="rlSeats"></div>`;
+    bar.innerHTML = `<div class="rlLiveTop"><span class="rlLiveTag"><i class="rlDot"></i>LIVE</span><div class="rlTabs" role="tablist"></div><span class="rlWatchN"></span><button type="button" class="rlLeave">Leave</button></div>`;
     box.insertBefore(bar, box.firstChild);
+    // the six seats sit around the table, over the numbered spots on the rail
+    const row = $(".rt3Row", box), ring = document.createElement("div"); ring.className = "rlRing"; row.appendChild(ring);
+    ring.addEventListener("click", (e) => {
+      const s = e.target.closest(".rlSeat"); if (!s) return;
+      const n = +s.dataset.seat;
+      if (!s.classList.contains("empty")) { if (n === Live.seat) toast("This is your seat"); return; }
+      if (!me()) return toast("Sign in to take a seat");
+      if (R() && (R().spinning() || R().total() > 0)) return toast("Change seats between rounds, with no chips on the table");
+      Live.seat = n; Live.track(); renderLive();
+    });
+    new ResizeObserver(() => placeSeats()).observe(row);
     bar.addEventListener("click", (e) => {
-      const t = e.target.closest("[data-t]"); if (t) { const n = +t.dataset.t; if (n !== Live.table) Live.join(n); return; }
-      if (e.target.closest(".rlLeave")) Live.leave();
-      const s = e.target.closest(".rlSeat.empty"); if (s && !me()) toast("Sign in to take a seat");
+      const t = e.target.closest("[data-t]"); if (t) { const n = +t.dataset.t; if (n !== Live.table) { if (R() && R().spinning()) return toast("Wait for this spin to finish"); location.hash = "#/roulette/live/" + n; } return; }
+      if (e.target.closest(".rlLeave")) { if (R() && R().spinning()) return toast("Wait for this spin to finish"); location.hash = "#/home"; }
     });
     const panel = $("#view-roulette .rouTablePanel");
     if (panel && !$("#rlTimer")) { const tm = document.createElement("div"); tm.id = "rlTimer"; tm.className = "rlTimer"; panel.appendChild(tm); }
@@ -235,19 +254,49 @@
     if (!bar) return;
     bar.hidden = !Live.on;
     if (!Live.on) { const o = $(".rt3Others"); if (o) o.innerHTML = ""; return; }
+    const ring = $(".rlRing");
     $(".rlTabs", bar).innerHTML = Array.from({ length: TABLES }, (_, i) => `<button type="button" role="tab" data-t="${i + 1}" class="${i + 1 === Live.table ? "on" : ""}" aria-selected="${i + 1 === Live.table}">Table ${i + 1}</button>`).join("");
     const bySeat = {}; Live.players.forEach((p) => { if (p.seat >= 0 && p.seat < SEATS) bySeat[p.seat] = p; });
-    const watchers = Live.players.filter((p) => !(p.seat >= 0)).length;
-    $(".rlSeats", bar).innerHTML = Array.from({ length: SEATS }, (_, i) => {
+    const watchers = Live.players.filter((p) => !(p.seat >= 0)).length, seated = Live.players.filter((p) => p.seat >= 0).length;
+    $(".rlWatchN", bar).textContent = `${seated}/6${watchers ? ` · ${watchers} watching` : ""}`;
+    if (ring) ring.innerHTML = Array.from({ length: SEATS }, (_, i) => {
       const p = bySeat[i], c = COLORS[i];
-      if (!p) return `<div class="rlSeat empty" style="--c:${c}"><span class="rlAv">+</span><em>${me() ? "Free" : "Sit"}</em></div>`;
+      if (!p) return `<button type="button" class="rlSeat empty" data-seat="${i}" style="--c:${c}" aria-label="Seat ${i + 1}, free"><span class="rlChair"></span><span class="rlAv">${i + 1}</span><em>${me() ? "Sit here" : "Free"}</em></button>`;
       const mine = p.key === Live.key, win = p.win && Live.round && p.win.id === Live.spunId && Live.round.phase !== "bet" ? p.win.net : null;
       const av = p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : esc((p.name || "?").trim().charAt(0).toUpperCase());
-      return `<div class="rlSeat${mine ? " me" : ""}" style="--c:${c}"><span class="rlAv">${av}</span><em>${mine ? "You" : esc(p.name)}</em>
-        <b>${p.total > 0 ? short(p.total) : "–"}</b>${win !== null ? `<i class="rlWin ${win > 0 ? "up" : "down"}">${win > 0 ? "+" + short(win) : short(win)}</i>` : ""}</div>`;
-    }).join("") + (watchers ? `<div class="rlWatch">${watchers} watching</div>` : "");
-    drawOthers(); renderTimer();
+      return `<button type="button" class="rlSeat${mine ? " me" : ""}" data-seat="${i}" style="--c:${c}" aria-label="Seat ${i + 1}: ${esc(p.name)}"><span class="rlChair"></span><span class="rlAv">${av}</span><em>${mine ? "You" : esc(p.name)}</em>
+        <b>${p.total > 0 ? short(p.total) : "No bet"}</b>${win !== null ? `<i class="rlWin ${win > 0 ? "up" : "down"}">${win > 0 ? "+" + short(win) : short(win)}</i>` : ""}</button>`;
+    }).join("");
+    placeSeats(); drawOthers(); renderTimer();
   }
+  // seat spots on the rendered rail (share of the table picture): portrait 1-3 left / 4-6 right, landscape 1-3 top / 4-6 bottom
+  const SPOTS = { port: [0.458, 0.645, 0.831], land: [0.4625, 0.625, 0.7875] };
+  function placeSeats() {
+    const ring = $(".rlRing"), rt = window.__rt3; if (!ring || !rt || !Live.on) return;
+    const row = ring.parentElement, st = rt.stage.getBoundingClientRect(), rr = row.getBoundingClientRect(), mode = rt.mode() || "port";
+    const seats = ring.children; if (!seats.length || !st.width) return;
+    // landscape: seats sit above and below the table, so leave room for them there
+    const pad = mode === "port" ? "" : "96px";
+    if (row.style.paddingTop !== pad) { row.style.paddingTop = pad; row.style.paddingBottom = pad; return requestAnimationFrame(placeSeats); }
+    const sideRoom = (rr.width - st.width) / 2;
+    ring.classList.toggle("tight", sideRoom < 96);
+    [...seats].forEach((el, i) => {
+      const k = i % 3, left = i < 3;
+      let x, y;
+      if (mode === "port") {
+        y = st.top - rr.top + SPOTS.port[k] * st.height;
+        x = left ? st.left - rr.left - 6 : st.right - rr.left + 6;
+        el.style.left = x + "px"; el.style.top = y + "px"; el.dataset.side = left ? "l" : "r";
+      } else {
+        x = st.left - rr.left + SPOTS.land[k] * st.width;
+        y = left ? st.top - rr.top + 4 : st.bottom - rr.top - 4;
+        el.style.left = x + "px"; el.style.top = y + "px"; el.dataset.side = left ? "t" : "b";
+      }
+    });
+  }
+  window.addEventListener("resize", () => placeSeats());
+  function unpadRow() { const r = $(".rlRing")?.parentElement; if (r) { r.style.paddingTop = ""; r.style.paddingBottom = ""; } }
+
   function drawOthers() {
     const layer = $(".rt3Others"), rt = window.__rt3; if (!layer || !rt) return;
     if (!Live.on) { layer.innerHTML = ""; return; }
@@ -279,8 +328,18 @@
     if (r && r.phase === "bet" && was !== "bet") renderLive();
   }
 
+  function liveRow() {
+    const grid = $("#gamesGridLiveHome"); if (!grid || grid.children.length) return;
+    const t = document.createElement("div"); t.className = "gTile hzLiveTile"; t.setAttribute("role", "button"); t.tabIndex = 0; t.setAttribute("aria-label", "Live Roulette");
+    t.innerHTML = `<img src="assets/live-roulette-tile.jpg?v=61" alt="Live Roulette" loading="lazy"/><span class="gBadge live">LIVE</span><div class="gPlay"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>`;
+    const go = () => { location.hash = "#/roulette/live"; };
+    t.addEventListener("click", go); t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    grid.appendChild(t);
+  }
   function init() {
-    if (!buildTools() || !$("#rt3")) return setTimeout(init, 500);
+    liveRow();
+    if (!buildTools() || !$("#rt3") || !window.__rt3) return setTimeout(init, 500);
+    syncRoute();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

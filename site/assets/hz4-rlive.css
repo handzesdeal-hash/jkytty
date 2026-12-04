@@ -16,7 +16,7 @@
 @media(max-width:700px){
   .rt3 .rouTablePanel{grid-template-areas:"total undo clear" "tools tools tools" "chips chips chips" "bet bet spin" !important;}
   .rt3Stage{height:calc(100dvh - 392px) !important;min-height:340px;}
-  body.rlLiveOn .rt3Stage{height:calc(100dvh - 500px) !important;min-height:300px;}
+  body.rlLiveOn .rt3Stage{height:calc(100dvh - 446px) !important;min-height:300px;}
 }
 
 /* saved bets sheet */
@@ -56,21 +56,6 @@
   color:rgba(236,226,255,.65) !important;font:700 11px var(--sans) !important;white-space:nowrap;box-shadow:none !important;}
 .rlTabs button.on{background:rgba(139,92,246,.3) !important;color:#fff !important;border-color:rgba(167,139,250,.6) !important;}
 .rlLeave{height:26px !important;min-height:0 !important;padding:0 10px !important;border-radius:6px !important;background:transparent !important;border:1px solid rgba(255,120,140,.4) !important;color:#ffb3c0 !important;font:700 11px var(--sans) !important;box-shadow:none !important;}
-.rlSeats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;position:relative;}
-.rlSeat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 2px;border-radius:8px;background:rgba(255,255,255,.03);}
-.rlSeat.me{background:rgba(139,92,246,.16);box-shadow:inset 0 0 0 1px rgba(167,139,250,.5);}
-.rlAv{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font:800 13px var(--sans);color:#fff;
-  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 0 0 2px #120a20,0 0 0 3.5px var(--c);}
-.rlAv img{width:100%;height:100%;object-fit:cover;}
-.rlSeat.empty .rlAv{background:transparent;color:rgba(236,226,255,.35);box-shadow:inset 0 0 0 1.5px dashed rgba(190,160,255,.3);border:1.5px dashed rgba(190,160,255,.28);}
-.rlSeat em{max-width:100%;font:700 10px/1.1 var(--sans);font-style:normal;color:rgba(236,226,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.rlSeat.empty em{color:rgba(236,226,255,.35);}
-.rlSeat b{font:800 10px/1 var(--mono,ui-monospace),monospace;color:#fff;}
-.rlWin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);padding:2px 5px;border-radius:5px;font:800 10px/1.1 var(--sans);font-style:normal;white-space:nowrap;animation:rlWinPop .4s cubic-bezier(.2,.9,.3,1.4);}
-.rlWin.up{background:#22c55e;color:#04210f;box-shadow:0 0 12px rgba(34,197,94,.6);}
-.rlWin.down{background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);}
-@keyframes rlWinPop{from{transform:translate(-50%,6px) scale(.6);opacity:0}}
-.rlWatch{grid-column:1/-1;text-align:center;font:600 10px var(--sans);color:rgba(236,226,255,.45);margin-top:2px;}
 
 /* other players' chips on the table */
 .rt3Others{position:absolute;inset:0;pointer-events:none;z-index:2;}
@@ -90,3 +75,49 @@ body.rlLiveOn .rlTimer{grid-area:spin;position:relative;display:flex;flex-direct
 .rlTimer.urgent i{background:#ff5c7a;}
 .rlTimer.urgent b{color:#ffd0d8;}
 @media(prefers-reduced-motion:reduce){.rlLiveBtn.on .rlDot,.rlLiveTag .rlDot,.rlWin{animation:none;}.rlSheetBox{transition:none;}}
+
+/* ---------- live roulette: its own look ---------- */
+.rlHdLive{display:inline-flex;align-items:center;gap:5px;margin:0 12px 0 8px;padding:3px 7px;border-radius:6px;background:#ff3b5c;color:#fff;font:900 10px/1 var(--sans);letter-spacing:.12em;vertical-align:middle;}
+.rlHdLive .rlDot{width:6px;height:6px;border-radius:50%;background:#fff;animation:rlBlink 1.2s infinite;}
+.rlWatchN{font:700 11px var(--sans);color:rgba(236,226,255,.6);white-space:nowrap;}
+body.rlLiveOn #view-roulette .section{background:radial-gradient(120% 60% at 50% 30%,rgba(124,58,237,.22),transparent 70%),#07040d !important;}
+body.rlLiveOn .rt3Stage{filter:drop-shadow(0 0 22px rgba(140,70,255,.45)) drop-shadow(0 24px 30px rgba(0,0,0,.7)) !important;}
+body.rlLiveOn .rt3Board,body.rlLiveOn .rt3Strip{display:none !important;}
+body.rlLiveOn .rt3 .rouTablePanel{border-color:rgba(167,110,255,.45) !important;box-shadow:0 0 0 1px rgba(167,110,255,.15),0 0 26px -6px rgba(140,70,255,.55),inset 0 1px 0 rgba(220,200,255,.08) !important;
+  background:linear-gradient(180deg,#120a22,#08050f) !important;}
+body.rlLiveOn .rlLive{background:linear-gradient(90deg,rgba(255,59,92,.12),rgba(124,58,237,.12)),#0c0716;border-color:rgba(167,110,255,.35);}
+.rt3Row{position:relative;}
+.rlRing{position:absolute;inset:0;pointer-events:none;z-index:6;}
+body:not(.rlLiveOn) .rlRing{display:none;}
+
+/* a seat: chair back, avatar, name, bet */
+.rlSeat{position:absolute;width:84px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto;cursor:pointer;
+  background:none !important;border:0 !important;box-shadow:none !important;min-height:0 !important;color:inherit;font:inherit;}
+.rlSeat[data-side="l"]{translate:-100% -50%;}
+.rlSeat[data-side="r"]{translate:0 -50%;}
+.rlSeat[data-side="t"]{translate:-50% -100%;}
+.rlSeat[data-side="b"]{translate:-50% 0;}
+.rlChair{position:absolute;left:50%;top:0;width:64px;height:58px;transform:translateX(-50%);border-radius:22px 22px 10px 10px;z-index:-1;
+  background:linear-gradient(180deg,#2a1d3d,#130b20 70%);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--c) 70%,transparent),inset 0 -6px 12px rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.55);}
+.rlChair::after{content:"";position:absolute;left:8px;right:8px;bottom:-6px;height:10px;border-radius:0 0 8px 8px;background:#0c0714;box-shadow:0 3px 6px rgba(0,0,0,.6);}
+.rlAv{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font:900 15px var(--sans);color:#fff;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 0 0 2px #0c0714,0 0 0 4px var(--c),0 0 16px color-mix(in srgb,var(--c) 60%,transparent);}
+.rlAv img{width:100%;height:100%;object-fit:cover;}
+.rlSeat.empty .rlAv{background:rgba(12,7,20,.8);color:color-mix(in srgb,var(--c) 80%,#fff);box-shadow:0 0 0 2px #0c0714;border:2px dashed color-mix(in srgb,var(--c) 60%,transparent);font-size:14px;}
+.rlSeat.empty:hover .rlAv,.rlSeat.empty:focus-visible .rlAv{border-style:solid;}
+.rlSeat em{max-width:100%;margin-top:4px;padding:2px 6px;border-radius:5px;background:rgba(8,5,14,.85);font:800 10.5px/1.15 var(--sans);font-style:normal;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rlSeat.empty em{color:rgba(236,226,255,.55);background:transparent;}
+.rlSeat b{font:800 10.5px/1 var(--mono,ui-monospace),monospace;color:color-mix(in srgb,var(--c) 55%,#fff);}
+.rlSeat.me .rlAv{box-shadow:0 0 0 2px #0c0714,0 0 0 4px #fff,0 0 20px color-mix(in srgb,var(--c) 80%,transparent);}
+.rlSeat.me em{background:#fff;color:#170a2b;}
+.rlRing.tight .rlSeat{width:76px;}
+.rlRing.tight .rlChair{width:56px;height:52px;}
+.rlRing.tight .rlAv{width:34px;height:34px;font-size:13px;}
+.rlWin{position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:2px 6px;border-radius:6px;font:900 11px/1.15 var(--sans);font-style:normal;white-space:nowrap;animation:rlWinPop .4s cubic-bezier(.2,.9,.3,1.4);}
+.rlWin.up{background:#22c55e;color:#04210f;box-shadow:0 0 14px rgba(34,197,94,.7);}
+.rlWin.down{background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);}
+@keyframes rlWinPop{from{transform:translate(-50%,6px) scale(.6);opacity:0}}
+
+/* home: live games row */
+.hzLiveHead h3{display:flex;align-items:center;gap:8px;}
+#gamesGridLiveHome .hzLiveTile{cursor:pointer;}
