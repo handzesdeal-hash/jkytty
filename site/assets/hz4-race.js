@@ -111,6 +111,19 @@
     return `<video class="hzBgVid" muted loop playsinline autoplay preload="auto" poster="./assets/3d/race-aurora-2.webp?v=2" disablepictureinpicture>
       <source src="./assets/3d/race-aurora.mp4?v=3" type="video/mp4"><source src="./assets/3d/race-aurora.webm?v=3" type="video/webm"></video>`;
   }
+  function keepPlaying(vid, box) {
+    vid.muted = true; vid.loop = true;
+    vid.addEventListener("playing", () => { vid.classList.add("on"); box.classList.add("vidOn"); }, { once: true });
+    vid.addEventListener("ended", () => { vid.currentTime = 0; vid.play().catch(() => { }); });
+    let lastT = -1, stuck = 0;
+    setInterval(() => {
+      const on = !!box.offsetParent && !document.hidden;
+      if (!on) { if (!vid.paused) vid.pause(); lastT = -1; return; }
+      if (vid.paused) { vid.play().catch(() => { }); return; }
+      if (vid.currentTime === lastT) { if (++stuck >= 2) { stuck = 0; vid.currentTime = 0; vid.play().catch(() => { }); } } else stuck = 0;
+      lastT = vid.currentTime;
+    }, 1000);
+  }
   // Sky show: Blender-rendered firework bursts and Blender shooting stars, drawn on one canvas over the sky.
   // Both come 1, 2 or 3 at a time, a split second apart, at random spots. Paused when the page is hidden.
   const FW = [{ n: "peony", f: 40 }, { n: "chrys", f: 44 }, { n: "willow", f: 48, big: 1.12 }, { n: "ring", f: 36 }, { n: "palm", f: 44 }];
@@ -261,10 +274,9 @@
       if (error) throw error;
       dayAt = Date.now();
       const rows = (data || []).map((p) => ({ ...p, display_name: p.is_public === false ? "Hidden player" : (p.display_name || "Player") }));
-      const top = Number(rows[0] && rows[0].wager) || 1;
-      list.innerHTML = rows.length ? rows.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${Math.min(k, 12)}"><span class="r${k < 3 ? " t" + (k + 1) : ""}">${k + 1}</span>
-        <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
-        <b>${usd2(p.wager)}</b></li>`).join("")
+      list.innerHTML = rows.length ? rows.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${Math.min(k, 12)}"><span class="r">${k + 1}</span>
+        <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}</em></span></span>
+        <span class="w">${usd2(p.wager)}</span></li>`).join("")
         : `<li class="hzDayMsg"><b>Nobody has wagered in the last 24 hours</b><span>Your next bet puts you on this board.</span></li>`;
     } catch (e) {
       console.warn("race 24h", e);
@@ -363,6 +375,12 @@
     const old = $("#lxPodium"); if (!old) return;
     const panel = old.closest(".lxPanel") || old.parentElement;
     panel.classList.add("hzRaceCard");
+    if (!panel.querySelector(".hzCardSky")) {
+      const sky = document.createElement("div"); sky.className = "hzCardSky"; sky.setAttribute("aria-hidden", "true");
+      sky.innerHTML = `${bgVideo()}<i class="shade"></i>`;
+      panel.prepend(sky);
+      const v = sky.querySelector("video"); if (v) keepPlaying(v, panel);
+    }
     let box = $(".hzHomePod", panel);
     if (!box) { box = document.createElement("div"); box.className = "hzHomePod"; old.before(box); }
     box.innerHTML = rows.length ? podium(rows, true) : `<div class="hzREmpty"><b>The ${esc(monthName())} race is wide open</b><span>Your first bet puts you in 1st place.</span></div>`;

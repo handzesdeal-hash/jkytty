@@ -340,3 +340,14 @@
 .hzRList .hzRAva.sm{width:32px;height:32px;}
 @media (max-width:380px){.hzRList .hzRHead,.hzRList .hzRRows li{grid-template-columns:20px minmax(0,1fr) auto 52px;gap:7px;}
   .hzRList .hzRRows .w{font-size:12.5px;}.hzRList .hzRAva.sm{width:28px;height:28px;}}
+/* 24 hour list: same look as the month list, # · player · wagered */
+.hzRDay .hzRHead,.hzRDay .hzRRows li:not(.hzDayMsg){grid-template-columns:26px minmax(0,1fr) auto;gap:10px;}
+.hzRDay .hzRRows .r{background:none;border:0;width:auto;justify-content:start;font:600 14px var(--sans);color:rgba(236,226,255,.55);}
+.hzRDay .hzRRows li:not(.hzDayMsg){height:58px;}
+.hzRDay .hzRRows .w{font:600 14px var(--sans);color:#fff;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
+.hzRDay .hzRAva.sm{width:32px;height:32px;}
+/* home race card: the animated Blender aurora behind it */
+.hzCardSky{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit;}
+.hzCardSky .hzBgVid{object-position:center 18%;}
+.hzCardSky .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,20,.35),rgba(10,6,20,.15) 40%,rgba(10,6,20,.9) 100%);}
+.hzRaceCard.vidOn .hzCdBox{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:rgba(24,12,48,.62) !important;}
