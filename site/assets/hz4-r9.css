@@ -4,13 +4,13 @@
    ===================================================================== */
 
 /* new chip renders (versioned so phones drop the old ones) */
-.rouChipBtn[data-val="0.01"]{background-image:url("3d/chip-001.webp?v=70") !important;}
-.rouChipBtn[data-val="0.1"]{background-image:url("3d/chip-01.webp?v=70") !important;}
-.rouChipBtn[data-val="1"]{background-image:url("3d/chip-1.webp?v=70") !important;}
-.rouChipBtn[data-val="10"]{background-image:url("3d/chip-10.webp?v=70") !important;}
-.rouChipBtn[data-val="100"]{background-image:url("3d/chip-100.webp?v=70") !important;}
-.rouChipBtn[data-val="1000"]{background-image:url("3d/chip-1k.webp?v=70") !important;}
-.rouChipBtn[data-val="10000"]{background-image:url("3d/chip-10k.webp?v=70") !important;}
+.rouChipBtn[data-val="0.01"]{background-image:url("3d/chip-001.webp?v=71") !important;}
+.rouChipBtn[data-val="0.1"]{background-image:url("3d/chip-01.webp?v=71") !important;}
+.rouChipBtn[data-val="1"]{background-image:url("3d/chip-1.webp?v=71") !important;}
+.rouChipBtn[data-val="10"]{background-image:url("3d/chip-10.webp?v=71") !important;}
+.rouChipBtn[data-val="100"]{background-image:url("3d/chip-100.webp?v=71") !important;}
+.rouChipBtn[data-val="1000"]{background-image:url("3d/chip-1k.webp?v=71") !important;}
+.rouChipBtn[data-val="10000"]{background-image:url("3d/chip-10k.webp?v=71") !important;}
 .rouChipBtn{opacity:1 !important;}
 .rouChipBtn:not(.active){filter:saturate(.85) brightness(.9);}
 

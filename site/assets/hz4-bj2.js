@@ -68,7 +68,7 @@
         el.dataset.v = fmt(v);
         // a real pile: the amount broken into chips, biggest at the bottom, each one sitting on the one below
         el.querySelector(".bj2Pile").innerHTML = pile(v).map((d, i) =>
-          `<img alt="" draggable="false" src="./assets/3d/chip-${chipKey(d)}.webp?v=70" style="--i:${i}">`).join("");
+          `<img alt="" draggable="false" src="./assets/3d/chip-${chipKey(d)}.webp?v=71" style="--i:${i}">`).join("");
         el.querySelector("span").textContent = fmt(v);
       }
       if (!show) delete el.dataset.v;
@@ -97,7 +97,7 @@
     for (const id of ["bjStake", "bjStakeM"]) {
       const inp = document.getElementById(id); if (!inp || document.querySelector(`.bj2Chips[data-for="${id}"]`)) continue;
       const row = document.createElement("div"); row.className = "bj2Chips"; row.dataset.for = id; row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", "Pick a chip, then tap BET, PAIRS or BUST on the table");
-      row.innerHTML = CHIPS.map(([v, k]) => `<button type="button" class="bj2Chip hzNoSkin" role="radio" data-v="${v}" style="background-image:url('./assets/3d/chip-${k}.webp?v=70') !important" aria-label="${v} chip"></button>`).join("")
+      row.innerHTML = CHIPS.map(([v, k]) => `<button type="button" class="bj2Chip hzNoSkin" role="radio" data-v="${v}" style="background-image:url('./assets/3d/chip-${k}.webp?v=71') !important" aria-label="${v} chip"></button>`).join("")
         + `<button type="button" class="bj2Clear">Clear</button><div class="bj2Hint">Pick a chip, then tap <b>BET</b>, <b>PAIRS</b> or <b>BUST</b> on the table</div>`;
       const strip = id === "bjStakeM" && inp.closest(".bjBetRow");   // phone: its own line above the bet strip
       if (strip) strip.insertAdjacentElement("beforebegin", row); else inp.insertAdjacentElement("afterend", row);
