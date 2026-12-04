@@ -282,3 +282,7 @@
 @media (prefers-reduced-motion: reduce){.hzClock .d i,.hzClock .sep i,.hzRLive::after,.hzPWin::after,.hzRLive .dot i::after{animation:none !important;}}
 /* 4th and 5th: plain amount too, no box */
 .hzRRows .n em .pz{background:none;border:0;padding:0;margin-left:8px;font:900 12px/1 "Archivo",var(--sans);font-stretch:80%;color:#D9C8FF;}
+/* hero rhythm without the subtitle: title, pool, then the clock, evenly spaced */
+.hzRBig{margin:6px 0 0;}
+.hzREnds{margin:22px 0 8px;letter-spacing:.02em;}
+.hzRPod{margin-top:26px;}

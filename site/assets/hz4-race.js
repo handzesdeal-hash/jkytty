@@ -250,7 +250,6 @@
           <div class="hzSky" aria-hidden="true">${bgVideo()}<i class="shim"></i><i class="stars"></i></div>${reduce ? "" : `<canvas class="hzFw" aria-hidden="true"></canvas>`}
           <div class="hzRTitle"></div>
           <div class="hzRBig"><span>0</span></div>
-          <div class="hzRSub">prize pool, shared by the top 5 on the 1st</div>
           <div class="hzREnds">Ends in</div>${clockHTML()}
           <div class="hzRPod"></div>
         </div>
