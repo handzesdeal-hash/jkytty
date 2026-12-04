@@ -205,3 +205,8 @@
 #view-blackjack .bjFace.img,#view-blackjack .bjBack{filter:brightness(.92) saturate(.96);}
 #view-blackjack .bjFace,#view-blackjack .bjBack{
   box-shadow:0 1px 0 #d6cfe2,0 2px 0 #8f86a3,0 2px 2px rgba(10,2,26,.65),0 6px 10px -2px rgba(10,2,26,.45),0 14px 24px -10px rgba(10,2,26,.4) !important;}
+
+/* v68: dealer cards curve along the arcs (hz4-bj2.js sets translate/rotate), sitting between the tray and the gold text */
+#view-blackjack #bjDealerCards>.bjCard{transition:translate .3s ease,rotate .3s ease;transform-origin:50% 100%;}
+@media(min-width:701px){#view-blackjack .bjArea>.bjLane:nth-child(1){top:15.5% !important;}}
+@media(max-width:700px){#view-blackjack .bjArea>.bjLane:nth-child(1){top:14% !important;}}
