@@ -217,7 +217,7 @@
   const UNITS = ["Days", "Hours", "Minutes", "Seconds"];
   function clockHTML() {
     return `<div class="hzClock" role="timer" aria-label="Race ends in">${UNITS.map((l, i) =>
-      `${i ? '<b class="sep" aria-hidden="true"><i></i><i></i></b>' : ""}<div class="u${i === 3 ? " sec" : ""}"><div class="dg"><span class="d"><i>0</i></span><span class="d"><i>0</i></span></div><em>${l}</em></div>`).join("")}</div>`;
+      `${i ? '<b class="sep" aria-hidden="true"><i></i><i></i></b>' : ""}<div class="u${i === 3 ? " sec" : ""}"><div class="dg"><span class="d"></span><span class="d"></span></div><em>${l}</em></div>`).join("")}</div>`;
   }
   function clock(el) {
     if (!el) return;
@@ -234,10 +234,14 @@
         const nv = str[i], cur = d.dataset.v;
         if (cur === nv) return;
         d.dataset.v = nv;
-        if (!live || cur === undefined) { d.innerHTML = `<i>${nv}</i>`; return; }
+        const still = (v) => `<span class="h up"><i>${v}</i></span><span class="h lo"><i>${v}</i></span>`;
+        if (!live || cur === undefined) { d.innerHTML = still(nv); return; }
         // the old digit drops out as the new one drops in, in the same frame the number changes
-        d.innerHTML = `<i class="out">${cur}</i><i class="in">${nv}</i>`;
-        clearTimeout(d._t); d._t = setTimeout(() => { if (d.dataset.v === nv) d.innerHTML = `<i>${nv}</i>`; }, 520);
+        // split-flap: the top half of the old card folds down over the middle, then the new card's
+        // bottom half swings down into place; behind them the new top and the old bottom wait
+        d.innerHTML = `<span class="h up"><i>${nv}</i></span><span class="h lo"><i>${cur}</i></span>`
+          + `<span class="h up f1"><i>${cur}</i></span><span class="h lo f2"><i>${nv}</i></span>`;
+        clearTimeout(d._t); d._t = setTimeout(() => { if (d.dataset.v === nv) d.innerHTML = still(nv); }, 620);
       });
       if (live) seps.forEach((s) => { s.classList.remove("blink"); void s.offsetWidth; s.classList.add("blink"); });
       first = false;
