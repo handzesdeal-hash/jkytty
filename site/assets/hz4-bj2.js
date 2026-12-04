@@ -1,24 +1,39 @@
-/* HANDZES.BET blackjack felt layer: real chips sit on the BET / PAIRS / BUST circles printed on the
-   Blender table while a hand is running. Read-only: it only looks at window.__bjState(). */
+/* HANDZES.BET blackjack felt layer. Pick a chip, then tap BET, PAIRS or BUST on the Blender table to put it
+   there (it adds to the bet boxes, so typing an amount also shows a chip). While a hand runs the chips show
+   what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "64";
-  // circle centres on the rendered table, as a share of the picture (render_bj_table.py)
+  const V = "65";
+  // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
-    port: { bet: [50, 85.8, 14.9], pairs: [33.5, 82.6, 9.3], bust: [66.5, 82.6, 9.3] },
-    land: { bet: [50, 84.0, 10.7], pairs: [35.8, 80.8, 6.7], bust: [64.2, 80.8, 6.7] },
+    port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
+    land: { bet: [50, 82.3, 13.4], pairs: [32.4, 78.6, 8.3], bust: [67.6, 78.6, 8.3] },
   };
+  const BOX = { bet: "bjStake", pairs: "bjSidePairs", bust: "bjSideBust" };
+  const NAME = { bet: "Bet", pairs: "Perfect Pairs", bust: "Bust Out" };
   const chipKey = (v) => v >= 10000 ? "10k" : v >= 1000 ? "1k" : v >= 100 ? "100" : v >= 10 ? "10" : v >= 1 ? "1" : v >= 0.1 ? "01" : "001";
   const fmt = (v) => (Math.round(v * 100) / 100).toFixed(2);
-  let layer = null;
+  const num = (id) => { const v = parseFloat(String(document.getElementById(id)?.value || "").replace(",", ".")); return Number.isFinite(v) && v > 0 ? v : 0; };
+  const live = () => { const st = window.__bjState ? window.__bjState() : {}; return !!(st.active && !st.settled); };
+  let layer = null, sel = 1;
 
   function ensure() {
     const stage = document.querySelector("#bjStage .bjArea"); if (!stage) return null;
     if (layer && layer.isConnected) return layer;
-    layer = document.createElement("div"); layer.className = "bj2Spots"; layer.setAttribute("aria-hidden", "true");
+    layer = document.createElement("div"); layer.className = "bj2Spots";
     layer.innerHTML = ["bet", "pairs", "bust"].map((k) =>
-      `<div class="bj2Spot" data-k="${k}"><img alt="" draggable="false"><span></span></div>`).join("");
+      `<div class="bj2Spot" data-k="${k}" role="button" tabindex="0"><i class="bj2Stack"><img alt="" draggable="false"><span></span></i></div>`).join("");
     stage.appendChild(layer);
+    const tap = (el) => {
+      if (!el || live()) return;
+      const id = BOX[el.dataset.k], inp = document.getElementById(id); if (!inp) return;
+      inp.value = fmt(num(id) + sel);
+      inp.dispatchEvent(new Event("input", { bubbles: true }));   // keeps phone/desktop boxes in step; the balance cap runs here
+      el.classList.remove("drop"); void el.offsetWidth; el.classList.add("drop");
+      update();
+    };
+    layer.addEventListener("click", (e) => tap(e.target.closest(".bj2Spot")));
+    layer.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(e.target.closest(".bj2Spot")); } });
     return layer;
   }
 
@@ -32,13 +47,18 @@
   }
 
   function update() {
-    const L = ensure(); if (!L || !window.__bjState) return;
-    const st = window.__bjState();
-    const on = st.active && !st.settled;
-    const vals = { bet: (st.bets || []).reduce((a, b) => a + (+b || 0), 0) || st.stake || 0, pairs: st.pairs || 0, bust: st.bust || 0 };
+    const L = ensure(); if (!L) return;
+    const st = window.__bjState ? window.__bjState() : {};
+    const on = !!(st.active && !st.settled);
+    L.classList.toggle("live", on);
+    const vals = on
+      ? { bet: (st.bets || []).reduce((a, b) => a + (+b || 0), 0) || st.stake || 0, pairs: st.pairs || 0, bust: st.bust || 0 }
+      : { bet: num(BOX.bet), pairs: num(BOX.pairs), bust: num(BOX.bust) };
     for (const el of L.children) {
-      const v = vals[el.dataset.k], show = on && v > 0;
+      const k = el.dataset.k, v = vals[k], show = v > 0;
       el.classList.toggle("on", show);
+      el.setAttribute("aria-label", on ? `${NAME[k]}: ${fmt(v)}` : `Put a ${fmt(sel)} chip on ${NAME[k]}${show ? ` (now ${fmt(v)})` : ""}`);
+      el.setAttribute("aria-disabled", on ? "true" : "false");
       if (show) {
         const img = el.querySelector("img"), src = `./assets/3d/chip-${chipKey(v)}.webp?v=61`;
         if (img.getAttribute("src") !== src) img.setAttribute("src", src);
@@ -63,39 +83,38 @@
     (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(go);
   }
 
-  // the same Blender chips as roulette: tap a chip to add it to the bet, Clear to start again
+  // the same Blender chips as roulette: pick one, then tap a circle on the table. Clear takes every chip back.
   const CHIPS = [["0.01", "001"], ["0.1", "01"], ["1", "1"], ["10", "10"], ["100", "100"], ["1000", "1k"], ["10000", "10k"]];
-  let fresh = false;
   function chipRows() {
     for (const id of ["bjStake", "bjStakeM"]) {
       const inp = document.getElementById(id); if (!inp || document.querySelector(`.bj2Chips[data-for="${id}"]`)) continue;
-      const row = document.createElement("div"); row.className = "bj2Chips"; row.dataset.for = id; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Add chips to your bet");
-      row.innerHTML = CHIPS.map(([v, k]) => `<button type="button" class="bj2Chip hzNoSkin" data-v="${v}" style="background-image:url('./assets/3d/chip-${k}.webp?v=61') !important" aria-label="Add ${v}"></button>`).join("")
-        + `<button type="button" class="bj2Clear">Clear</button>`;
-      // phone: its own line above the bet strip; desktop: under the amount box
-      const strip = id === "bjStakeM" && inp.closest(".bjBetRow");
+      const row = document.createElement("div"); row.className = "bj2Chips"; row.dataset.for = id; row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", "Pick a chip, then tap BET, PAIRS or BUST on the table");
+      row.innerHTML = CHIPS.map(([v, k]) => `<button type="button" class="bj2Chip hzNoSkin" role="radio" data-v="${v}" style="background-image:url('./assets/3d/chip-${k}.webp?v=61') !important" aria-label="${v} chip"></button>`).join("")
+        + `<button type="button" class="bj2Clear">Clear</button><div class="bj2Hint">Pick a chip, then tap <b>BET</b>, <b>PAIRS</b> or <b>BUST</b> on the table</div>`;
+      const strip = id === "bjStakeM" && inp.closest(".bjBetRow");   // phone: its own line above the bet strip
       if (strip) strip.insertAdjacentElement("beforebegin", row); else inp.insertAdjacentElement("afterend", row);
       row.addEventListener("click", (e) => {
         const btn = e.target.closest("button"); if (!btn || row.classList.contains("off")) return;
-        const main = document.getElementById("bjStake"); if (!main) return;
-        if (btn.classList.contains("bj2Clear")) { fresh = true; setVal(0.01); return; }
-        const bal = Number(document.getElementById("bjBal")?.textContent) || Infinity;
-        const cur = fresh ? 0 : (Number(main.value) || 0); fresh = false;
-        let nv = Math.round((cur + Number(btn.dataset.v)) * 100) / 100;
-        if (nv > bal) { nv = Math.floor(bal * 100) / 100; btn.classList.add("max"); setTimeout(() => btn.classList.remove("max"), 400); }
-        setVal(Math.max(0.01, nv));
+        if (btn.classList.contains("bj2Clear")) {
+          for (const bid of Object.values(BOX)) { const i = document.getElementById(bid); if (i) { i.value = "0.00"; i.dispatchEvent(new Event("input", { bubbles: true })); } }
+          update(); return;
+        }
+        sel = Number(btn.dataset.v); markSel();
         btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
+        update();
       });
     }
+    markSel();
   }
-  function setVal(v) {
-    for (const id of ["bjStake", "bjStakeM"]) { const i = document.getElementById(id); if (i) i.value = v.toFixed(2); }
-    document.getElementById("bjStake")?.dispatchEvent(new Event("input", { bubbles: true }));
+  function markSel() {
+    document.querySelectorAll(".bj2Chip").forEach((c) => { const on = Number(c.dataset.v) === sel; c.classList.toggle("sel", on); c.setAttribute("aria-checked", on ? "true" : "false"); });
   }
   function chipLock() {
-    const st = window.__bjState ? window.__bjState() : {}; const off = !!(st.active && !st.settled);
+    const off = live();
     document.querySelectorAll(".bj2Chips").forEach((r) => r.classList.toggle("off", off));
   }
+  // typing an amount in any bet box puts the matching chip on the table straight away
+  document.addEventListener("input", (e) => { const id = e.target && e.target.id; if (/^bj(Stake|SidePairs|SideBust)M?$/.test(id || "")) requestAnimationFrame(update); }, true);
 
   window.__bjOnRender = () => { shoe(); place(); update(); chipRows(); chipLock(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
   window.addEventListener("resize", place);
