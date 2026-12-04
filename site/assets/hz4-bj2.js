@@ -2,7 +2,7 @@
    Blender table while a hand is running. Read-only: it only looks at window.__bjState(). */
 (function () {
   "use strict";
-  const V = "63";
+  const V = "64";
   // circle centres on the rendered table, as a share of the picture (render_bj_table.py)
   const SPOTS = {
     port: { bet: [50, 85.8, 14.9], pairs: [33.5, 82.6, 9.3], bust: [66.5, 82.6, 9.3] },
@@ -59,13 +59,47 @@
   let preloaded = false;
   function preload() {
     if (preloaded) return; preloaded = true;
-    const go = () => { for (const s of "SHDC") for (const r of ["A","2","3","4","5","6","7","8","9","10","J","Q","K"]) { const i = new Image(); i.decoding = "async"; i.src = `./assets/cards/${r}${s}.webp?v=63`; } };
+    const go = () => { for (const s of "SHDC") for (const r of ["A","2","3","4","5","6","7","8","9","10","J","Q","K"]) { const i = new Image(); i.decoding = "async"; i.src = `./assets/cards/${r}${s}.webp?v=64`; } };
     (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(go);
   }
 
-  window.__bjOnRender = () => { shoe(); place(); update(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
+  // the same Blender chips as roulette: tap a chip to add it to the bet, Clear to start again
+  const CHIPS = [["0.01", "001"], ["0.1", "01"], ["1", "1"], ["10", "10"], ["100", "100"], ["1000", "1k"], ["10000", "10k"]];
+  let fresh = false;
+  function chipRows() {
+    for (const id of ["bjStake", "bjStakeM"]) {
+      const inp = document.getElementById(id); if (!inp || document.querySelector(`.bj2Chips[data-for="${id}"]`)) continue;
+      const row = document.createElement("div"); row.className = "bj2Chips"; row.dataset.for = id; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Add chips to your bet");
+      row.innerHTML = CHIPS.map(([v, k]) => `<button type="button" class="bj2Chip hzNoSkin" data-v="${v}" style="background-image:url('./assets/3d/chip-${k}.webp?v=61') !important" aria-label="Add ${v}"></button>`).join("")
+        + `<button type="button" class="bj2Clear">Clear</button>`;
+      // phone: its own line above the bet strip; desktop: under the amount box
+      const strip = id === "bjStakeM" && inp.closest(".bjBetRow");
+      if (strip) strip.insertAdjacentElement("beforebegin", row); else inp.insertAdjacentElement("afterend", row);
+      row.addEventListener("click", (e) => {
+        const btn = e.target.closest("button"); if (!btn || row.classList.contains("off")) return;
+        const main = document.getElementById("bjStake"); if (!main) return;
+        if (btn.classList.contains("bj2Clear")) { fresh = true; setVal(0.01); return; }
+        const bal = Number(document.getElementById("bjBal")?.textContent) || Infinity;
+        const cur = fresh ? 0 : (Number(main.value) || 0); fresh = false;
+        let nv = Math.round((cur + Number(btn.dataset.v)) * 100) / 100;
+        if (nv > bal) { nv = Math.floor(bal * 100) / 100; btn.classList.add("max"); setTimeout(() => btn.classList.remove("max"), 400); }
+        setVal(Math.max(0.01, nv));
+        btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit");
+      });
+    }
+  }
+  function setVal(v) {
+    for (const id of ["bjStake", "bjStakeM"]) { const i = document.getElementById(id); if (i) i.value = v.toFixed(2); }
+    document.getElementById("bjStake")?.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function chipLock() {
+    const st = window.__bjState ? window.__bjState() : {}; const off = !!(st.active && !st.settled);
+    document.querySelectorAll(".bj2Chips").forEach((r) => r.classList.toggle("off", off));
+  }
+
+  window.__bjOnRender = () => { shoe(); place(); update(); chipRows(); chipLock(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
   window.addEventListener("resize", place);
-  const boot = () => { shoe(); place(); update(); };
+  const boot = () => { shoe(); place(); update(); chipRows(); chipLock(); };
   window.addEventListener("hashchange", () => { if (/blackjack/.test(location.hash)) preload(); });
   if (/blackjack/.test(location.hash)) preload();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
