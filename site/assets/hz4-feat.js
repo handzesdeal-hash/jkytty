@@ -24,7 +24,7 @@
     const prize = (hero.querySelector("p b") || {}).textContent || "";
     const text = hero.querySelector(".lbHeroText"); const ends = hero.querySelector(".lbEnds");
     const box = document.createElement("div"); box.className = "hzPrize";
-    box.innerHTML = `<span class="hzPrizeLbl">Prize for 1st place</span><div class="hzPrizeAmt">${esc(prize.replace(/^\+/, ""))}<i class="hzGem" aria-hidden="true"></i></div><span class="hzPrizeLbl">Ends in</span>${cdHTML()}`;
+    box.innerHTML = `<span class="hzPrizeLbl">Prize pool, top 5</span><div class="hzPrizeAmt">${esc(prize.replace(/^\+/, ""))}<i class="hzGem" aria-hidden="true"></i></div><span class="hzPrizeLbl">Ends in</span>${cdHTML()}`;
     if (ends) ends.replaceWith(box); else if (text) text.appendChild(box);
   }
   function homeRace() {

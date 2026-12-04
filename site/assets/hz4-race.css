@@ -109,8 +109,7 @@
   filter:drop-shadow(0 2px 0 rgba(0,0,0,.55));}
 .hzPill.p1 .hzPAmt{font-size:31px;}
 .hzPLbl{font:500 11px var(--sans);color:rgba(236,226,255,.62);}
-.hzPWin{margin-top:7px;padding:4px 10px;border-radius:999px;font:800 11px var(--sans);color:#2a1700;background:linear-gradient(180deg,#FFE08E,#F3A91F);
-  box-shadow:0 0 0 1px rgba(255,240,190,.6) inset,0 6px 16px -4px rgba(255,190,60,.75);}
+
 
 /* ---------- ranking ---------- */
 .hzRList{position:relative;margin-top:14px;border-radius:18px;background:linear-gradient(180deg,#120D20,#0C0916);border:1px solid rgba(200,175,255,.12);overflow:hidden;}
@@ -181,13 +180,7 @@
 @media (prefers-reduced-motion: reduce){.hzSky .shim,.hzSky .stars,.hzPill,.hzRays,.hzSpark,.hzRBig img{animation:none !important;}}
 
 /* ---------- v5: live strip, tabs, movement, bars, motion ---------- */
-.hzRLive{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:5px 12px 5px 10px;border-radius:999px;
-  background:rgba(20,10,40,.45);border:1px solid rgba(225,205,255,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
-.hzRLive i{position:relative;width:8px;height:8px;border-radius:50%;background:#3BE38B;box-shadow:0 0 8px #3BE38B;}
-.hzRLive i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#3BE38B;animation:hzPing 1.6s ease-out infinite;}
 @keyframes hzPing{from{transform:scale(1);opacity:.8}to{transform:scale(3);opacity:0}}
-.hzRLive b{font:800 11px var(--sans);letter-spacing:.06em;color:#3BE38B;}
-.hzRLive span{font:600 12px var(--sans);color:rgba(236,226,255,.85);}
 
 /* tabs: one glass bar, the purple thumb slides between the two */
 .hzRTabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding:4px;border-radius:14px;
@@ -246,3 +239,81 @@
 /* Blender fireworks + shooting stars share one canvas over the sky */
 .hzRHero>.hzFw{position:absolute;left:0;top:0;width:100%;height:58%;z-index:-1;pointer-events:none;mix-blend-mode:screen;}
 @media (prefers-reduced-motion: reduce){.hzRHero>.hzFw{display:none;}}
+
+/* =====================================================================
+   v11: countdown tiles, live strip, prize split, prize chips
+   ===================================================================== */
+/* prize pool split under the big number */
+.hzRSplit{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:10px auto 0;max-width:420px;}
+.hzRSplit:empty{display:none;}
+.hzRSplit span{display:inline-flex;align-items:baseline;gap:4px;padding:4px 8px;border-radius:8px;font:800 12px/1.1 var(--sans);color:#fff;font-variant-numeric:tabular-nums;
+  background:rgba(22,12,46,.62);border:1px solid rgba(225,205,255,.22);}
+.hzRSplit em{font:700 9.5px/1 var(--sans);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:rgba(236,226,255,.6);}
+.hzRSplit .q1{border-color:rgba(255,205,100,.6);box-shadow:0 0 14px -4px rgba(255,190,60,.6);} .hzRSplit .q1 em{color:#FFD67A;}
+.hzRSplit .q2 em{color:#A9C3FF;} .hzRSplit .q3 em{color:#FFB48A;}
+
+/* countdown: one glass panel, two digit tiles per unit, the digits roll on the real second */
+.hzClock{display:inline-flex;align-items:flex-start;gap:2px;padding:10px 12px 8px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(34,18,70,.72),rgba(16,9,34,.72));border:1px solid rgba(225,205,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 30px -14px rgba(0,0,0,.9),0 0 30px -12px rgba(160,110,255,.55);}
+.hzClock .u{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.hzClock .dg{display:flex;gap:3px;}
+.hzClock .d{position:relative;display:block;width:29px;height:42px;overflow:hidden;border-radius:8px;
+  background:linear-gradient(180deg,#2E1A5C 0%,#22134A 49.5%,#170D35 50.5%,#1E1142 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.4),0 0 0 1px rgba(200,170,255,.22),0 6px 12px -6px rgba(0,0,0,.8);}
+/* the hairline across the middle of each tile, like a split-flap card */
+.hzClock .d::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45);box-shadow:0 1px 0 rgba(255,255,255,.05);z-index:2;}
+.hzClock .d i{position:absolute;inset:0;display:grid;place-items:center;font:900 27px/1 "Archivo",var(--sans);font-stretch:80%;font-style:normal;
+  font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 2px 0 rgba(40,10,90,.6);}
+.hzClock .d i.in{animation:hzDIn .46s cubic-bezier(.2,.8,.25,1) both;}
+.hzClock .d i.out{animation:hzDOut .46s cubic-bezier(.5,0,.75,0) both;}
+@keyframes hzDIn{from{transform:translateY(-70%);opacity:0;filter:blur(1.5px)}to{transform:none;opacity:1;filter:none}}
+@keyframes hzDOut{from{transform:none;opacity:1}to{transform:translateY(60%);opacity:0;filter:blur(1.5px)}}
+.hzClock .sec .d{background:linear-gradient(180deg,#4A27A0 0%,#3A1D86 49.5%,#2B1468 50.5%,#341A7A 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.4),0 0 0 1px rgba(205,175,255,.5),0 0 16px -4px rgba(160,110,255,.8);}
+.hzClock em{font:600 9.5px/1 var(--sans);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:rgba(236,226,255,.62);}
+.hzClock .sec em{color:#D9C8FF;}
+.hzClock .sep{display:flex;flex-direction:column;justify-content:center;gap:7px;height:42px;padding:0 3px;}
+.hzClock .sep i{display:block;width:4px;height:4px;border-radius:50%;background:rgba(225,205,255,.75);}
+.hzClock .sep.blink i{animation:hzSep 1s ease-out both;}
+@keyframes hzSep{0%{opacity:1;box-shadow:0 0 6px rgba(225,205,255,.9)}60%,100%{opacity:.35;box-shadow:none}}
+.hzRHero.vidOn .hzClock{-webkit-backdrop-filter:none;backdrop-filter:none;}
+
+/* live strip: pulsing dot, the leaders' faces, the count */
+.hzRLive{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:5px 14px 5px 8px;border-radius:999px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(30,16,60,.78),rgba(16,9,34,.78));border:1px solid rgba(225,205,255,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 24px -12px rgba(0,0,0,.9);}
+.hzRLive::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);animation:hzSweep 5s ease-in-out infinite;}
+@keyframes hzSweep{0%,62%{left:-45%}100%{left:110%}}
+.hzRLive .dot{position:relative;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(59,227,139,.14);}
+.hzRLive .dot i{position:relative;width:8px;height:8px;border-radius:50%;background:#3BE38B;box-shadow:0 0 8px #3BE38B;}
+.hzRLive .dot i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#3BE38B;animation:hzPing 1.6s ease-out infinite;}
+.hzRLive>b{font:800 11px var(--sans);letter-spacing:.1em;color:#3BE38B;}
+.hzRLive .avs{display:inline-flex;padding-left:7px;}
+.hzRLive .avs:empty{display:none;}
+.hzLAva{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:-7px;border-radius:50%;background:center/cover no-repeat #241a3a;
+  box-shadow:0 0 0 2px #1A0E36;font:800 10px var(--sans);color:#fff;}
+.hzLAva.ltr{background:linear-gradient(160deg,hsl(var(--h) 85% 68%),hsl(var(--h) 70% 40%));}
+.hzRLive .pl{font:600 12px var(--sans);color:rgba(236,226,255,.8);}
+.hzRLive .pl strong{font-weight:800;color:#fff;}
+
+/* podium prize chip: the place colour, a cash note, the amount */
+.hzPWin{position:relative;display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:4px 10px 4px 30px;border-radius:10px;overflow:hidden;
+  background:linear-gradient(180deg,var(--hi),var(--c) 58%,var(--c2));color:#1A0E2E;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 18px -6px var(--glow);}
+.hzPWin img{position:absolute;left:3px;top:50%;width:26px;height:auto;transform:translateY(-50%) rotate(-14deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));}
+.hzPWin small{font:800 9px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;opacity:.7;}
+.hzPWin b{font:900 14px/1 "Archivo",var(--sans);font-stretch:80%;font-variant-numeric:tabular-nums;}
+.hzPWin::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  animation:hzSweep 4.2s ease-in-out infinite;}
+.hzPill.p1 .hzPWin{padding:5px 12px 5px 34px;}
+.hzPill.p1 .hzPWin img{width:30px;}
+.hzPill.p1 .hzPWin b{font-size:16px;}
+.hzPod.compact .hzPWin{margin-top:6px;padding:3px 8px 3px 26px;} .hzPod.compact .hzPWin img{width:22px;} .hzPod.compact .hzPWin b{font-size:12px;}
+/* 4th and 5th get a smaller chip next to the name */
+.hzRRows .n em .pz{display:inline-block;margin-left:7px;padding:2px 6px;border-radius:6px;font:800 10px/1.2 var(--sans);font-style:normal;color:#E6DAFF;vertical-align:1px;
+  background:rgba(139,92,246,.22);border:1px solid rgba(190,160,255,.35);}
+
+@media (max-width:380px){.hzClock .d{width:25px;height:38px;}.hzClock .d i{font-size:24px;}.hzClock .sep{height:38px;}}
+@media (prefers-reduced-motion: reduce){.hzClock .d i,.hzClock .sep i,.hzRLive::after,.hzPWin::after,.hzRLive .dot i::after{animation:none !important;}}

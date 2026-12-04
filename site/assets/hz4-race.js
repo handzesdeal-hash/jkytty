@@ -12,7 +12,6 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HUES = [265, 290, 220, 320, 200, 250, 340];
   const hue = (s) => HUES[[...String(s || "?")].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
-  const cd = () => `<div class="hzCd" aria-label="Race ends in">${["Days", "Hours", "Minutes", "Seconds"].map((l) => `<div class="hzCdBox"><b>00</b><span>${l}</span></div>`).join("")}</div>`;
 
   function ava(p, cls = "hzRAva") {
     const u = p && p.avatar_url && /^https?:|^data:/.test(p.avatar_url) ? p.avatar_url : null;
@@ -20,7 +19,12 @@
     const n = (p && p.display_name) || "?";
     return `<span class="${cls} ltr" style="--h:${hue(n)}">${esc(n[0].toUpperCase())}</span>`;
   }
-  function prizeText() { const b = $("#view-leaderboard .lbHero p b"); return ((b && b.textContent) || "+3.00").replace(/^\+/, "").trim(); }
+  // the prize comes from the page's own race text (index.html .lbHero p): the pool in <b>, the split per place in data-split
+  function prizeText() { const b = $("#view-leaderboard .lbHero p b"); return ((b && b.textContent) || "").replace(/^\+/, "").trim(); }
+  function prizeSplit() { const p = $("#view-leaderboard .lbHero p[data-split]"); return p ? p.dataset.split.split(",").map(Number).filter((x) => x > 0) : []; }
+  const fmt0 = (n) => Math.round(Number(n || 0)).toLocaleString("en-US").replace(/,/g, " ");
+  const ord = (n) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
+  const winChip = (n) => { const v = prizeSplit()[n - 1]; return v ? `<div class="hzPWin"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><small>Wins</small><b>${fmt0(v)}</b></div>` : ""; };
 
   /* ---------- data, shared by both views, refreshed at most every 30 s ---------- */
   let cache = null, at = 0, busy = null, meId = null, me = null, players = 0;
@@ -78,19 +82,20 @@
         <div class="hzCol">
           ${p ? `${ava(p)}<div class="hzPN">${esc(p.display_name)}</div>
             <div class="hzPAmt" data-v="${Number(p.month_wager) || 0}">${fmt(p.month_wager)}</div><div class="hzPLbl">Wagered</div>
-            ${n === 1 ? `<div class="hzPWin">Wins +${esc(prizeText())}</div>` : ""}`
+            ${winChip(n)}`
           : `<span class="hzRAva empty">?</span><div class="hzPN dim">Open spot</div><div class="hzPLbl">Wager to take it</div>`}
         </div>
       </div>`).join("") + `</div>`;
   }
 
   /* ---------- race page ---------- */
-  function countUp(el, to) {
+  function countUp(el, to, whole) {
     if (!el || el.dataset.done === String(to)) return;
     el.dataset.done = String(to);
-    if (reduce) { el.textContent = fmt(to); return; }
+    const f = whole ? fmt0 : fmt;
+    if (reduce) { el.textContent = f(to); return; }
     const t0 = performance.now(), dur = 1300;
-    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = f(to * e); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
   // the Blender aurora, rendered as a seamless loop; phones that ask for less motion or data keep the still picture
@@ -202,6 +207,39 @@
     }
     setInterval(() => { if (!raf && root.offsetParent && !document.hidden) raf = requestAnimationFrame(frame); }, 800);
   }
+  /* ---------- countdown: rolling digit tiles, updated exactly on the second ---------- */
+  const UNITS = ["Days", "Hours", "Minutes", "Seconds"];
+  function clockHTML() {
+    return `<div class="hzClock" role="timer" aria-label="Race ends in">${UNITS.map((l, i) =>
+      `${i ? '<b class="sep" aria-hidden="true"><i></i><i></i></b>' : ""}<div class="u${i === 3 ? " sec" : ""}"><div class="dg"><span class="d"><i>0</i></span><span class="d"><i>0</i></span></div><em>${l}</em></div>`).join("")}</div>`;
+  }
+  function clock(el) {
+    if (!el) return;
+    const digits = [...el.querySelectorAll(".d")], seps = [...el.querySelectorAll(".sep")];
+    const left = () => {
+      const now = new Date(), end = new Date(now.getFullYear(), now.getMonth() + 1, 1), ms = Math.max(0, end - now);
+      return [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
+    };
+    let first = true;
+    function paint() {
+      const str = left().map((v) => String(Math.min(99, v)).padStart(2, "0")).join("");
+      const live = !first && !reduce && !!el.offsetParent && !document.hidden;
+      digits.forEach((d, i) => {
+        const nv = str[i], cur = d.dataset.v;
+        if (cur === nv) return;
+        d.dataset.v = nv;
+        if (!live || cur === undefined) { d.innerHTML = `<i>${nv}</i>`; return; }
+        // the old digit drops out as the new one drops in, in the same frame the number changes
+        d.innerHTML = `<i class="out">${cur}</i><i class="in">${nv}</i>`;
+        clearTimeout(d._t); d._t = setTimeout(() => { if (d.dataset.v === nv) d.innerHTML = `<i>${nv}</i>`; }, 520);
+      });
+      if (live) seps.forEach((s) => { s.classList.remove("blink"); void s.offsetWidth; s.classList.add("blink"); });
+      first = false;
+      // wake again just after the next whole second, so every change lands on the real tick
+      setTimeout(paint, 1000 - (Date.now() % 1000) + 8);
+    }
+    paint();
+  }
   function buildPage() {
     const view = $("#view-leaderboard"); if (!view) return null;
     let root = $("#hzRace", view);
@@ -212,10 +250,11 @@
         <div class="hzRHero">
           <div class="hzSky" aria-hidden="true">${bgVideo()}<i class="shim"></i><i class="stars"></i></div>${reduce ? "" : `<canvas class="hzFw" aria-hidden="true"></canvas>`}
           <div class="hzRTitle"></div>
-          <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0.00</span></div>
-          <div class="hzRSub">goes to 1st place on the 1st</div>
-          <div class="hzREnds">Ends in</div>${cd()}
-          <div class="hzRLive"><i></i><b>LIVE</b><span class="pl">0 players racing</span></div>
+          <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0</span></div>
+          <div class="hzRSub">prize pool, shared by the top 5 on the 1st</div>
+          <div class="hzRSplit"></div>
+          <div class="hzREnds">Ends in</div>${clockHTML()}
+          <div class="hzRLive"><span class="dot"><i></i></span><b>LIVE</b><span class="avs"></span><span class="pl"><strong>0</strong> players racing</span></div>
           <div class="hzRPod"></div>
         </div>
         <div class="hzRTabs" role="tablist"><button type="button" class="hzNoSkin on" data-t="month" role="tab">This month</button><button type="button" class="hzNoSkin" data-t="day" role="tab">Last 24 hours</button><i></i></div>
@@ -248,15 +287,16 @@
         }, 1000);
       }
       fireworks(root.querySelector(".hzFw"), root);
-      setInterval(() => { const sBox = root.querySelector(".hzCd .hzCdBox:last-child"); if (!sBox || reduce || !root.offsetParent) return;
-        sBox.classList.remove("tk"); void sBox.offsetWidth; sBox.classList.add("tk"); }, 1000);
+      clock(root.querySelector(".hzClock"));
     }
     return root;
   }
   function renderPage(rows) {
     const root = buildPage(); if (!root) return;
     $(".hzRTitle", root).textContent = `${monthName()} Race ${new Date().getFullYear()}`;
-    countUp($(".hzRBig span", root), Number(prizeText().replace(/[^\d.]/g, "")) || 0);
+    countUp($(".hzRBig span", root), Number(prizeText().replace(/[^\d.]/g, "")) || 0, true);
+    const split = prizeSplit(), sp = $(".hzRSplit", root);
+    if (sp && !sp.childElementCount && split.length) sp.innerHTML = split.map((v, i) => `<span class="q${i + 1}"><em>${ord(i + 1)}</em>${fmt0(v)}</span>`).join("");
     $(".hzRPod", root).innerHTML = rows.length ? podium(rows, false)
       : `<div class="hzREmpty"><b>The ${esc(monthName())} race is wide open</b><span>Nobody has wagered yet. Your first bet puts you in 1st place.</span><button type="button" class="hzRBtn hzNoSkin" onclick="location.hash='#/games'">Play now</button></div>`;
     const rest = rows.slice(3);
@@ -271,9 +311,12 @@
       return "";
     };
     $(".hzRRows", root).innerHTML = rest.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${k}"><span class="r">${k + 4}</span>
-      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
+      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}${prizeSplit()[k + 3] ? `<i class="pz">Wins ${fmt0(prizeSplit()[k + 3])}</i>` : ""}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
       <b>${fmt(p.month_wager)}</b></li>`).join("");
-    const pl = $(".hzRLive .pl", root); if (pl) pl.textContent = `${players || rows.length} player${(players || rows.length) === 1 ? "" : "s"} racing`;
+    const pl = $(".hzRLive .pl", root), np = players || rows.length;
+    if (pl) pl.innerHTML = `<strong>${np}</strong> player${np === 1 ? "" : "s"} racing`;
+    const avs = $(".hzRLive .avs", root);
+    if (avs) avs.innerHTML = rows.slice(0, 4).map((p) => ava(p, "hzLAva")).join("");
     // podium amounts count up the first time they are shown
     root.querySelectorAll(".hzPAmt[data-v]").forEach((el) => countUp(el, Number(el.dataset.v)));
     const bar = $(".hzRMe", root);
