@@ -217,3 +217,102 @@
 /* the dealer row sits fully below the chip tray */
 @media(min-width:701px){#view-blackjack .bjArea>.bjLane:nth-child(1){top:17% !important;}#view-blackjack #bjDealerCards{zoom:.56 !important;}}
 @media(max-width:700px){#view-blackjack .bjArea>.bjLane:nth-child(1){top:16% !important;}#view-blackjack #bjDealerCards{zoom:.38 !important;}}
+
+/* ==== v72 bet dock: black + violet + brass, to match the black chips and the piano-black dealer counter ==== */
+#view-blackjack .bj2Old{display:none !important;}
+#view-blackjack .bjLeft.bj2Host{padding:14px !important;}
+@media(max-width:700px){#view-blackjack .bj2Dock.d{display:none !important;}}
+@media(min-width:701px){#app #view-blackjack .bjActionMobile.bj2Host{display:none !important;}}
+@media(max-width:700px){#app #view-blackjack .bjActionMobile.bj2Host{display:block !important;padding:0 !important;background:none !important;border:0 !important;box-shadow:none !important;margin-top:12px !important;}}
+#app #view-blackjack .bj2Dock{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:20px;color:#efe7ff;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(124,58,237,.16),transparent 60%),linear-gradient(180deg,#130b20 0%,#0b0713 100%);
+  border:1px solid rgba(170,130,255,.16);box-shadow:inset 0 1px 0 rgba(255,214,150,.10),0 18px 40px -20px #000;}
+#app #view-blackjack .bj2Dock .bj2Top{display:flex;gap:8px;}
+#app #view-blackjack .bj2Dock .bj2Stat{flex:1;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);}
+#app #view-blackjack .bj2Dock .bj2Stat span,#app #view-blackjack .bj2Dock .bj2Lbl,#app #view-blackjack .bj2Dock .bj2Total span{font:700 10px/1.2 var(--sans,system-ui) !important;letter-spacing:.14em;text-transform:uppercase;color:#9d8fbb !important;}
+#app #view-blackjack .bj2Dock .bj2Stat b{display:flex;align-items:center;gap:5px;font:800 15px/1.2 var(--mono,ui-monospace);color:#fff;}
+#app #view-blackjack .bj2Dock .bj2Stat b>*{font:inherit !important;color:inherit !important;}
+#app #view-blackjack .bj2Dock .bj2Stat b #bjGem{display:inline-flex;transform:scale(.8);}
+
+/* chip rack: a recessed black tray, the picked chip lifts on a violet glow */
+#app #view-blackjack .bj2Dock .bj2Rack{border-radius:16px;padding:10px 10px 8px;background:linear-gradient(180deg,#05030a,#0c0814);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.85),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.04);}
+#app #view-blackjack .bj2Dock .bj2Chips{display:flex !important;flex-wrap:wrap !important;justify-content:space-between !important;align-items:center;gap:6px 2px !important;padding:0 !important;margin:0 !important;}
+#app #view-blackjack .bj2Dock .bj2Chips .bj2Chip{width:36px;height:36px;flex:0 0 36px;position:relative;}
+#app #view-blackjack .bj2Dock .bj2Chips .bj2Chip.sel{translate:0 -5px;filter:drop-shadow(0 0 7px rgba(167,139,250,.95)) drop-shadow(0 7px 6px rgba(0,0,0,.6));}
+#app #view-blackjack .bj2Dock .bj2Chips .bj2Clear{order:9;flex:0 0 auto !important;height:26px !important;min-height:0 !important;padding:0 12px !important;margin:0 0 0 auto !important;border-radius:999px !important;
+  background:transparent !important;border:1px solid rgba(170,130,255,.28) !important;box-shadow:none !important;color:#c9b8ff !important;font:700 11px var(--sans,system-ui) !important;letter-spacing:.06em;transform:none !important;}
+#app #view-blackjack .bj2Dock .bj2Chips .bj2Clear:hover{background:rgba(124,58,237,.18) !important;}
+#app #view-blackjack .bj2Dock .bj2Hint{order:8;flex:1 1 auto !important;text-align:left !important;font-size:11px !important;color:#8f82ab !important;padding-top:2px;}
+@media(max-width:700px){#app #view-blackjack .bj2Dock .bj2Chips .bj2Chip{width:40px;height:40px;flex-basis:40px;}}
+
+/* bet amount + quick buttons */
+#app #view-blackjack .bj2Dock .bj2Amt{display:flex;flex-direction:column;gap:8px;}
+#app #view-blackjack .bj2Dock .bj2AmtL{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 14px;border-radius:14px;background:#07040d;border:1px solid rgba(170,130,255,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.6);}
+#app #view-blackjack .bj2Dock .bj2AmtL:focus-within{border-color:rgba(167,139,250,.7);box-shadow:0 0 0 3px rgba(124,58,237,.22),inset 0 1px 3px rgba(0,0,0,.6);}
+#app #view-blackjack .bj2Dock .bj2In{flex:1;min-width:0;}
+#app #view-blackjack .bj2Dock .bj2In input{width:100% !important;min-width:0 !important;height:46px !important;padding:0 !important;margin:0 !important;border:0 !important;outline:none !important;background:transparent !important;box-shadow:none !important;
+  color:#fff !important;font:800 22px/1 var(--mono,ui-monospace) !important;text-align:right;-moz-appearance:textfield;}
+#app #view-blackjack .bj2Dock input::-webkit-outer-spin-button,#app #view-blackjack .bj2Dock input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+#app #view-blackjack .bj2Dock .bj2Seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+#app #view-blackjack .bj2Dock .bj2Seg .bj2SegB{height:36px !important;min-height:0 !important;min-width:0 !important;padding:0 !important;margin:0 !important;border-radius:10px !important;transform:none !important;
+  background:linear-gradient(180deg,#1d1430,#140e22) !important;border:1px solid rgba(170,130,255,.18) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;
+  color:#ddd2ff !important;font:800 13px var(--sans,system-ui) !important;text-shadow:none !important;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+#app #view-blackjack .bj2Dock .bj2Seg .bj2SegB:hover{background:linear-gradient(180deg,#2a1c47,#1c1330) !important;border-color:rgba(167,139,250,.45) !important;}
+#app #view-blackjack .bj2Dock .bj2Seg .bj2SegB:active{translate:0 1px;}
+
+/* side bets */
+#app #view-blackjack .bj2Dock .bj2Sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#app #view-blackjack .bj2Dock .bj2Side{display:flex;flex-direction:column;gap:4px;padding:9px 12px;margin:0 !important;border-radius:12px;cursor:text;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:border-color .15s ease;}
+#app #view-blackjack .bj2Dock .bj2Side:focus-within{border-color:rgba(167,139,250,.6);}
+#app #view-blackjack .bj2Dock .bj2SideT{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:700 10px/1.2 var(--sans,system-ui);letter-spacing:.1em;text-transform:uppercase;color:#a99cc6;}
+#app #view-blackjack .bj2Dock .bj2SideT em{font-style:normal;letter-spacing:.02em;text-transform:none;color:#e8c27a;font-weight:800;}
+#app #view-blackjack .bj2Dock .bj2SideIn input{width:100% !important;height:26px !important;padding:0 !important;margin:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;outline:none !important;
+  color:#fff !important;font:800 16px/1 var(--mono,ui-monospace) !important;}
+
+/* total + Bet */
+#app #view-blackjack .bj2Dock .bj2Go{display:flex;flex-direction:column;gap:8px;}
+#app #view-blackjack .bj2Dock .bj2Total{display:flex;justify-content:space-between;align-items:center;padding:0 4px;}
+#app #view-blackjack .bj2Dock .bj2Total b{font:800 14px var(--mono,ui-monospace);color:#e8c27a;}
+#app #view-blackjack .bj2Dock .bj2Bet{width:100% !important;height:54px !important;min-height:0 !important;margin:0 !important;padding:0 !important;border-radius:14px !important;transform:none !important;
+  display:flex !important;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#9b6bff 0%,#7c3aed 55%,#6526d6 100%) !important;border:1px solid rgba(255,255,255,.18) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -8px rgba(124,58,237,.75),0 0 0 1px rgba(0,0,0,.4) !important;
+  color:#fff !important;font:900 16px var(--sans,system-ui) !important;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 0 rgba(40,0,90,.5) !important;cursor:pointer;}
+#app #view-blackjack .bj2Dock .bj2Bet:hover:not(:disabled){filter:brightness(1.08);}
+#app #view-blackjack .bj2Dock .bj2Bet:active:not(:disabled){translate:0 1px;}
+#app #view-blackjack .bj2Dock .bj2Bet:disabled{background:linear-gradient(180deg,#221836,#191127) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05) !important;color:#b9a8e6 !important;opacity:1 !important;letter-spacing:.08em;}
+
+/* actions: dark tiles, each with its own colour */
+#app #view-blackjack .bj2Dock .bj2Acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+#app #view-blackjack .bj2Dock.d .bj2Acts{grid-template-columns:1fr 1fr;}
+#app #view-blackjack .bj2Dock .bj2Act{--c:#a78bfa;position:relative;display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:62px !important;min-height:0 !important;min-width:0 !important;margin:0 !important;padding:0 !important;
+  border-radius:14px !important;transform:none !important;background:linear-gradient(180deg,#1a1228,#110b1b) !important;border:1px solid rgba(255,255,255,.07) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -3px 0 color-mix(in srgb,var(--c) 70%,transparent) !important;
+  color:#f3eeff !important;font:800 12px var(--sans,system-ui) !important;letter-spacing:.06em;text-transform:uppercase;text-shadow:none !important;cursor:pointer;transition:filter .15s ease,opacity .15s ease;}
+#app #view-blackjack .bj2Dock .bj2Act[data-act="hit"]{--c:#22c55e;}
+#app #view-blackjack .bj2Dock .bj2Act[data-act="stand"]{--c:#f43f5e;}
+#app #view-blackjack .bj2Dock .bj2Act[data-act="double"]{--c:#f5b942;}
+#app #view-blackjack .bj2Dock .bj2Act[data-act="split"]{--c:#a78bfa;}
+#app #view-blackjack .bj2Dock .bj2Act .bj2Ico{width:20px;height:20px;color:var(--c);}
+#app #view-blackjack .bj2Dock .bj2Act .chip{display:none !important;}
+#app #view-blackjack .bj2Dock .bj2Act:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#1a1228),#120b1d) !important;border-color:color-mix(in srgb,var(--c) 45%,transparent) !important;}
+#app #view-blackjack .bj2Dock .bj2Act:not(:disabled):hover{filter:brightness(1.12);}
+#app #view-blackjack .bj2Dock .bj2Act:not(:disabled):active{translate:0 1px;}
+#app #view-blackjack .bj2Dock .bj2Act:disabled{opacity:.42 !important;cursor:not-allowed;}
+
+/* side bet payouts (desktop) */
+#app #view-blackjack .bj2Dock .bj2Rules{border-top:1px solid rgba(255,255,255,.06);padding-top:10px;}
+#app #view-blackjack .bj2Dock .bj2Rules summary{cursor:pointer;list-style:none;font:700 11px var(--sans,system-ui);letter-spacing:.1em;text-transform:uppercase;color:#9d8fbb;}
+#app #view-blackjack .bj2Dock .bj2Rules summary::after{content:" +";color:#c9b8ff;}
+#app #view-blackjack .bj2Dock .bj2Rules[open] summary::after{content:" −";}
+#app #view-blackjack .bj2Dock .bj2Rules .sub{margin-top:8px !important;font-size:12px !important;line-height:1.5 !important;color:#a99cc6 !important;}
+@media (prefers-reduced-motion:reduce){#app #view-blackjack .bj2Dock *{transition:none !important;}}
+#app #view-blackjack .bj2Dock .bj2Seg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;}
+#app #view-blackjack .bj2Dock.d .bj2Chips .bj2Chip{width:30px;height:30px;flex-basis:30px;}
+#app #view-blackjack .bj2Dock.d .bj2SideT{flex-direction:column;align-items:flex-start;gap:3px;}
+#app #view-blackjack .bjLeft.bj2Host>.bjBlock:not(.bj2Old){margin-top:12px !important;padding:12px 14px !important;border-radius:16px !important;background:rgba(255,255,255,.025) !important;border:1px solid rgba(255,255,255,.06) !important;box-shadow:none !important;}
+#app #view-blackjack .bjLeft.bj2Host>.bjBlock:not(.bj2Old) .bjTitle{font:700 10px var(--sans,system-ui) !important;letter-spacing:.14em !important;color:#9d8fbb !important;}
+#app #view-blackjack .bjLeft.bj2Host>.bjBlock:not(.bj2Old) .sub{font-size:12px !important;color:#a99cc6 !important;}
+#app #view-blackjack .bj2Dock .bj2Chips.off .bj2Hint{display:none !important;}
