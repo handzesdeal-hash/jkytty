@@ -23,8 +23,7 @@
   function prizeText() { const b = $("#view-leaderboard .lbHero p b"); return ((b && b.textContent) || "").replace(/^\+/, "").trim(); }
   function prizeSplit() { const p = $("#view-leaderboard .lbHero p[data-split]"); return p ? p.dataset.split.split(",").map(Number).filter((x) => x > 0) : []; }
   const fmt0 = (n) => Math.round(Number(n || 0)).toLocaleString("en-US").replace(/,/g, " ");
-  const ord = (n) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
-  const winChip = (n) => { const v = prizeSplit()[n - 1]; return v ? `<div class="hzPWin"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><small>Wins</small><b>${fmt0(v)}</b></div>` : ""; };
+  const winChip = (n) => { const v = prizeSplit()[n - 1]; return v ? `<div class="hzPWin">$${fmt0(v)}</div>` : ""; };
 
   /* ---------- data, shared by both views, refreshed at most every 30 s ---------- */
   let cache = null, at = 0, busy = null, meId = null, me = null, players = 0;
@@ -252,7 +251,6 @@
           <div class="hzRTitle"></div>
           <div class="hzRBig"><img src="./assets/3d/cash.webp" alt="" aria-hidden="true"><span>0</span></div>
           <div class="hzRSub">prize pool, shared by the top 5 on the 1st</div>
-          <div class="hzRSplit"></div>
           <div class="hzREnds">Ends in</div>${clockHTML()}
           <div class="hzRLive"><span class="dot"><i></i></span><b>LIVE</b><span class="avs"></span><span class="pl"><strong>0</strong> players racing</span></div>
           <div class="hzRPod"></div>
@@ -295,8 +293,6 @@
     const root = buildPage(); if (!root) return;
     $(".hzRTitle", root).textContent = `${monthName()} Race ${new Date().getFullYear()}`;
     countUp($(".hzRBig span", root), Number(prizeText().replace(/[^\d.]/g, "")) || 0, true);
-    const split = prizeSplit(), sp = $(".hzRSplit", root);
-    if (sp && !sp.childElementCount && split.length) sp.innerHTML = split.map((v, i) => `<span class="q${i + 1}"><em>${ord(i + 1)}</em>${fmt0(v)}</span>`).join("");
     $(".hzRPod", root).innerHTML = rows.length ? podium(rows, false)
       : `<div class="hzREmpty"><b>The ${esc(monthName())} race is wide open</b><span>Nobody has wagered yet. Your first bet puts you in 1st place.</span><button type="button" class="hzRBtn hzNoSkin" onclick="location.hash='#/games'">Play now</button></div>`;
     const rest = rows.slice(3);
@@ -311,7 +307,7 @@
       return "";
     };
     $(".hzRRows", root).innerHTML = rest.map((p, k) => `<li class="${p.id === meId ? "me" : ""}" style="--i:${k}"><span class="r">${k + 4}</span>
-      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}${prizeSplit()[k + 3] ? `<i class="pz">Wins ${fmt0(prizeSplit()[k + 3])}</i>` : ""}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
+      <span class="n">${ava(p, "hzRAva sm")}<span class="nw"><em>${esc(p.display_name)}${move(p, k + 4)}${prizeSplit()[k + 3] ? `<i class="pz">$${fmt0(prizeSplit()[k + 3])}</i>` : ""}</em><span class="bar"><i style="width:${Math.max(3, Math.min(100, (Number(p.month_wager) || 0) / top * 100)).toFixed(1)}%"></i></span></span></span>
       <b>${fmt(p.month_wager)}</b></li>`).join("");
     const pl = $(".hzRLive .pl", root), np = players || rows.length;
     if (pl) pl.innerHTML = `<strong>${np}</strong> player${np === 1 ? "" : "s"} racing`;
