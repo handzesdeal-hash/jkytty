@@ -423,3 +423,5 @@
 @keyframes bj2WinOut{to{opacity:0;transform:translateY(-8px)}}
 @media (max-width:700px){#view-blackjack .bj2Spot .bj2Win{padding:4px 8px 5px;border-radius:10px}#view-blackjack .bj2Win small{font-size:8px}#view-blackjack .bj2Win em{font-size:14px}}
 @media (prefers-reduced-motion:reduce){#view-blackjack .bj2Win,#view-blackjack .bj2Win.bye{animation:none}}
+/* v85: the Bust Out win tag sits to the right of its chips (Pairs stays on the left) */
+#view-blackjack .bj2Spot[data-k=bust] .bj2Win{right:auto;left:62%;align-items:flex-start;}

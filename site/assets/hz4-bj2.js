@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "84";
+  const V = "85";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -69,7 +69,7 @@
         el.dataset.v = fmt(v);
         // a real pile: the amount broken into chips, biggest at the bottom, each one sitting on the one below
         el.querySelector(".bj2Pile").innerHTML = pile(v).map((d, i) =>
-          `<img alt="" draggable="false" src="./assets/3d/chip-${chipKey(d)}.webp?v=80" style="--i:${i}">`).join("");
+          `<img alt="" draggable="false" src="./assets/3d/chip-${chipKey(d)}.webp?v=85" style="--i:${i}">`).join("");
         el.querySelector("span").textContent = fmt(v);
       }
       if (!show) delete el.dataset.v;
@@ -120,7 +120,7 @@
     for (const id of ["bjStake", "bjStakeM"]) {
       const inp = document.getElementById(id); if (!inp || document.querySelector(`.bj2Chips[data-for="${id}"]`)) continue;
       const row = document.createElement("div"); row.className = "bj2Chips"; row.dataset.for = id; row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", "Pick a chip, then tap BET, PAIRS or BUST on the table");
-      row.innerHTML = CHIPS.map(([v, k], i) => `<button type="button" class="bj2Chip hzNoSkin" role="radio" data-v="${v}" style="--k:${i - (CHIPS.length - 1) / 2};background-image:url('./assets/3d/chip-${k}.webp?v=80') !important" aria-label="${v} chip"></button>`).join("")
+      row.innerHTML = CHIPS.map(([v, k], i) => `<button type="button" class="bj2Chip hzNoSkin" role="radio" data-v="${v}" style="--k:${i - (CHIPS.length - 1) / 2};background-image:url('./assets/3d/chip-${k}.webp?v=85') !important" aria-label="${v} chip"></button>`).join("")
         + `<button type="button" class="bj2Clear">Clear</button>`;
       const rack = document.querySelector(`.bj2Dock.${id === "bjStakeM" ? "m" : "d"} .bj2Rack`);
       const strip = id === "bjStakeM" && inp.closest(".bjBetRow");   // phone: its own line above the bet strip
