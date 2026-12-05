@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "81";
+  const V = "82";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -73,6 +73,21 @@
         el.querySelector("span").textContent = fmt(v);
       }
       if (!show) delete el.dataset.v;
+    }
+    wins(st);
+  }
+  // v82: a won side bet shows its payout in a small tag at the top left of its chips, until the chips leave
+  let winsHidden = false;
+  function wins(st) {
+    const L = document.querySelector("#view-blackjack .bj2Spots"); if (!L) return;
+    for (const [k, amt] of [["pairs", +st.pw || 0], ["bust", +st.bw || 0]]) {
+      const el = L.querySelector(`.bj2Spot[data-k=${k}]`); if (!el) continue;
+      let tag = el.querySelector(".bj2Win");
+      if (amt > 0 && !winsHidden) {
+        if (!tag) { tag = document.createElement("b"); tag.className = "bj2Win"; tag.setAttribute("aria-live", "polite"); el.appendChild(tag); }
+        const txt = "+" + fmt(amt);
+        if (tag.dataset.t !== txt) { tag.dataset.t = txt; tag.innerHTML = `<small>${k === "pairs" ? "Pairs" : "Bust"} win</small><em>${txt}</em>`; }
+      } else if (tag) tag.remove();
     }
   }
 
@@ -226,12 +241,13 @@
     clearT = 0; if (live()) return;
     const left = [...document.querySelectorAll("#view-blackjack .bj2Spot.on")].filter((el) => !burnt.has(el.dataset.k));
     left.forEach((el) => el.classList.add("collect"));
-    setTimeout(() => { for (const k of ["bet", "pairs", "bust"]) setBox(k, 0); burnt.clear(); left.forEach((el) => el.classList.remove("collect")); update(); total(); }, left.length ? 420 : 0);
+    document.querySelectorAll("#view-blackjack .bj2Win").forEach((t) => t.classList.add("bye"));
+    setTimeout(() => { winsHidden = true; for (const k of ["bet", "pairs", "bust"]) setBox(k, 0); burnt.clear(); left.forEach((el) => el.classList.remove("collect")); update(); total(); }, left.length ? 420 : 0);
   }
   // starting a new bet (chip, spot, Repeat, Bet) before the chips have gone clears them first, so nothing new is wiped
   document.addEventListener("click", (e) => {
     if (!clearT || !e.target.closest?.("#view-blackjack .bj2Dock, #view-blackjack .bj2Spot")) return;
-    clearTimeout(clearT); clearT = 0; for (const k of ["bet", "pairs", "bust"]) setBox(k, 0); burnt.clear();
+    clearTimeout(clearT); clearT = 0; winsHidden = true; for (const k of ["bet", "pairs", "bust"]) setBox(k, 0); burnt.clear();
     document.querySelectorAll("#view-blackjack .bj2Spot.collect, #view-blackjack .bj2Spot.burn").forEach((el) => { el.classList.remove("collect", "burn"); el.querySelector(".bj2Fire")?.remove(); });
     update(); total();
   }, true);
@@ -244,7 +260,7 @@
     const st = window.__bjState ? window.__bjState() : null; if (!st) return;
     const on = !!(st.active && !st.settled);
     if (on && !wasOn) {
-      burnt.clear(); pairsDone = false; endDone = false;
+      burnt.clear(); pairsDone = false; endDone = false; winsHidden = false;
       lastBets = { bet: +st.stake || 0, pairs: +st.pairs || 0, bust: +st.bust || 0 };
       try { localStorage.setItem("bj2Last", JSON.stringify(lastBets)); } catch (_) { }
     }
@@ -260,6 +276,7 @@
       // bet starts from an empty table; Repeat puts the last bets back
       clearT = setTimeout(collectAll, burnt.size ? FIRE_MS + 400 : 1500);
     }
+    wins(st);
     if (on !== wasOn) phase(on);
     wasOn = on;
   }

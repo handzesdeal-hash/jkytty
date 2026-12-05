@@ -4430,7 +4430,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-slotbar.css?v=7"/>
 <link rel="stylesheet" href="./assets/hz4-topbar.css?v=3">
 <link rel="stylesheet" href="./assets/hz4-race.css?v=19">
-<link rel="stylesheet" href="./assets/hz4-bj2.css?v=81"/>
+<link rel="stylesheet" href="./assets/hz4-bj2.css?v=82"/>
 </head>
 <body>
 
@@ -11308,6 +11308,7 @@ function bjSetBetBtn(canBet=true){
   });
 }
 
+let bjActBusy = false;
 function bjSetButtons(){
   const inPlay = bj.active && !bj.settled;
   const h = bj.hands[bj.activeHand] || [];
@@ -11323,10 +11324,10 @@ function bjSetButtons(){
   const dblBtns=["bjDoubleBtn","bjDoubleBtnM"].map($).filter(Boolean);
   const splitBtns=["bjSplitBtn","bjSplitBtnM"].map($).filter(Boolean);
 
-  hitBtns.forEach(btn=>btn.disabled = !canHit);
-  standBtns.forEach(btn=>btn.disabled = !canStand);
-  dblBtns.forEach(btn=>btn.disabled = !canDouble);
-  splitBtns.forEach(btn=>btn.disabled = !canSplit);
+  hitBtns.forEach(btn=>btn.disabled = !canHit || bjActBusy);
+  standBtns.forEach(btn=>btn.disabled = !canStand || bjActBusy);
+  dblBtns.forEach(btn=>btn.disabled = !canDouble || bjActBusy);
+  splitBtns.forEach(btn=>btn.disabled = !canSplit || bjActBusy);
 
   // glow states for double / split
   [...dblBtns].forEach(d=>d.classList.toggle("bjPulseDouble", canDouble));
@@ -11686,9 +11687,11 @@ function bjUpdateScoresUI(){
 // read-only view of the table for the felt layer (bet chips on the circles); test hook only on a local preview
 window.__bjState = () => ({ active: bj.active, settled: bj.settled, bets: bj.handBets.slice(), stake: bj.stake, pairs: bj.sidePairs, bust: bj.sideBust, hands: bj.hands.length,
   p2: (bj.hands[0] || []).slice(0, 2).map((c) => c.r), dn: bj.dealer.length, dSum: bj.dealer.length ? bjHandTotals(bj.dealer).sum : 0,
+  pw: bj.sideWinPairs || 0, bw: bj.sideWinBust || 0,
   res: bj.settled && bj.dealer.length ? bj.hands.map((h) => bjOutcomeForHand(h, bj.dealer)) : null });
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
   window.__bjTest = (dealer, hands, o = {}) => {
+    bj.sideWinPairs = o.pw || 0; bj.sideWinBust = o.bw || 0;
     bj.dealer = dealer; bj.hands = hands; bj.handBets = hands.map(() => o.bet || 1); bj.activeHand = 0;
     bj.active = true; bj.settled = false; bj.stake = o.bet || 1; bj.sidePairs = o.pairs || 0; bj.sideBust = o.bust || 0; bj.holeCardHidden = !!o.hole;
     bjRender();
@@ -11864,6 +11867,7 @@ async function bjStart(){
   bj.stake=stake;
   bj.sidePairs=sidePairs;
   bj.sideBust=sideBust;
+  bj.sideWinPairs=0; bj.sideWinBust=0; // display only
   bj.handBets=[stake];
   // Visually grey out Bet button until round ends
   bjSetBetBtn(false);
@@ -11912,6 +11916,7 @@ async function bjStart(){
       }
     }
   }
+  bj.sideWinPairs = sideWin; // display only: shown on the table next to the pairs chips
 
   // Immediate blackjack checks
   const pBJ = bjIsBlackjack(bj.hands[0]);
@@ -12155,6 +12160,7 @@ async function bjStand(fromBust=false){
     else if(dc === 3 || dc === 4) mult = 2;
     sideWin += bj.sideBust * mult;
   }
+  bj.sideWinBust = sideWin; // display only: shown on the table next to the bust chips
 
   // settle hands
   let totalCredit = 0;
@@ -12252,15 +12258,23 @@ function bjMarkOutcome(){
 }
 
 $("bjBetBtn") && ($("bjBetBtn").onclick = bjStart);
-$("bjHitBtn") && ($("bjHitBtn").onclick = bjHit);
-$("bjStandBtn") && ($("bjStandBtn").onclick = ()=>bjStand(false));
-$("bjDoubleBtn") && ($("bjDoubleBtn").onclick = bjDouble);
-$("bjSplitBtn") && ($("bjSplitBtn").onclick = bjSplit);
+// one action at a time: the next tap only works once the card has flown in, landed and turned over
+const bjOneAtATime = (fn) => async () => {
+  if (bjActBusy) return;
+  bjActBusy = true; bjSetButtons();
+  try { await fn(); await new Promise((r) => setTimeout(r, 480)); }
+  finally { bjActBusy = false; bjSetButtons(); }
+};
+const bjHitOne = bjOneAtATime(bjHit), bjStandOne = bjOneAtATime(() => bjStand(false)), bjDoubleOne = bjOneAtATime(bjDouble), bjSplitOne = bjOneAtATime(bjSplit);
+$("bjHitBtn") && ($("bjHitBtn").onclick = bjHitOne);
+$("bjStandBtn") && ($("bjStandBtn").onclick = bjStandOne);
+$("bjDoubleBtn") && ($("bjDoubleBtn").onclick = bjDoubleOne);
+$("bjSplitBtn") && ($("bjSplitBtn").onclick = bjSplitOne);
 $("bjBetBtnM") && ($("bjBetBtnM").onclick = bjStart);
-$("bjHitBtnM") && ($("bjHitBtnM").onclick = bjHit);
-$("bjStandBtnM") && ($("bjStandBtnM").onclick = ()=>bjStand(false));
-$("bjDoubleBtnM") && ($("bjDoubleBtnM").onclick = bjDouble);
-$("bjSplitBtnM") && ($("bjSplitBtnM").onclick = bjSplit);
+$("bjHitBtnM") && ($("bjHitBtnM").onclick = bjHitOne);
+$("bjStandBtnM") && ($("bjStandBtnM").onclick = bjStandOne);
+$("bjDoubleBtnM") && ($("bjDoubleBtnM").onclick = bjDoubleOne);
+$("bjSplitBtnM") && ($("bjSplitBtnM").onclick = bjSplitOne);
 
 // Keep mobile stake input in sync with desktop stake
 const _stk=$("bjStake"), _stkM=$("bjStakeM");
@@ -18004,7 +18018,7 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-lobby.js?v=52" defer></script>
 <script src="./assets/hz4-roulette.js?v=80" defer></script>
 <script src="./assets/hz4-rlive.js?v=61" defer></script>
-<script src="./assets/hz4-bj2.js?v=81" defer></script>
+<script src="./assets/hz4-bj2.js?v=82" defer></script>
 <script src="./assets/hz4-stake.js?v=60" defer></script>
 <script src="./assets/hz4-friends.js?v=60" defer></script>
 <script src="./assets/hz4-info.js?v=50" defer></script>

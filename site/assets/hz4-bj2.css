@@ -409,3 +409,17 @@
 #view-blackjack .bj2Spot.collect .bj2Pile{animation:bj2Collect .42s cubic-bezier(.5,0,.75,0) forwards;}
 @keyframes bj2Collect{to{transform:translateY(-55%) scale(.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){#view-blackjack .bj2Spot.collect .bj2Pile{animation:none;opacity:0}}
+
+/* v82: side bet win tag, top left of the chips */
+#view-blackjack .bj2Spot .bj2Win{position:absolute;right:62%;bottom:78%;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+  padding:5px 10px 6px;border-radius:12px;white-space:nowrap;pointer-events:none;
+  background:linear-gradient(180deg,rgba(28,14,52,.92),rgba(14,7,28,.92));border:1px solid rgba(110,231,160,.55);
+  box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 14px rgba(74,222,128,.28);
+  animation:bj2WinIn .5s cubic-bezier(.2,1.4,.4,1) both;}
+#view-blackjack .bj2Win small{font:800 9px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);}
+#view-blackjack .bj2Win em{font:900 17px/1 system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;color:#6ee7a0;text-shadow:0 0 10px rgba(74,222,128,.45);}
+#view-blackjack .bj2Win.bye{animation:bj2WinOut .35s ease-in forwards;}
+@keyframes bj2WinIn{from{opacity:0;transform:translateY(8px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes bj2WinOut{to{opacity:0;transform:translateY(-8px)}}
+@media (max-width:700px){#view-blackjack .bj2Spot .bj2Win{padding:4px 8px 5px;border-radius:10px}#view-blackjack .bj2Win small{font-size:8px}#view-blackjack .bj2Win em{font-size:14px}}
+@media (prefers-reduced-motion:reduce){#view-blackjack .bj2Win,#view-blackjack .bj2Win.bye{animation:none}}
