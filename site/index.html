@@ -4430,7 +4430,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-slotbar.css?v=7"/>
 <link rel="stylesheet" href="./assets/hz4-topbar.css?v=3">
 <link rel="stylesheet" href="./assets/hz4-race.css?v=19">
-<link rel="stylesheet" href="./assets/hz4-bj2.css?v=77"/>
+<link rel="stylesheet" href="./assets/hz4-bj2.css?v=78"/>
 </head>
 <body>
 
@@ -11684,13 +11684,16 @@ function bjUpdateScoresUI(){
   try{ window.__bjOnRender && window.__bjOnRender(); }catch(_){ }
 }
 // read-only view of the table for the felt layer (bet chips on the circles); test hook only on a local preview
-window.__bjState = () => ({ active: bj.active, settled: bj.settled, bets: bj.handBets.slice(), stake: bj.stake, pairs: bj.sidePairs, bust: bj.sideBust, hands: bj.hands.length });
+window.__bjState = () => ({ active: bj.active, settled: bj.settled, bets: bj.handBets.slice(), stake: bj.stake, pairs: bj.sidePairs, bust: bj.sideBust, hands: bj.hands.length,
+  p2: (bj.hands[0] || []).slice(0, 2).map((c) => c.r), dn: bj.dealer.length, dSum: bj.dealer.length ? bjHandTotals(bj.dealer).sum : 0,
+  res: bj.settled && bj.dealer.length ? bj.hands.map((h) => bjOutcomeForHand(h, bj.dealer)) : null });
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
   window.__bjTest = (dealer, hands, o = {}) => {
     bj.dealer = dealer; bj.hands = hands; bj.handBets = hands.map(() => o.bet || 1); bj.activeHand = 0;
     bj.active = true; bj.settled = false; bj.stake = o.bet || 1; bj.sidePairs = o.pairs || 0; bj.sideBust = o.bust || 0; bj.holeCardHidden = !!o.hole;
     bjRender();
   };
+  window.__bjTestSettle = (dealer) => { bj.dealer = dealer; bj.holeCardHidden = false; bj.settled = true; bj.active = false; bjRender(); };
   window.__bjTestDeal = (card, toDealer, faceDown) => bjDealAnim(bjCardEl(card, !!faceDown), toDealer ? $("bjDealerCards") : bjGetHandCards(0));
 }
 
@@ -18001,7 +18004,7 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-lobby.js?v=52" defer></script>
 <script src="./assets/hz4-roulette.js?v=71" defer></script>
 <script src="./assets/hz4-rlive.js?v=61" defer></script>
-<script src="./assets/hz4-bj2.js?v=77" defer></script>
+<script src="./assets/hz4-bj2.js?v=78" defer></script>
 <script src="./assets/hz4-stake.js?v=60" defer></script>
 <script src="./assets/hz4-friends.js?v=60" defer></script>
 <script src="./assets/hz4-info.js?v=50" defer></script>

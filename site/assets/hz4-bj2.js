@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "77";
+  const V = "78";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -21,6 +21,7 @@
   const num = (id) => { const v = parseFloat(String(document.getElementById(id)?.value || "").replace(",", ".")); return Number.isFinite(v) && v > 0 ? v : 0; };
   const live = () => { const st = window.__bjState ? window.__bjState() : {}; return !!(st.active && !st.settled); };
   let layer = null, sel = 1;
+  const burnt = new Set();           // bets lost this round: hidden on the felt once their fire has burnt out
 
   function ensure() {
     const stage = document.querySelector("#bjStage .bjArea"); if (!stage) return null;
@@ -60,7 +61,7 @@
       ? { bet: (st.bets || []).reduce((a, b) => a + (+b || 0), 0) || st.stake || 0, pairs: st.pairs || 0, bust: st.bust || 0 }
       : { bet: num(BOX.bet), pairs: num(BOX.pairs), bust: num(BOX.bust) };
     for (const el of L.children) {
-      const k = el.dataset.k, v = vals[k], show = v > 0;
+      const k = el.dataset.k, v = burnt.has(k) && !el.classList.contains("burn") ? 0 : vals[k], show = v > 0;
       el.classList.toggle("on", show);
       el.setAttribute("aria-label", on ? `${NAME[k]}: ${fmt(v)}` : `Put a ${fmt(sel)} chip on ${NAME[k]}${show ? ` (now ${fmt(v)})` : ""}`);
       el.setAttribute("aria-disabled", on ? "true" : "false");
@@ -94,7 +95,7 @@
   let preloaded = false;
   function preload() {
     if (preloaded) return; preloaded = true;
-    const go = () => { for (const s of "SHDC") for (const r of ["A","2","3","4","5","6","7","8","9","10","J","Q","K"]) { const i = new Image(); i.decoding = "async"; i.src = `./assets/cards/${r}${s}.webp?v=67`; } };
+    const go = () => { for (const s of "SHDC") for (const r of ["A","2","3","4","5","6","7","8","9","10","J","Q","K"]) { const i = new Image(); i.decoding = "async"; i.src = `./assets/cards/${r}${s}.webp?v=67`; } const f = new Image(); f.decoding = "async"; f.src = "./assets/3d/bj-fire.webp?v=78"; };
     (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(go);
   }
 
@@ -162,7 +163,7 @@
         <label class="bj2Side" data-k="pairs"><span class="bj2SideT">Perfect Pairs<em>up to 25:1</em></span><span class="bj2SideIn"></span></label>
         <label class="bj2Side" data-k="bust"><span class="bj2SideT">Bust Out<em>up to 250:1</em></span><span class="bj2SideIn"></span></label>
       </div>
-      <div class="bj2Go"><div class="bj2Total"><span>Total bet</span><b>0.00</b></div><div class="bj2BetSlot"></div></div>
+      <div class="bj2Go"><div class="bj2Total"><span>Total bet</span><b>0.00</b></div><div class="bj2GoRow"><button type="button" class="bj2Rep hzNoSkin" aria-label="Repeat last bet" title="Repeat last bet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button><div class="bj2BetSlot"></div></div></div>
       <div class="bj2Acts"></div>`
       + (sfx ? "" : `<details class="bj2Rules"><summary>Side bet payouts</summary><div class="bj2RulesBody"></div></details>`);
     host.prepend(d);
@@ -201,10 +202,79 @@
   // tapping a side-bet tile (not the box itself) focuses its box
   document.addEventListener("click", (e) => { const t = e.target.closest?.(".bj2Side"); if (t && e.target.tagName !== "INPUT") t.querySelector("input")?.focus(); });
 
-  window.__bjOnRender = () => { smoke(); shoe(); dock(""); dock("M"); place(); update(); dealerArc(); chipRows(); total(); chipLock(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
+  // ---- lost bets burn ----
+  // The felt follows the round from __bjState (read only). A lost Perfect Pairs bet bursts into Blender fire as
+  // soon as the first two cards show no pair; at the end a lost Bust Out bet burns, and when every hand loses the
+  // main bet burns too. Burnt amounts are then cleared from the bet boxes; Repeat puts the last bets back.
+  const FIRE_MS = 1200;
+  let wasOn = false, pairsDone = false, endDone = false, lastBets = null;
+  try { lastBets = JSON.parse(localStorage.getItem("bj2Last") || "null"); } catch (_) { lastBets = null; }
+  function burn(k) {
+    const L = ensure(), el = L && L.querySelector(`.bj2Spot[data-k="${k}"]`); if (!el || burnt.has(k)) return;
+    burnt.add(k);
+    if (!el.classList.contains("on")) return;
+    const f = document.createElement("i"); f.className = "bj2Fire"; f.setAttribute("aria-hidden", "true"); el.appendChild(f);
+    el.classList.add("burn");
+    setTimeout(() => { f.remove(); el.classList.remove("burn"); update(); }, FIRE_MS);
+  }
+  function setBox(k, v) {
+    for (const id of [BOX[k], BOX[k] + "M"]) { const i = document.getElementById(id); if (i) i.value = fmt(v); }
+    const i = document.getElementById(BOX[k]); if (i) i.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function clearBurnt() { for (const k of burnt) setBox(k, 0); update(); total(); }
+  function phase(on) {
+    document.getElementById("view-blackjack")?.classList.toggle("bj2Playing", on);
+    document.querySelectorAll(".bj2Rep").forEach((b) => { b.disabled = on || !lastBets; });
+  }
+  function watch() {
+    const st = window.__bjState ? window.__bjState() : null; if (!st) return;
+    const on = !!(st.active && !st.settled);
+    if (on && !wasOn) {
+      burnt.clear(); pairsDone = false; endDone = false;
+      lastBets = { bet: +st.stake || 0, pairs: +st.pairs || 0, bust: +st.bust || 0 };
+      try { localStorage.setItem("bj2Last", JSON.stringify(lastBets)); } catch (_) { }
+    }
+    const p2 = st.p2 || [], noPair = p2.length >= 2 && p2[0] !== p2[1];
+    if (on && !pairsDone && st.pairs > 0 && p2.length >= 2 && st.dn >= 2) { pairsDone = true; if (noPair) burn("pairs"); }
+    if (!on && wasOn && st.settled && !endDone) {
+      endDone = true;
+      if (st.pairs > 0 && !pairsDone && noPair) burn("pairs");
+      if (st.bust > 0 && !(st.dSum > 21)) burn("bust");
+      if (Array.isArray(st.res) && st.res.length && st.res.every((r) => r === "lose")) burn("bet");
+      if (burnt.size) setTimeout(clearBurnt, FIRE_MS + 50);
+    }
+    if (on !== wasOn) phase(on);
+    wasOn = on;
+  }
+  setInterval(() => { if (document.getElementById("view-blackjack")?.offsetParent) watch(); }, 200);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(".bj2Rep"); if (!b || live() || !lastBets) return;
+    for (const k of ["bet", "pairs", "bust"]) setBox(k, lastBets[k] || 0);
+    document.querySelectorAll(".bj2Spot.on").forEach((el) => { el.classList.remove("drop"); void el.offsetWidth; el.classList.add("drop"); });
+    update(); total();
+  });
+
+  // ---- phone: the table shrinks just enough that table + bet panel fit above the bottom bar ----
+  let dockBetH = 0;
+  function fit() {
+    const area = document.querySelector("#view-blackjack .bjArea"); if (!area) return;
+    if (!window.matchMedia("(max-width:700px)").matches || !area.offsetParent) { area.style.removeProperty("width"); area.style.removeProperty("margin-inline"); return; }
+    const dock = document.querySelector(".bj2Dock.m");
+    if (dock && !document.getElementById("view-blackjack").classList.contains("bj2Playing")) dockBetH = dock.offsetHeight || dockBetH;
+    const nav = document.getElementById("hzBar"), nb = nav && nav.getBoundingClientRect();
+    const navTop = nb && nb.height > 0 ? Math.min(window.innerHeight, nb.top) : window.innerHeight;
+    const top = area.getBoundingClientRect().top + window.scrollY;      // where the table starts with the page scrolled to the top
+    const room = navTop - top - dockBetH - 22;
+    const full = area.parentElement.clientWidth || area.offsetWidth;
+    const w = Math.max(240, Math.min(full, room * 0.86));
+    area.style.setProperty("width", Math.round(w) + "px", "important"); area.style.setProperty("margin-inline", "auto", "important");
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fit));
+
+  window.__bjOnRender = () => { smoke(); shoe(); dock(""); dock("M"); place(); update(); dealerArc(); chipRows(); total(); chipLock(); watch(); phase(live()); fit(); if (document.getElementById("view-blackjack")?.offsetParent) preload(); };
   window.addEventListener("resize", place);
-  const boot = () => { smoke(); shoe(); dock(""); dock("M"); place(); update(); chipRows(); chipLock(); };
-  window.addEventListener("hashchange", () => { if (/blackjack/.test(location.hash)) preload(); });
+  const boot = () => { smoke(); shoe(); dock(""); dock("M"); place(); update(); chipRows(); chipLock(); phase(live()); fit(); setTimeout(fit, 600); };
+  window.addEventListener("hashchange", () => { if (/blackjack/.test(location.hash)) { preload(); setTimeout(fit, 300); } });
   if (/blackjack/.test(location.hash)) preload();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   void V;
