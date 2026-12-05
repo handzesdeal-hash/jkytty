@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "80";
+  const V = "81";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -221,6 +221,20 @@
     for (const id of [BOX[k], BOX[k] + "M"]) { const i = document.getElementById(id); if (i) i.value = fmt(v); }
     const i = document.getElementById(BOX[k]); if (i) i.dispatchEvent(new Event("input", { bubbles: true }));
   }
+  let clearT = 0;
+  function collectAll() {
+    clearT = 0; if (live()) return;
+    const left = [...document.querySelectorAll("#view-blackjack .bj2Spot.on")].filter((el) => !burnt.has(el.dataset.k));
+    left.forEach((el) => el.classList.add("collect"));
+    setTimeout(() => { for (const k of ["bet", "pairs", "bust"]) setBox(k, 0); burnt.clear(); left.forEach((el) => el.classList.remove("collect")); update(); total(); }, left.length ? 420 : 0);
+  }
+  // starting a new bet (chip, spot, Repeat, Bet) before the chips have gone clears them first, so nothing new is wiped
+  document.addEventListener("click", (e) => {
+    if (!clearT || !e.target.closest?.("#view-blackjack .bj2Dock, #view-blackjack .bj2Spot")) return;
+    clearTimeout(clearT); clearT = 0; for (const k of ["bet", "pairs", "bust"]) setBox(k, 0); burnt.clear();
+    document.querySelectorAll("#view-blackjack .bj2Spot.collect, #view-blackjack .bj2Spot.burn").forEach((el) => { el.classList.remove("collect", "burn"); el.querySelector(".bj2Fire")?.remove(); });
+    update(); total();
+  }, true);
   function clearBurnt() { for (const k of burnt) setBox(k, 0); update(); total(); }
   function phase(on) {
     document.getElementById("view-blackjack")?.classList.toggle("bj2Playing", on);
@@ -242,6 +256,9 @@
       if (st.bust > 0 && !(st.dSum > 21)) burn("bust");
       if (Array.isArray(st.res) && st.res.length && st.res.every((r) => r === "lose")) burn("bet");
       if (burnt.size) setTimeout(clearBurnt, FIRE_MS + 50);
+      // v81: when the hand is over, every chip leaves the table (won and push bets are collected too), so the next
+      // bet starts from an empty table; Repeat puts the last bets back
+      clearT = setTimeout(collectAll, burnt.size ? FIRE_MS + 400 : 1500);
     }
     if (on !== wasOn) phase(on);
     wasOn = on;

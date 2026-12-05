@@ -404,3 +404,8 @@
 #app #view-blackjack .bj2Dock .bj2Chips .bj2Chip.sel,#app #view-blackjack .bj2Chips .bj2Chip.sel{filter:none !important;
   box-shadow:0 0 16px 4px rgba(167,139,250,.7),0 9px 10px -3px rgba(0,0,0,.7) !important;}
 #app #view-blackjack .bj2Chips .bj2Chip.max{filter:none !important;box-shadow:0 0 12px 3px rgba(255,90,90,.85) !important;}
+
+/* v81: won / push bets are collected off the table when the hand ends */
+#view-blackjack .bj2Spot.collect .bj2Pile{animation:bj2Collect .42s cubic-bezier(.5,0,.75,0) forwards;}
+@keyframes bj2Collect{to{transform:translateY(-55%) scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){#view-blackjack .bj2Spot.collect .bj2Pile{animation:none;opacity:0}}
