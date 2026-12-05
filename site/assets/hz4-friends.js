@@ -25,7 +25,8 @@
     return `<span class="frAv" style="--h:${hue(name)}">${img}</span>`;
   };
 
-  const S = { tab: "friends", rows: [], people: {}, missing: false, loading: false, found: [], q: "", timer: 0 };
+  const S = { tab: "friends", rows: [], people: {}, missing: false, loading: false, found: [], q: "", timer: 0, all: [], allMore: true, allBusy: false };
+  const PAGE = 20;
   let box = null, badgeBtn = null;
 
   async function load() {
@@ -71,6 +72,22 @@
     S.found = data || []; (data || []).forEach((p) => (S.people[p.id] = { ...(S.people[p.id] || {}), ...p })); render();
   }
 
+  // browse: players listed straight away (most recently active first), 20 at a time with "Show more"
+  async function browse(reset) {
+    const c = sb(), m = me(); if (!c || !m || S.allBusy) return;
+    if (reset) { S.all = []; S.allMore = true; }
+    if (!S.allMore) return;
+    S.allBusy = true; render();
+    const from = S.all.length;
+    const { data, error } = await c.from("profiles").select("id,display_name,avatar_url,last_seen").neq("id", m.id)
+      .order("last_seen", { ascending: false, nullsFirst: false }).range(from, from + PAGE - 1);
+    S.allBusy = false;
+    if (error) { S.allMore = false; render(); return; }
+    const got = (data || []).filter((p) => !S.all.some((x) => x.id === p.id));
+    S.all = S.all.concat(got); S.allMore = (data || []).length === PAGE;
+    got.forEach((p) => (S.people[p.id] = { ...(S.people[p.id] || {}), ...p })); render();
+  }
+
   function build() {
     if (box) return;
     box = document.createElement("div"); box.id = "hzFriends"; box.className = "frSheet"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Friends");
@@ -81,7 +98,8 @@
     document.body.appendChild(box);
     box.addEventListener("click", (e) => {
       if (e.target.closest("[data-x]")) return close();
-      const t = e.target.closest("[data-tab]"); if (t) { S.tab = t.dataset.tab; render(); if (S.tab === "find") setTimeout(() => $(".frFind input", box).focus(), 50); return; }
+      if (e.target.closest("[data-more]")) { browse(false); return; }
+      const t = e.target.closest("[data-tab]"); if (t) { S.tab = t.dataset.tab; render(); if (S.tab === "find" && !S.all.length) browse(true); return; }
       const b = e.target.closest("button[data-do]"); if (b) {
         const id = b.closest("[data-id]").dataset.id, d = b.dataset.do;
         b.disabled = true;
@@ -117,21 +135,29 @@
     if (S.tab === "friends") {
       const on = L.friends.filter((x) => seen(x.p.last_seen).on).length;
       body.innerHTML = L.friends.length ? `<div class="frCount">${on} online · ${L.friends.length} friend${L.friends.length === 1 ? "" : "s"}</div>` + L.friends.map((x) => row(x, `<button type="button" class="frGhost" data-do="remove" aria-label="Remove friend">✕</button>`)).join("")
-        : `<div class="frEmpty"><b>No friends yet</b>Find players by name and send them a request.<button type="button" class="frMain" data-tab="find">Find players</button></div>`;
+        : `<div class="frEmpty"><b>No friends yet</b>Browse players or search by name, then send a request.<button type="button" class="frMain" data-tab="find">Find players</button></div>`;
     } else if (S.tab === "requests") {
       body.innerHTML = (L.incoming.length ? `<div class="frCount">Asked you</div>` + L.incoming.map((x) => row(x, `<button type="button" class="frMain" data-do="accept">Accept</button><button type="button" class="frGhost" data-do="decline" aria-label="Decline">✕</button>`, "Wants to be friends")).join("") : "")
         + (L.outgoing.length ? `<div class="frCount">You asked</div>` + L.outgoing.map((x) => row(x, `<button type="button" class="frGhost wide" data-do="cancel">Cancel</button>`, "Waiting for an answer")).join("") : "")
         || `<div class="frEmpty"><b>No requests</b>When someone adds you, it shows here.</div>`;
     } else {
-      if (S.q.trim().length < 2) { body.innerHTML = `<div class="frEmpty">Type at least 2 letters of a name.</div>`; return; }
-      body.innerHTML = S.found.length ? S.found.map((p) => {
+      const person = (p) => {
         const rel = relation(p.id), x = { id: p.id, p };
         const btn = rel === "friend" ? `<span class="frTag">Friends</span>` : rel === "sent" ? `<span class="frTag">Requested</span>` : rel === "incoming" ? `<button type="button" class="frMain" data-do="accept">Accept</button>` : `<button type="button" class="frMain" data-do="add">Add</button>`;
         return row(x, btn);
-      }).join("") : `<div class="frEmpty">No player called “${esc(S.q.trim())}”.</div>`;
+      };
+      if (S.q.trim().length < 2) {
+        // no search typed: list players right away, with Show more at the bottom
+        if (!S.all.length && S.allBusy) { body.innerHTML = `<div class="frEmpty">Loading players…</div>`; return; }
+        if (!S.all.length) { body.innerHTML = `<div class="frEmpty">No other players yet.</div>`; return; }
+        body.innerHTML = `<div class="frCount">Players</div>` + S.all.map(person).join("")
+          + (S.allMore ? `<button type="button" class="frMore" data-more ${S.allBusy ? "disabled" : ""}>${S.allBusy ? "Loading…" : "Show more"}</button>` : "");
+        return;
+      }
+      body.innerHTML = S.found.length ? S.found.map(person).join("") : `<div class="frEmpty">No player called “${esc(S.q.trim())}”.</div>`;
     }
   }
-  function open(tab) { if (!me()) return toast("Sign in to add friends"); build(); if (tab) S.tab = tab; render(); box.classList.add("show"); load(); }
+  function open(tab) { if (!me()) return toast("Sign in to add friends"); build(); if (tab) S.tab = tab; render(); box.classList.add("show"); load(); if (S.tab === "find" && !S.all.length) browse(true); }
   function close() { if (box) box.classList.remove("show"); }
   window.hzOpenFriends = open;
 
@@ -151,9 +177,18 @@
     badgeBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); open(lists().incoming.length ? "requests" : null); });
     return true;
   }
+  /* the people button and every stats button wear the Blender 3D icons, tinted gold like the bottom bar */
+  function goldIcons() {
+    document.querySelectorAll("#hzFriendsBtn, #sessionStatsBtn, .statsFab").forEach((btn) => {
+      if (btn.querySelector(".hzGold")) return;
+      const k = btn.id === "hzFriendsBtn" ? "friends" : "stats";
+      btn.insertAdjacentHTML("afterbegin", `<img class="hzIc hzGold" src="./assets/3d/ic-${k}.webp?v=93" alt="" aria-hidden="true" draggable="false">`);
+      btn.classList.add("hasGold");
+    });
+  }
   let polled = 0;
   function tick() {
-    addButton();
+    addButton(); goldIcons();
     // look for new requests now and then (every 60 s while the tab is open)
     if (me() && sb() && !S.missing && !document.hidden && Date.now() - polled > 60000) { polled = Date.now(); load(); }
   }

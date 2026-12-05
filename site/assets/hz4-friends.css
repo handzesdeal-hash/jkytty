@@ -45,3 +45,11 @@
 .frEmpty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 16px;font:500 13px/1.45 var(--sans);color:rgba(236,226,255,.55);}
 .frEmpty b{display:block;margin-bottom:4px;font:800 15px var(--sans);color:#fff;}
 @media(prefers-reduced-motion:reduce){.frBox{transition:none;}}
+/* v93: friends + stats buttons use 3D gold icons like the bottom bar and the wallet */
+.hasGold>svg{display:none !important;}
+.hasGold .hzGold{display:block;width:26px;height:26px;object-fit:contain;pointer-events:none;
+  filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.2) drop-shadow(0 2px 2px rgba(0,0,0,.55));}
+.statsFab.hasGold .hzGold{width:24px;height:24px;}
+.frMore{display:block;width:100%;height:40px !important;min-height:0 !important;margin:10px 0 4px;border-radius:10px !important;border:1px solid rgba(167,139,250,.35) !important;
+  background:rgba(139,92,246,.12) !important;color:#e4d7ff !important;font:800 13px var(--sans) !important;box-shadow:none !important;cursor:pointer;}
+.frMore:disabled{opacity:.6;cursor:default;}
