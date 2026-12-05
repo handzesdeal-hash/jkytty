@@ -396,3 +396,11 @@
   100%{filter:brightness(.1);opacity:0;scale:.82}}
 @keyframes bj2Ash{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.bj2Spot .bj2Fire{display:none}#view-blackjack .bj2Spot.burn .bj2Pile img{animation:bj2Ash .4s forwards}}
+
+/* v79: iPhone Safari clipped the drop-shadow glow of the chips into a square. The chips are round, so the glow
+   and shadow are now a box-shadow that follows the circle (no filter = nothing to clip). */
+#app #view-blackjack .bj2Dock .bj2Chips .bj2Chip,#app #view-blackjack .bj2Chips .bj2Chip{filter:none !important;border-radius:50% !important;
+  box-shadow:0 5px 6px -2px rgba(0,0,0,.7) !important;transition:translate .18s ease,box-shadow .18s ease;}
+#app #view-blackjack .bj2Dock .bj2Chips .bj2Chip.sel,#app #view-blackjack .bj2Chips .bj2Chip.sel{filter:none !important;
+  box-shadow:0 0 16px 4px rgba(167,139,250,.7),0 9px 10px -3px rgba(0,0,0,.7) !important;}
+#app #view-blackjack .bj2Chips .bj2Chip.max{filter:none !important;box-shadow:0 0 12px 3px rgba(255,90,90,.85) !important;}
