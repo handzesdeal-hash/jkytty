@@ -4430,7 +4430,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-slotbar.css?v=7"/>
 <link rel="stylesheet" href="./assets/hz4-topbar.css?v=3">
 <link rel="stylesheet" href="./assets/hz4-race.css?v=19">
-<link rel="stylesheet" href="./assets/hz4-bj2.css?v=89"/>
+<link rel="stylesheet" href="./assets/hz4-bj2.css?v=90"/>
 </head>
 <body>
 
@@ -6636,6 +6636,7 @@ select 'bets + monthly prize fixed' as status,
                     <div class="label" id="bjPopLabel">WIN</div>
                     <div class="amt" id="bjPopAmt">0.00</div>
                     <div class="sub"><span class="dot" id="bjPopDot"></span><span id="bjPopSub">added to balance</span></div>
+                    <div class="sides" id="bjPopSides" hidden></div>
                   </div>
                 </div>
 
@@ -11697,6 +11698,7 @@ if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
     bjRender();
   };
   window.__bjTestSettle = (dealer) => { bj.dealer = dealer; bj.holeCardHidden = false; bj.settled = true; bj.active = false; bjRender(); };
+  window.__bjTestPop = (o) => bjShowPop(o);
   window.__bjTestSettleQuiet = (dealer) => { bj.dealer = dealer; bj.holeCardHidden = false; bj.settled = true; bj.active = false; bjSetButtons(); }; // like the real settle: no redraw
   window.__bjTestDeal = (card, toDealer, faceDown) => bjDealAnim(bjCardEl(card, !!faceDown), toDealer ? $("bjDealerCards") : bjGetHandCards(0));
 }
@@ -11772,12 +11774,21 @@ function bjShowPop({ win=true, amount=0, text="", status=null }){
       dot.style.boxShadow = win ? "0 0 10px rgba(34,197,94,.45)" : "0 0 10px rgba(239,68,68,.45)";
     }
   }
+  // side bets of this round (display only: the amounts the game already worked out)
+  const sd=$("bjPopSides");
+  if(sd){
+    const rows=[];
+    if(bj.sidePairs>0) rows.push(["Perfect Pairs", Number(bj.sideWinPairs||0)]);
+    if(bj.sideBust>0) rows.push(["Bust Out", Number(bj.sideWinBust||0)]);
+    sd.innerHTML = rows.map(([n,w])=>`<div class="sideRow ${w>0?"won":"lost"}"><span>${n}</span><b>${w>0?"+"+to2(w):"Lost"}</b></div>`).join("");
+    sd.hidden = !rows.length;
+  }
   el.classList.add("show");
   clearTimeout(el._t);
   el._t=setTimeout(()=>{
     el.classList.add("hide");
     setTimeout(()=>el.classList.remove("show","hide"), 220);
-  }, 2200);
+  }, 2600);
 }
 
 async function bjCredit(amount){
@@ -12147,6 +12158,7 @@ async function bjStand(fromBust=false){
 
   // If split and active hand 2 -> proceed, or single hand -> proceed
   await bjDealerPlay();
+  await new Promise((r)=>setTimeout(r, 900)); // let the dealer's last card land and turn over before the result shows
 
   // side bet Bust Out: pays tiered if dealer busts (by dealer card count)
   let sideWin = 0;
@@ -18019,7 +18031,7 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-lobby.js?v=52" defer></script>
 <script src="./assets/hz4-roulette.js?v=89" defer></script>
 <script src="./assets/hz4-rlive.js?v=61" defer></script>
-<script src="./assets/hz4-bj2.js?v=89" defer></script>
+<script src="./assets/hz4-bj2.js?v=90" defer></script>
 <script src="./assets/hz4-stake.js?v=60" defer></script>
 <script src="./assets/hz4-friends.js?v=60" defer></script>
 <script src="./assets/hz4-info.js?v=50" defer></script>
