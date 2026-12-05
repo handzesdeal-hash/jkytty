@@ -125,7 +125,7 @@
         if (!el) { el = document.createElement("span"); el.className = "rt3Bet is-new"; el.dataset.key = k; chipsEl.appendChild(el); setTimeout(() => el.classList.remove("is-new"), 350); }
         const n = Math.min(4, 1 + Math.floor(Math.log10(Math.max(1, b.amount / 0.01)) / 1.2));
         el.style.left = p[0] + "%"; el.style.top = p[1] + "%"; el.style.setProperty("--stack", n);
-        el.style.backgroundImage = `url("./assets/3d/chip-${CHIP(b.amount)}.webp?v=71")`;
+        el.style.backgroundImage = `url("./assets/3d/chip-${CHIP(b.amount)}.webp?v=80")`;
         el.dataset.amt = fmtAmt(b.amount); el.title = `${b.label}: ${fmtAmt(b.amount)}`;
       }
       have.forEach((el) => el.remove());

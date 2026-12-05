@@ -5,13 +5,13 @@
   width:52px !important;height:52px !important;min-height:0 !important;border-radius:50% !important;transition:transform .2s var(--ease-out), filter .2s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));}
 .rouChipBtn:hover{transform:translateY(-3px) rotate(-8deg);}
 .rouChipBtn.active{transform:translateY(-6px) scale(1.08);filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.5));}
-.rouChipBtn[data-val="0.01"]{background-image:url("3d/chip-001.webp?v=71") !important;}
-.rouChipBtn[data-val="0.1"]{background-image:url("3d/chip-01.webp?v=71") !important;}
-.rouChipBtn[data-val="1"]{background-image:url("3d/chip-1.webp?v=71") !important;}
-.rouChipBtn[data-val="10"]{background-image:url("3d/chip-10.webp?v=71") !important;}
-.rouChipBtn[data-val="100"]{background-image:url("3d/chip-100.webp?v=71") !important;}
-.rouChipBtn[data-val="1000"]{background-image:url("3d/chip-1k.webp?v=71") !important;}
-.rouChipBtn[data-val="10000"]{background-image:url("3d/chip-10k.webp?v=71") !important;}
+.rouChipBtn[data-val="0.01"]{background-image:url("3d/chip-001.webp?v=80") !important;}
+.rouChipBtn[data-val="0.1"]{background-image:url("3d/chip-01.webp?v=80") !important;}
+.rouChipBtn[data-val="1"]{background-image:url("3d/chip-1.webp?v=80") !important;}
+.rouChipBtn[data-val="10"]{background-image:url("3d/chip-10.webp?v=80") !important;}
+.rouChipBtn[data-val="100"]{background-image:url("3d/chip-100.webp?v=80") !important;}
+.rouChipBtn[data-val="1000"]{background-image:url("3d/chip-1k.webp?v=80") !important;}
+.rouChipBtn[data-val="10000"]{background-image:url("3d/chip-10k.webp?v=80") !important;}
 
 /* the betting layout on casino felt */
 .rouTablePanel{background:radial-gradient(120% 90% at 50% 40%,#13704A 0%,#0B5236 55%,#073523 100%) !important;
