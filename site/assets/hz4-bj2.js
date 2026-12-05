@@ -3,7 +3,7 @@
    what is in play, read from window.__bjState(), and the table is locked. */
 (function () {
   "use strict";
-  const V = "83";
+  const V = "84";
   // circle centres + widths on the rendered table, as a share of the picture (render_bj_table.py prints SPOTS)
   const SPOTS = {
     port: { bet: [50, 81.7, 18.5], pairs: [29.8, 77.9, 11.4], bust: [70.2, 77.9, 11.4] },
@@ -255,6 +255,9 @@
   function phase(on) {
     document.getElementById("view-blackjack")?.classList.toggle("bj2Playing", on);
     document.querySelectorAll(".bj2Rep").forEach((b) => { b.disabled = on || !lastBets; });
+    // v84: the game does not redraw the table when a hand ends, so unlock the chips and the felt spots here too
+    // (they stayed locked from the hand, and only Repeat worked)
+    chipLock(); document.querySelector("#view-blackjack .bj2Spots")?.classList.toggle("live", on);
   }
   function watch() {
     const st = window.__bjState ? window.__bjState() : null; if (!st) return;

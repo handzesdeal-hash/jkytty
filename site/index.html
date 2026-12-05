@@ -4430,7 +4430,7 @@ button,a,.tile,.navBtn,.oddBtn,[role="button"]{-webkit-tap-highlight-color:trans
 <link rel="stylesheet" href="./assets/hz4-slotbar.css?v=7"/>
 <link rel="stylesheet" href="./assets/hz4-topbar.css?v=3">
 <link rel="stylesheet" href="./assets/hz4-race.css?v=19">
-<link rel="stylesheet" href="./assets/hz4-bj2.css?v=83"/>
+<link rel="stylesheet" href="./assets/hz4-bj2.css?v=84"/>
 </head>
 <body>
 
@@ -11697,6 +11697,7 @@ if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
     bjRender();
   };
   window.__bjTestSettle = (dealer) => { bj.dealer = dealer; bj.holeCardHidden = false; bj.settled = true; bj.active = false; bjRender(); };
+  window.__bjTestSettleQuiet = (dealer) => { bj.dealer = dealer; bj.holeCardHidden = false; bj.settled = true; bj.active = false; bjSetButtons(); }; // like the real settle: no redraw
   window.__bjTestDeal = (card, toDealer, faceDown) => bjDealAnim(bjCardEl(card, !!faceDown), toDealer ? $("bjDealerCards") : bjGetHandCards(0));
 }
 
@@ -18018,7 +18019,7 @@ if (window.location.hash === "#plinko" || window.location.hash.startsWith("#plin
 <script src="./assets/hz4-lobby.js?v=52" defer></script>
 <script src="./assets/hz4-roulette.js?v=80" defer></script>
 <script src="./assets/hz4-rlive.js?v=61" defer></script>
-<script src="./assets/hz4-bj2.js?v=83" defer></script>
+<script src="./assets/hz4-bj2.js?v=84" defer></script>
 <script src="./assets/hz4-stake.js?v=60" defer></script>
 <script src="./assets/hz4-friends.js?v=60" defer></script>
 <script src="./assets/hz4-info.js?v=50" defer></script>
